@@ -7,6 +7,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Govindu Vignesh">
 <meta property="og:description" content="Digital and mixed-signal IC design. M.Tech in Microelectronics & VLSI Design at IISc Bengaluru, B.Tech in Electrical Engineering at IIT Gandhinagar.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/photo.jpg">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='28' height='28' fill='%23ffffff' stroke='%23111318' stroke-width='3'/><circle cx='7.5' cy='7.5' r='1.8' fill='%23CC2A1F'/><text x='16' y='21' font-family='monospace' font-weight='700' font-size='11' text-anchor='middle' fill='%23111318'>GV</text></svg>">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -110,6 +112,13 @@ h1.name{font-family:var(--f-display);font-stretch:125%;font-weight:800;font-size
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;margin-top:30px;align-items:start}
 .partno{font-family:var(--f-mono);font-size:14px;color:var(--ink-2);margin:0;display:flex;flex-wrap:wrap;gap:4px 12px}
 .partno span:first-child{color:var(--accent);font-weight:600}
+.id-row{display:flex;align-items:center;gap:18px}
+.id-row .partno{flex-direction:column;gap:3px}
+.portrait{margin:0;flex:none;width:108px;height:108px;padding:5px;border:1.5px solid var(--ink);background:var(--sheet);position:relative;overflow:hidden}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover}
+.portrait::before{content:"";position:absolute;left:9px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--accent);z-index:2;box-shadow:0 0 0 2px var(--sheet)}
+.portrait::after{content:"";position:absolute;left:5px;right:5px;height:22%;top:-25%;background:linear-gradient(to bottom,transparent,var(--accent-wash) 60%,var(--accent) 96%,transparent);opacity:.9;animation:scan 1.4s .4s ease-in-out 1 both}
+@keyframes scan{from{top:-25%}to{top:105%}}
 .lede{font-size:clamp(19px,2.1vw,23px);line-height:1.42;margin:16px 0 0;max-width:30ch;letter-spacing:-.005em;text-wrap:balance}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .btn{font-family:var(--f-mono);font-size:13px;font-weight:500;text-decoration:none;padding:11px 16px;border:1.5px solid var(--ink);border-radius:2px;display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
@@ -570,6 +579,7 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
   html{scroll-behavior:auto}
   .pulse{animation:none;stroke-dasharray:none;opacity:0}
   .flow li,.pad.boot,.blk-hatch.boot,.ftab-panel:not([hidden]),.rps-side svg.pop,.lb{animation:none}
+  .portrait::after{display:none}
   .frame img,.frame:hover img{transition:none;transform:none}
 }
 </style>
@@ -611,7 +621,12 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
 
     <div class="hero-grid">
       <div>
-        <p class="partno"><span>M.Tech, Microelectronics &amp; VLSI Design</span><span>IISc Bengaluru</span><span>B.Tech EE, IIT Gandhinagar</span></p>
+        <div class="id-row">
+          <figure class="portrait">
+            <img src="assets/photo.webp" width="320" height="320" alt="Portrait of Govindu Vignesh">
+          </figure>
+          <p class="partno"><span>M.Tech, Microelectronics &amp; VLSI Design</span><span>IISc Bengaluru</span><span>B.Tech EE, IIT Gandhinagar</span></p>
+        </div>
         <p class="lede">I design integrated circuits from RTL down to transistor-level layout, and build the embedded systems around them.</p>
         <div class="cta">
           <a class="btn primary" href="#projects">View projects
