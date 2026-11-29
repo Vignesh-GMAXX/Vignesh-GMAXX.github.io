@@ -531,9 +531,116 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
 @keyframes drawRule{from{transform:scaleX(.1)}to{transform:none}}
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion: no-preference){
-    .card,.xp,.rows,.skill,.tl li,.table-scroll,.wave-wrap,.pin-fig,.apps li{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+    .card,.xp,.rows,.skill,.tl li,.table-scroll,.wave-wrap,.pin-fig,.apps li,.tile,.xp-card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
     .sec-head::before{animation:drawRule linear both;animation-timeline:view();animation-range:entry 30% cover 40%}
   }
+}
+
+/* ---------- home: highlights, project tiles, experience card ---------- */
+.glance{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.glance li{border-top:1px solid var(--rule);padding:12px 0 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.glance b{font-family:var(--f-mono);font-size:19px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.glance span{font-size:13.5px;color:var(--ink-2);line-height:1.4}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tile{display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;overflow:hidden;text-decoration:none;color:inherit;min-width:0;transition:transform .25s ease,border-color .25s,box-shadow .25s}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px);border-color:var(--ink-3);box-shadow:0 16px 32px -20px rgba(0,0,0,.5)}
+.tile-thumb{aspect-ratio:16/9;max-width:100%;position:relative;overflow:hidden;border-bottom:1px solid var(--rule);background:var(--paper)}
+.tile-thumb img,.tile-thumb svg{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.tile-thumb.fit img{object-fit:contain;padding:10px}
+.tile:hover .tile-thumb img,.tile:hover .tile-thumb svg{transform:scale(1.05)}
+.t-white{background:var(--fig)}
+.t-black{background:var(--gds-bg)}
+.t-space{background:var(--space)}
+.t-pat{--c:var(--metal);background:repeating-linear-gradient(45deg,var(--rule-soft) 0 1.5px,transparent 1.5px 9px),var(--paper)}
+.t-pat.active{--c:var(--active)}
+.tile-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tile-meta{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3)}
+.tile-meta .sw{width:18px;height:11px}
+.tile h3{margin:0;font-family:var(--f-display);font-stretch:108%;font-weight:720;font-size:19.5px;line-height:1.2;letter-spacing:-.005em;text-wrap:balance}
+.tile p{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.5}
+.tile-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.tile-tags span{font-family:var(--f-mono);font-size:11px;color:var(--ink-2);border:1px solid var(--rule);padding:2px 7px;border-radius:2px;background:var(--paper)}
+.tile-go{margin-top:auto;padding-top:6px;font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--accent);transition:letter-spacing .2s}
+.tile:hover .tile-go,.xp-card:hover .tile-go{letter-spacing:.04em}
+.mc-axis{stroke:var(--ink-3);stroke-width:1;fill:none}
+.mc-relu{stroke:var(--ink-3);stroke-width:2;fill:none;stroke-dasharray:4 3}
+.mc-sig{stroke:var(--metal);stroke-width:2.6;fill:none;stroke-linejoin:round}
+.mc-lab,.ml{font-family:var(--f-mono);font-size:8.5px;fill:var(--ink-2)}
+.ml{text-anchor:middle;font-size:7.5px;font-weight:600}
+.ml.acc{fill:var(--accent)}
+.mb{fill:var(--sheet);stroke:var(--ink-2);stroke-width:1}
+.mw{stroke:var(--ink-2);stroke-width:1.2;fill:none}
+.mw.acc-line{stroke:var(--accent);stroke-dasharray:3 3}
+.fifo rect{fill:var(--sheet);stroke:var(--ink-2);stroke-width:1}
+.fifo rect.on{fill:var(--metal);fill-opacity:.35}
+.o-ring{fill:none;stroke:var(--band-muted);stroke-dasharray:2 3}
+.o-ring2{fill:none;stroke:var(--accent);stroke-width:1}
+.o-earth{fill:var(--metal);fill-opacity:.32;stroke:var(--metal)}
+.o-sat{fill:var(--lb-fg)}
+.o-hi{fill:var(--accent)}
+.o-w{fill:var(--nwell)}
+.o-s{fill:var(--band-muted)}
+.also{margin-top:44px}
+.also-title{margin:0 0 12px;font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);font-weight:500}
+.also .row{padding:14px 22px}
+.also .row p{font-size:14.5px}
+.also .row a{color:var(--accent)}
+.xp-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px 44px;align-items:center;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:28px;text-decoration:none;color:inherit;transition:transform .25s ease,border-color .25s,box-shadow .25s}
+.xp-card:hover,.xp-card:focus-visible{transform:translateY(-3px);border-color:var(--ink-3);box-shadow:0 16px 32px -20px rgba(0,0,0,.5)}
+.xp-card h3{font-family:var(--f-display);font-stretch:120%;font-weight:800;font-size:clamp(30px,3.6vw,42px);letter-spacing:-.02em;line-height:1;margin:10px 0 8px}
+.xp-card-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.xp-card-side p{margin:0;font-size:16.5px;line-height:1.55}
+.xp-builds{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.xp-builds li{font-family:var(--f-mono);font-size:11.5px;border:1px solid var(--rule);background:var(--paper);padding:3px 8px;border-radius:2px;color:var(--ink-2)}
+.bio{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px 48px;align-items:start;margin-bottom:36px}
+.bio p{margin:0;font-size:17.5px;line-height:1.6;max-width:62ch}
+.bio .xp-tags{margin-top:4px}
+
+/* ---------- project pages ---------- */
+.pview h3[tabindex="-1"]:focus{outline:none}
+.pview .wrap{padding-block:26px 72px}
+.pview:not([hidden]) .wrap{animation:viewIn .45s ease}
+@keyframes viewIn{from{transform:translateY(16px)}to{transform:none}}
+.pview .card.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:start;max-width:none}
+.split > .vcol{display:flex;flex-direction:column;gap:13px;min-width:0}
+.split > .vcol-b{gap:16px;position:sticky;top:calc(env(safe-area-inset-top, 0px) + 76px)}
+@media (max-width:980px){.pview .card.split{grid-template-columns:minmax(0,1fr)}.split > .vcol-b{position:static}}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:26px;font-family:var(--f-mono);font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em}
+.back{font-family:var(--f-mono);font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);padding:7px 12px;border-radius:2px;transition:background .15s,color .15s}
+.back:hover{background:var(--ink);color:var(--sheet)}
+.pview .card{border:0;background:transparent;padding:0;border-radius:0}
+.pview .card:hover{border-color:transparent}
+.pview .card.wide{gap:44px}
+.pview .card:not(.wide):not(.split){max-width:880px}
+.pview .card > h3,.pview .card .col > h3,.pview .card .vcol-a > h3{font-stretch:116%;font-weight:800;font-size:clamp(30px,4.4vw,52px);letter-spacing:-.022em;line-height:1.03;margin:4px 0 4px}
+.pview .card.split .vcol-a > h3{font-size:clamp(30px,3.6vw,46px)}
+.pview .card > h3 + p,.pview .card .col > h3 + p,.pview .card .vcol-a > h3 + p{font-size:18px;line-height:1.55;color:var(--ink)}
+.pview .card .meta{font-size:12.5px}
+.pview .xp{border:0;background:transparent}
+.pview .xp-head{padding:0 0 30px}
+.view-specs{margin-top:48px;max-width:980px}
+.view-specs .minihead h3{font-family:var(--f-display);font-stretch:112%;font-weight:750;font-size:19px;margin:0}
+.pnav{display:flex;justify-content:space-between;gap:16px;margin-top:60px;padding-top:18px;border-top:2px solid var(--ink)}
+.pnav a{display:flex;flex-direction:column;gap:3px;text-decoration:none;max-width:48%;min-width:0}
+.pnav .next{text-align:right;margin-left:auto}
+.pnav small{font-family:var(--f-mono);font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em}
+.pnav b{font-family:var(--f-display);font-stretch:108%;font-size:18px;font-weight:720;transition:color .15s}
+.pnav a:hover b{color:var(--accent)}
+
+@media (max-width:980px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xp-card,.bio{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .xp-card{padding:22px 20px}
+  .also .row{padding:14px 16px}
+  .pnav b{font-size:15px}
+}
+@media (prefers-reduced-motion: reduce){
+  .tile,.xp-card,.tile-thumb img,.tile-thumb svg{transition:none}
+  .tile:hover,.xp-card:hover,.tile:hover .tile-thumb img,.tile:hover .tile-thumb svg{transform:none}
+  .pview:not([hidden]) .wrap{animation:none}
 }
 
 /* ---------- responsive ---------- */
@@ -592,11 +699,10 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
       <span class="brand-name">Govindu Vignesh</span>
     </a>
     <nav class="nav" aria-label="Sections">
-      <a href="#experience">Experience</a>
-      <a href="#specs">Specs</a>
       <a href="#projects">Projects</a>
-      <a href="#toolchain">Toolchain</a>
-      <a href="#history">Education</a>
+      <a href="#experience">Experience</a>
+      <a href="#toolchain">Skills</a>
+      <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
     <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch between light and dark theme" title="Switch theme">
@@ -607,6 +713,7 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
 </header>
 
 <main id="top">
+<div id="home">
 <!-- ================= HERO ================= -->
 <section class="hero">
   <div class="wrap">
@@ -636,18 +743,12 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
           <a class="btn" href="https://github.com/Vignesh-GMAXX" target="_blank" rel="noopener">GitHub</a>
         </div>
 
-        <div class="features">
-          <div class="minihead"><span class="n">1</span><h2>Features</h2></div>
-          <ul class="blist">
-            <li><b>Full-custom 45 nm droop monitor</b>, DRC and LVS clean in 659 µm² and verified after parasitic extraction</li>
-            <li><b>Sub-microwatt voltage reference</b> in 180 nm CMOS: 754.8 mV at 3.9 ppm/°C, 77 nW at 1.2 V</li>
-            <li><b>Five-stage pipelined RV32I core</b> taken from RTL to a padded GDSII layout in SCL 180 nm, and run on a Basys-3 FPGA</li>
-            <li><b>RISC-V ML coprocessor</b> for PicoRV32 at HackRush '26, passing 120 of 120 tests</li>
-            <li><b>Embedded systems intern at Invengic</b>, a startup at IIT Gandhinagar Research Park, building ESP32 products and a vision-guided robot hand</li>
-            <li><b>Multi-board embedded systems</b> linking STM32, ESP32, Vega Aries V3 and Raspberry Pi</li>
-            <li><b>CPI 8.51</b> at IIT Gandhinagar, with an Academic Citation for AY 2024–25</li>
-          </ul>
-        </div>
+        <ul class="glance" aria-label="Highlights">
+          <li><b>659 µm²</b><span>Full-custom 45 nm droop monitor, verified after parasitic extraction</span></li>
+          <li><b>RTL → GDSII</b><span>Five-stage RV32I core taken to layout in SCL 180 nm</span></li>
+          <li><b>3.9 ppm/°C</b><span>300 nW-class voltage reference in 180 nm CMOS</span></li>
+          <li><b>CPI 8.51</b><span>IIT Gandhinagar, Academic Citation for AY 2024–25</span></li>
+        </ul>
       </div>
 
       <figure class="fig">
@@ -753,7 +854,7 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
             </a>
 
             <!-- SoC I/O -->
-            <a href="#embedded" class="blk active" data-k="soc" aria-label="Embedded systems projects">
+            <a href="#ordering" class="blk active" data-k="soc" aria-label="Embedded systems projects">
               <rect class="blk-bg" x="266" y="326" width="238" height="78"/>
               <rect class="blk-hatch" x="266" y="326" width="238" height="78" fill="url(#h-active)"/>
               <rect class="blk-edge" x="266" y="326" width="238" height="78"/>
@@ -771,176 +872,253 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
 </section>
 
 <div class="wrap">
-<!-- ================= APPLICATIONS + DESCRIPTION ================= -->
-<section class="sec" aria-labelledby="desc-title">
-  <div class="intro">
-    <div>
-      <div class="minihead"><span class="n">2</span><h2>Applications</h2></div>
-      <ul class="apps">
-        <li><span>2.1</span>Digital IC design and RTL verification</li>
-        <li><span>2.2</span>Custom and mixed-signal circuits and layout</li>
-        <li><span>2.3</span>CPU microarchitecture and FPGA prototyping</li>
-        <li><span>2.4</span>Embedded hardware and firmware</li>
-      </ul>
-    </div>
-    <div>
-      <div class="minihead"><span class="n">3</span><h2 id="desc-title">Description</h2></div>
-      <p>I'm an M.Tech student in Microelectronics and VLSI Design at the Indian Institute of Science, Bengaluru. I joined in 2026 from the Electrical Engineering B.Tech programme at IIT Gandhinagar, where I hold a CPI of 8.51.</p>
-      <p>I like working across the whole stack of a chip. At IISc I took a supply-droop monitor through full-custom layout and post-layout characterisation in 45 nm, and built a sub-microwatt voltage reference in 180 nm. Before that I wrote RISC-V cores in Verilog, from a single-cycle RV32I to a five-stage pipeline that my team took through synthesis and place-and-route to a GDSII layout.</p>
-      <p>Outside the IC flow I build hardware that people can touch. As an embedded systems intern at Invengic, a startup incubated at IIT Gandhinagar Research Park, I built ESP32 musical instruments, a camera-driven robot hand that plays rock-paper-scissors, and two lab devices. In coursework I built a restaurant ordering system spread across four microcontrollers.</p>
-    </div>
-  </div>
-</section>
 
-<!-- ================= EXPERIENCE ================= -->
-<section class="sec" id="experience" aria-labelledby="xp-title">
-  <div class="sec-head">
-    <span class="sec-num">4</span>
-    <h2 class="sec-title" id="xp-title">Experience</h2>
-    <span class="sec-aside">Typical application</span>
-  </div>
-  <article class="xp">
-    <div class="xp-head">
-      <div class="xp-org">
-        <div class="meta"><span>Internship</span><span>Summer 2026</span><span>Gandhinagar, India</span></div>
-        <h3>Invengic</h3>
-        <p class="xp-role">Embedded Systems Intern</p>
-        <p class="xp-where">A startup incubated at IIT Gandhinagar Research Park</p>
-        <div class="xp-tags"><span>ESP32</span><span>Raspberry Pi 5</span><span>Arduino</span><span>I²S audio</span><span>MediaPipe</span><span>Autodesk Inventor</span></div>
-      </div>
-      <p class="xp-sum">I took four hardware products from idea to working prototype, covering firmware, electronics and mechanical design: a family of ESP32 musical instruments, a camera-driven robot hand, a syringe pump and a pen plotter.</p>
-    </div>
-    <div class="xp-grid">
-      <div class="xp-item" id="instruments">
-        <h4>14-key ESP32 synthesiser</h4>
-        <p>Five voices (flute, piano, guitar, bell and drums), each sample synthesised on the fly at 44.1 kHz and streamed over I²S to a MAX98357A amplifier, with no stored audio.</p>
-        <ul>
-          <li>OLED status display, software volume and a power button; a second ESP32 hosts a Wi-Fi song guide that lights the next key to press.</li>
-          <li>Grew out of earlier drum, piano, flute and five-sensor guitar builds, and an animal-sound player that turns WAV clips into C arrays stored in flash.</li>
-        </ul>
-        <div class="synth" id="synth" tabindex="0" aria-label="Playable copy of the synthesiser. Click a key, or focus here and use the keys A to L, semicolon and Z to V">
-          <div class="demo-head"><span class="demo-tag">Play it</span><h4>The five voices, re-created in your browser</h4></div>
-          <div class="synth-top">
-            <div class="chip-row" role="group" aria-label="Voice" id="synth-modes">
-              <button type="button" class="chip-btn" data-v="flute" aria-pressed="false">Flute</button>
-              <button type="button" class="chip-btn" data-v="piano" aria-pressed="true">Piano</button>
-              <button type="button" class="chip-btn" data-v="guitar" aria-pressed="false">Guitar</button>
-              <button type="button" class="chip-btn" data-v="bell" aria-pressed="false">Bell</button>
-              <button type="button" class="chip-btn" data-v="drums" aria-pressed="false">Drums</button>
-            </div>
-            <label class="synth-vol" for="synth-vol">Vol <input type="range" id="synth-vol" min="0" max="10" value="7"></label>
-          </div>
-          <div class="synth-leds" id="synth-leds" aria-hidden="true"></div>
-          <div class="synth-keys" id="synth-keys"></div>
-          <div class="synth-bottom">
-            <button type="button" class="mini-btn primary" id="synth-song">Play the song guide</button>
-            <span class="oled" id="synth-oled">PIANO  VOL ▮▮▮▮▮▮▮▯▯▯</span>
-          </div>
-          <p class="demo-note">Keys C4 to C6 as on the real board. Sound starts when you press a key. On a computer, click here and play with A–L, ; and Z–V.</p>
-        </div>
-        <div class="links"><a href="https://github.com/Vignesh-GMAXX/esp32-musical-instrument" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
-      </div>
-      <div class="xp-item" id="rps">
-        <h4>Rock-paper-scissors robot hand</h4>
-        <p>A camera reads the player's hand, MediaPipe classifies the gesture, and a servo-driven hand plays the winning move.</p>
-        <div class="chain" aria-label="Signal chain"><span>Pi Camera V2</span><i>→</i><span>RPi 5 · MediaPipe</span><i>→</i><span>UART</span><i>→</i><span>ESP32</span><i>→</i><span>PCA9685</span><i>→</i><span>6 × MG995</span></div>
-        <ul>
-          <li>State machine for detect, decide, act and reset, with smooth servo interpolation, wrist motion and calibration saved in ESP32 flash.</li>
-          <li>Documented wiring, UART protocol, state machine and test procedures.</li>
-        </ul>
-        <div class="rps" id="rps-game">
-          <div class="demo-head"><span class="demo-tag">Play it</span><h4>Beat the robot, if you can</h4></div>
-          <div class="rps-pick" role="group" aria-label="Your move">
-            <button type="button" class="mini-btn" data-move="0"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-rock"/></svg>Rock</button>
-            <button type="button" class="mini-btn" data-move="1"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-paper"/></svg>Paper</button>
-            <button type="button" class="mini-btn" data-move="2"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-scissors"/></svg>Scissors</button>
-          </div>
-          <div class="rps-stage">
-            <div class="rps-side"><span>You</span><svg class="glyph" id="rps-you" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-rock"/></svg><span id="rps-you-l">waiting</span></div>
-            <div class="rps-fsm" aria-hidden="true"><span>DETECT</span><span>DECIDE</span><span>ACT</span><span>RESET</span></div>
-            <div class="rps-side bot"><span>Robot</span><svg class="glyph" id="rps-bot" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-paper"/></svg><span id="rps-bot-l">ready</span></div>
-          </div>
-          <p class="rps-score" id="rps-score" aria-live="polite">The camera sees your hand before the robot moves. Robot 0 · You 0</p>
-        </div>
-      </div>
-      <div class="xp-item" id="lab-devices">
-        <h4>Syringe pump and pen plotter</h4>
-        <ul>
-          <li>Syringe pump with selectable flow rates, start and stop, forward and backward jog, and an LCD, plus a one-page user guide.</li>
-          <li>Two-servo pen plotter on an Arduino UNO with MG995 servos on a separate high-current supply.</li>
-        </ul>
-      </div>
-      <div class="xp-item" id="mech">
-        <h4>Mechanical design</h4>
-        <ul>
-          <li>Laser-cut enclosures and a guitar body and neck cut from DXF drawings.</li>
-          <li>3D-printed parts, including a finger joint for the robot hand, all modelled in Autodesk Inventor.</li>
-        </ul>
-      </div>
-    </div>
-  </article>
-</section>
-
-<!-- ================= SPECIFICATIONS ================= -->
-<section class="sec" id="specs" aria-labelledby="specs-title">
-  <div class="sec-head">
-    <span class="sec-num">5</span>
-    <h2 class="sec-title" id="specs-title">Specifications</h2>
-    <span class="sec-aside">Electrical characteristics</span>
-  </div>
-  <div class="table-scroll">
-    <table class="spec">
-      <thead>
-        <tr><th>Parameter</th><th>Test conditions</th><th class="r">Value</th><th>Unit</th></tr>
-      </thead>
-      <tbody>
-        <tr class="grp"><td colspan="4"><div class="grp-title"><span class="sw"></span><a href="#dvm">DVM supply-droop monitor</a><small>gpdk045 · post-layout · TT, 27 °C unless noted</small></div></td></tr>
-        <tr><td>Droop thresholds</td><td class="cond">1.0 V supply, three flags</td><td class="val">5 / 10 / 15</td><td class="unit">%</td></tr>
-        <tr><td>Resolution, average</td><td class="cond">DNL −0.81 / +0.89 LSB</td><td class="val">13.3</td><td class="unit">mV/code</td></tr>
-        <tr><td>Detection latency</td><td class="cond">5–15 % droops</td><td class="val">1.9 – 4.5</td><td class="unit">ns</td></tr>
-        <tr><td>Shortest droop detected</td><td class="cond">FWHM, depends on sampling phase</td><td class="val">1 – 2</td><td class="unit">ns</td></tr>
-        <tr><td>Active power</td><td class="cond">800 MHz clock</td><td class="val">138</td><td class="unit">µW</td></tr>
-        <tr><td>Energy</td><td class="cond">Per clock cycle</td><td class="val">173</td><td class="unit">fJ</td></tr>
-        <tr><td>Leakage power</td><td class="cond">Idle</td><td class="val">5.7</td><td class="unit">nW</td></tr>
-        <tr><td>Layout area</td><td class="cond">36.17 × 18.21 µm, DRC and LVS clean</td><td class="val">659</td><td class="unit">µm²</td></tr>
-        <tr><td>Monte Carlo, no false flags</td><td class="cond">100 samples, schematic</td><td class="val">100 / 100</td><td class="unit">samples</td></tr>
-        <tr><td>Correct detections</td><td class="cond">60 corner–droop cases, fixed taps → TAP CAL</td><td class="val">41 → 50</td><td class="unit">of 60</td></tr>
-        <tr><td>False warnings</td><td class="cond">Same 60 cases, fixed taps → TAP CAL</td><td class="val">16 → 4</td><td class="unit">cases</td></tr>
-
-        <tr class="grp"><td colspan="4"><div class="grp-title"><span class="sw"></span><a href="#vref">VREF subthreshold voltage reference</a><small>gpdk180 · Spectre · nominal corner</small></div></td></tr>
-        <tr><td>Output voltage</td><td class="cond">27 °C</td><td class="val">754.8</td><td class="unit">mV</td></tr>
-        <tr><td>Temperature coefficient</td><td class="cond">−20 to 80 °C, VDD 1.5–2.5 V</td><td class="val">3.9</td><td class="unit">ppm/°C</td></tr>
-        <tr><td>Temperature coefficient</td><td class="cond">−20 to 80 °C, VDD 1.2 V</td><td class="val">8.0</td><td class="unit">ppm/°C</td></tr>
-        <tr><td>Power</td><td class="cond">VDD 1.2 V, −20 to 80 °C</td><td class="val">77 – 81</td><td class="unit">nW</td></tr>
-        <tr><td>Power</td><td class="cond">VDD 2.5 V, −20 to 80 °C</td><td class="val">179 – 263</td><td class="unit">nW</td></tr>
-        <tr><td>Supply range</td><td class="cond">Start-up verified at 1.2, 1.8 and 2.5 V</td><td class="val">1.2 – 2.5</td><td class="unit">V</td></tr>
-
-        <tr class="grp"><td colspan="4"><div class="grp-title"><span class="sw metal"></span><a href="#pipeline">RV32I five-stage core, RTL to GDSII</a><small>SCL 180 nm · Genus and Innovus · with I/O pad ring</small></div></td></tr>
-        <tr><td>Clock</td><td class="cond">20 ns period</td><td class="val">50</td><td class="unit">MHz</td></tr>
-        <tr><td>Worst setup slack</td><td class="cond">Post-route, timing met</td><td class="val">+1</td><td class="unit">ps</td></tr>
-        <tr><td>Synthesised cells</td><td class="cond">2,692 of them sequential</td><td class="val">8,937</td><td class="unit">cells</td></tr>
-        <tr><td>Core power</td><td class="cond">VCD-annotated activity</td><td class="val">≈ 24.2</td><td class="unit">mW</td></tr>
-        <tr><td>DRC violations</td><td class="cond">Final Innovus DRC report</td><td class="val">0</td><td class="unit">—</td></tr>
-        <tr><td>Instructions verified</td><td class="cond">All RV32I base instructions, self-checking testbenches</td><td class="val">37</td><td class="unit">instr</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="note">DVM and VREF values are simulation results from IISc course projects in Cadence Virtuoso and Spectre. RV32I values come from the Genus and Innovus reports. FWHM is the full width at half maximum of the droop.</p>
-</section>
-
-<!-- ================= PROJECTS ================= -->
 <section class="sec" id="projects" aria-labelledby="projects-title">
   <div class="sec-head">
-    <span class="sec-num">6</span>
+    <span class="sec-num">1</span>
     <h2 class="sec-title" id="projects-title">Projects</h2>
     <span class="sec-aside">Application notes</span>
   </div>
+  <div class="tiles">
+      <a class="tile" href="#dvm">
+        <div class="tile-thumb t-white fit"><img src="assets/dvm-layout.webp" width="1273" height="646" alt=""></div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw"></span>Custom IC · IISc · 2026</div>
+          <h3>Supply-droop detector</h3>
+          <p>An all-digital variation monitor in 45 nm, from full-custom layout to post-layout verification across 15 corners.</p>
+          <div class="tile-tags"><span>13.3 mV/code</span><span>659 µm²</span><span>1.9–4.5 ns</span></div>
+          <span class="tile-go">Open project →</span>
+        </div>
+      </a>
+      <a class="tile" href="#pipeline">
+        <div class="tile-thumb t-black"><img src="assets/rv32i-gds.webp" width="772" height="772" alt=""></div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw metal"></span>RTL to GDSII · IITGN · 2026</div>
+          <h3>Five-stage RV32I core</h3>
+          <p>All 37 RV32I instructions with forwarding and hazard handling, synthesised and routed to GDSII in SCL 180 nm.</p>
+          <div class="tile-tags"><span>50 MHz</span><span>8,937 cells</span><span>0 DRC</span></div>
+          <span class="tile-go">Open project →</span>
+        </div>
+      </a>
+      <a class="tile" href="#vref">
+        <div class="tile-thumb t-white fit"><img src="assets/vref-temp.webp" width="946" height="742" alt=""></div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw"></span>Analog IC · IISc · 2026</div>
+          <h3>300 nW voltage reference</h3>
+          <p>A resistor-less reference built from subthreshold MOSFETs in 180 nm CMOS.</p>
+          <div class="tile-tags"><span>754.8 mV</span><span>3.9 ppm/°C</span><span>77 nW</span></div>
+          <span class="tile-go">Open project →</span>
+        </div>
+      </a>
+      <a class="tile" href="#finfet">
+        <div class="tile-thumb t-white"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><rect class="x-si" x="0" y="72" width="160" height="18"/><rect class="x-ox" x="0" y="60" width="160" height="12"/><rect class="x-nit" x="22" y="12" width="116" height="7"/><rect class="x-gate" x="22" y="19" width="116" height="41"/><rect class="x-hk" x="44" y="26" width="10" height="34"/><rect class="x-hk" x="75" y="26" width="10" height="34"/><rect class="x-hk" x="106" y="26" width="10" height="34"/><rect class="x-si" x="45" y="27" width="8" height="45"/><rect class="x-si" x="76" y="27" width="8" height="45"/><rect class="x-si" x="107" y="27" width="8" height="45"/></svg></div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw"></span>Fabrication · IISc · 2026</div>
+          <h3>10 nm-class FinFET process</h3>
+          <p>A full process traveller for a bulk tri-gate FinFET, reconstructed from Intel and IBM disclosures.</p>
+          <div class="tile-tags"><span>SAQP</span><span>RMG</span><span>air spacers</span></div>
+          <span class="tile-go">Open project →</span>
+        </div>
+      </a>
+      <a class="tile" href="#pcpi">
+        <div class="tile-thumb t-pat"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><path class="mc-axis" d="M10 58 H150 M80 8 V86"/><path class="mc-relu" d="M10 58 H80 L121 11"/><path class="mc-sig" d="M10 58 H33 V55 L57 51 L80 45 L103 38 L127 35 V31 H150"/><text class="mc-lab" x="14" y="20">ReLU · σ · tanh</text><text class="mc-lab" x="14" y="80">Q16.16</text></svg></div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw metal"></span>HackRush '26 · PicoRV32</div>
+          <h3>ML activation coprocessor</h3>
+          <p>ReLU, leaky ReLU, sigmoid and tanh as custom RISC-V instructions in Q16.16 fixed point.</p>
+          <div class="tile-tags"><span>120/120 tests</span><span>custom-0</span><span>PCPI</span></div>
+          <span class="tile-go">Open project →</span>
+        </div>
+      </a>
+      <a class="tile" href="#ordering">
+        <div class="tile-thumb t-pat active"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><rect class="mb" x="14" y="16" width="38" height="18"/><rect class="mb" x="62" y="16" width="38" height="18"/><rect class="mb" x="110" y="16" width="38" height="18"/><rect class="mb" x="62" y="58" width="38" height="18"/><rect class="mb" x="110" y="58" width="38" height="18"/><path class="mw" d="M52 25 H62 M100 25 H110 M81 34 V58 M100 67 H110"/><text class="ml" x="33" y="28">APP</text><text class="ml" x="81" y="28">ESP32</text><text class="ml" x="129" y="28">STM32</text><text class="ml" x="81" y="70">ESP32</text><text class="ml" x="129" y="70">ARIES</text><text class="ml acc" x="96" y="49">ESP-NOW</text></svg></div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw active"></span>Embedded · IITGN · 2026</div>
+          <h3>Smart ordering system</h3>
+          <p>Four boards, STM32, two ESP32s and a Vega Aries, linked over Wi-Fi, ESP-NOW, UART and I²C.</p>
+          <div class="tile-tags"><span>4 MCUs</span><span>ESP-NOW</span><span>UART</span></div>
+          <span class="tile-go">Open project →</span>
+        </div>
+      </a>
+      <a class="tile" href="#debris">
+        <div class="tile-thumb t-space"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><ellipse class="o-ring" cx="80" cy="47" rx="58" ry="31"/><ellipse class="o-earth" cx="80" cy="47" rx="17" ry="15"/><circle class="o-s" cx="30" cy="33" r="2"/><circle class="o-w" cx="47" cy="72" r="2.5"/><circle class="o-s" cx="112" cy="20" r="2"/><circle class="o-hi" cx="131" cy="43" r="3"/><circle class="o-ring2" cx="131" cy="43" r="7"/><rect class="o-sat" x="134" y="48" width="6" height="6"/></svg></div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw metal"></span>HackRush '26 · C11</div>
+          <h3>Debris collision avoidance</h3>
+          <p>A real-time simulator that grades debris risk and plans manoeuvres within a cycle and energy budget.</p>
+          <div class="tile-tags"><span>C11</span><span>fixed-point</span><span>RISC-V emulator</span></div>
+          <span class="tile-go">Open project →</span>
+        </div>
+      </a>
+      <a class="tile" href="#fifo">
+        <div class="tile-thumb t-pat"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><g class="fifo"><rect x="20" y="34" width="13" height="22" class=""/><rect x="35" y="34" width="13" height="22" class=""/><rect x="50" y="34" width="13" height="22" class="on"/><rect x="65" y="34" width="13" height="22" class="on"/><rect x="80" y="34" width="13" height="22" class="on"/><rect x="95" y="34" width="13" height="22" class="on"/><rect x="110" y="34" width="13" height="22" class=""/><rect x="125" y="34" width="13" height="22" class=""/></g><path class="mw" d="M57 20 V32 M102 70 V58"/><text class="ml" x="57" y="16">wr_ptr</text><text class="ml" x="102" y="80">rd_ptr</text><text class="ml acc" x="138" y="49">2FF</text></svg></div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw metal"></span>RTL · 2025</div>
+          <h3>Sync and async FIFOs</h3>
+          <p>Parameterised FIFOs with gray-coded pointers and two-flop synchronisers for clock-domain crossing.</p>
+          <div class="tile-tags"><span>CDC</span><span>gray code</span><span>Verilog</span></div>
+          <span class="tile-go">Open project →</span>
+        </div>
+      </a>
+      <a class="tile" href="#single-cycle">
+        <div class="tile-thumb t-pat"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><rect class="mb" x="12" y="34" width="24" height="20"/><text class="ml" x="24" y="47">IF</text><rect class="mb" x="40" y="34" width="24" height="20"/><text class="ml" x="52" y="47">ID</text><rect class="mb" x="68" y="34" width="24" height="20"/><text class="ml" x="80" y="47">EX</text><rect class="mb" x="96" y="34" width="24" height="20"/><text class="ml" x="108" y="47">MEM</text><rect class="mb" x="124" y="34" width="24" height="20"/><text class="ml" x="136" y="47">WB</text><path class="mw acc-line" d="M12 66 H148"/><text class="ml acc" x="80" y="78">one instruction per clock</text></svg></div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw metal"></span>RTL · 2025</div>
+          <h3>Single-cycle RV32I</h3>
+          <p>My first CPU: 23 RV32I instructions, one per clock, shown running a sort in data memory.</p>
+          <div class="tile-tags"><span>23 instr</span><span>Verilog</span><span>Vivado</span></div>
+          <span class="tile-go">Open project →</span>
+        </div>
+      </a>
+  </div>
+  <div class="also">
+    <h3 class="also-title">Also built and studied</h3>
+    <div class="rows">
+      <div class="row">
+        <div class="meta"><span>EE 341 · IITGN · 2026</span></div>
+        <div><h4>Communication systems in MATLAB</h4><p>Uniform quantizer design for 5G OFDM signals with granular and overload noise analysis, radar detection in colored noise using whitening and matched filtering, and raised-cosine pulse shaping.</p></div>
+      </div>
+      <div class="row">
+        <div class="meta"><span>EE 617 VLSI Design · IITGN</span></div>
+        <div><h4>Paper presentation: an 11T SRAM cell for in-array logic and CAM</h4><p>Presented Wei et al.'s 11T SRAM cell, which performs dual-direction logic and content-addressable search inside the memory array.</p></div>
+      </div>
+      <div class="row">
+        <div class="meta"><span>E3-293 · IISc · 2026</span></div>
+        <div><h4>Material–process compatibility reference</h4><p>A reference covering wet processing, diffusion, lithography, deposition, etch and CMP, and ion implantation, with process conditions, chemistries and trade-offs for each.</p></div>
+      </div>
+      <div class="row">
+        <div class="meta"><span>Simulink · Oct 2025</span></div>
+        <div><h4>Encrypted voice messaging app</h4><p>A Simulink mobile app that records voice messages and encrypts them by frequency scrambling with a key-based permutation. The key is configurable, and without it the audio is unintelligible.</p></div>
+      </div>
+      <div class="row">
+        <div class="meta"><span>IITGN · Feb 2025 · Prof. Joycee M. Mekie</span></div>
+        <div><h4>Arithmetic circuits on a Basys-3 FPGA</h4><p>A comparator, an adder-subtractor and a multiplier in Verilog, synthesised in Vivado with XDC pin constraints and tested on the board with switches and LEDs.</p></div>
+      </div>
+      <div class="row">
+        <div class="meta"><span>IITGN · Mar–Apr 2024 · Prof. Arup Lal Chakraborty</span></div>
+        <div><h4>Rotary car-parking prototype</h4><p>An Arduino UNO drives a NEMA 17 stepper, an SG90 servo gate and an L293D driver shield to rotate parking slots into place, in a laser-cut MDF frame modelled in Autodesk Inventor.</p></div>
+      </div>
+      <div class="row">
+        <div class="meta"><span>Personal · Jul 2025</span></div>
+        <div><h4>Hamming SEC-DED error control</h4><p>A Python encoder and decoder that corrects single-bit errors and detects double-bit errors. <a href="https://colab.research.google.com/drive/1QE0HSuFmoi0OM1gBK5tWldodRUHjWzZe?usp=sharing" target="_blank" rel="noopener">Notebook ↗</a></p></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <!-- Custom IC -->
-  <div class="group">
-    <div class="group-head"><span class="sw"></span><h3 class="group-title">Custom IC · transistor level</h3><span class="group-note">IISc, 2026</span></div>
-    <div class="cards">
-      <article class="card wide" id="dvm">
+<section class="sec" id="experience" aria-labelledby="xp-title">
+  <div class="sec-head">
+    <span class="sec-num">2</span>
+    <h2 class="sec-title" id="xp-title">Experience</h2>
+    <span class="sec-aside">Typical application</span>
+  </div>
+  <a class="xp-card" href="#invengic">
+    <div>
+      <div class="meta"><span>Internship</span><span>Summer 2026</span><span>Gandhinagar, India</span></div>
+      <h3>Invengic</h3>
+      <p class="xp-role">Embedded Systems Intern</p>
+      <p class="xp-where">A startup incubated at IIT Gandhinagar Research Park</p>
+    </div>
+    <div class="xp-card-side">
+      <p>I took four hardware products from idea to working prototype, covering firmware, electronics and mechanical design.</p>
+      <ul class="xp-builds"><li>14-key ESP32 synthesiser</li><li>Rock-paper-scissors robot hand</li><li>Syringe pump</li><li>Pen plotter</li></ul>
+      <span class="tile-go">See the builds, play the synth and the robot →</span>
+    </div>
+  </a>
+</section>
+
+<section class="sec" id="toolchain" aria-labelledby="tool-title">
+  <div class="sec-head">
+    <span class="sec-num">3</span>
+    <h2 class="sec-title" id="tool-title">Toolchain</h2>
+    <span class="sec-aside">Pin configuration</span>
+  </div>
+  <div class="tool-grid">
+    <figure class="fig pin-fig">
+      <div class="pinout" aria-label="A 16-pin chip package whose pins are labelled with tools and languages. Hover or focus a pin to see where it was used.">
+        <div class="pins left">
+          <div class="pin" tabindex="0" data-use="Both RISC-V cores, the FIFOs and the PicoRV32 coprocessor"><span class="pname">VERILOG</span><span class="leg">1</span></div>
+          <div class="pin" tabindex="0" data-use="Basys-3 builds of the pipelined core and the FPGA arithmetic lab"><span class="pname">VIVADO</span><span class="leg">2</span></div>
+          <div class="pin" tabindex="0" data-use="Synthesis of the RV32I core to 8,937 cells in SCL 180 nm"><span class="pname">GENUS</span><span class="leg">3</span></div>
+          <div class="pin" tabindex="0" data-use="Floorplan, placement, clock-tree synthesis and routing of the RV32I core"><span class="pname">INNOVUS</span><span class="leg">4</span></div>
+          <div class="pin" tabindex="0" data-use="Full-custom DVM layout, the voltage-reference schematic and the RV32I GDS and LVS"><span class="pname">VIRTUOSO</span><span class="leg">5</span></div>
+          <div class="pin" tabindex="0" data-use="Corners and Monte Carlo for the DVM and the voltage reference"><span class="pname">SPECTRE</span><span class="leg">6</span></div>
+          <div class="pin" tabindex="0" data-use="DRC, LVS and RC extraction of the DVM layout"><span class="pname">ASSURA</span><span class="leg">7</span></div>
+          <div class="pin pwr" tabindex="0" data-use="Ground. Every chip needs one."><span class="pname">GND</span><span class="leg">8</span></div>
+        </div>
+        <div class="package"><div class="pkg-label"><b>GV-26</b><span>DIP-16 · TOP VIEW</span></div></div>
+        <div class="pins right">
+          <div class="pin pwr" tabindex="0" data-use="Supply: 1.0 V for the DVM, 1.2 to 2.5 V for the voltage reference"><span class="leg">16</span><span class="pname">VCC</span></div>
+          <div class="pin" tabindex="0" data-use="PCPI firmware generator, the RISC-V emulator and MediaPipe on the robot hand"><span class="leg">15</span><span class="pname">PYTHON</span></div>
+          <div class="pin" tabindex="0" data-use="STM32 firmware and the C11 debris simulator"><span class="leg">14</span><span class="pname">C</span></div>
+          <div class="pin" tabindex="0" data-use="Quantizer, radar and pulse-shaping work in Communication Systems"><span class="leg">13</span><span class="pname">MATLAB</span></div>
+          <div class="pin" tabindex="0" data-use="The restaurant ordering app and the encrypted voice app"><span class="leg">12</span><span class="pname">SIMULINK</span></div>
+          <div class="pin" tabindex="0" data-use="Table controller in the smart ordering system"><span class="leg">11</span><span class="pname">STM32</span></div>
+          <div class="pin" tabindex="0" data-use="Ordering gateways, the synthesiser and the robot-hand controller"><span class="leg">10</span><span class="pname">ESP32</span></div>
+          <div class="pin" tabindex="0" data-use="Parking prototype, enclosures and robot-hand parts"><span class="leg">9</span><span class="pname">INVENTOR</span></div>
+        </div>
+      </div>
+      <p class="readout" id="pin-readout" aria-live="polite">Hover or tap a pin <span>· see where I used it</span></p>
+      <figcaption class="pin-cap"><b>Figure 8.</b> Pin configuration, top view. Power on pins 8 and 16, as on a 74-series part.</figcaption>
+    </figure>
+
+    <div class="skills">
+      <div class="skill"><h4><span class="sw metal"></span>Digital design</h4><p>Verilog HDL, Icarus Verilog, Xilinx Vivado (Basys-3), Cadence Genus synthesis, Innovus place-and-route, gate-level simulation <em>· SCL 180 nm</em></p></div>
+      <div class="skill"><h4><span class="sw"></span>Custom IC</h4><p>Cadence Virtuoso schematic and layout, Spectre with corners and Monte Carlo, Assura DRC, LVS and RC extraction <em>· gpdk045, gpdk180</em></p></div>
+      <div class="skill"><h4><span class="sw active"></span>Embedded</h4><p>STM32 with CubeMX, ESP32 (Wi-Fi, ESP-NOW, I²S), Arduino, Vega Aries V3, Raspberry Pi 5 <em>· UART, I²C</em></p></div>
+      <div class="skill"><h4><span class="sw nwell"></span>Software</h4><p>Python (NumPy, Pandas, Matplotlib, OpenCV, MediaPipe), C, MATLAB and Simulink, LaTeX, Git</p></div>
+      <div class="skill"><h4><span class="sw nwell"></span>Fabrication</h4><p>Process integration, FinFET flows, lithography, deposition, etch, CMP and implant chemistry</p></div>
+      <div class="skill"><h4><span class="sw active"></span>Mechanical</h4><p>Autodesk Inventor, laser cutting from DXF, 3D printing from STL</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="about" aria-labelledby="hist-title">
+  <div class="sec-head">
+    <span class="sec-num">4</span>
+    <h2 class="sec-title" id="hist-title">About &amp; education</h2>
+    <span class="sec-aside">Revision history</span>
+  </div>
+  <div class="bio">
+    <p>I'm an M.Tech student in Microelectronics and VLSI Design at IISc Bengaluru, joining from the Electrical Engineering B.Tech programme at IIT Gandhinagar. I work across the chip stack, from RTL and physical design down to transistor-level layout, and I enjoy building the embedded hardware around it.</p>
+    <div class="xp-tags" aria-label="Interests"><span>Digital IC design and verification</span><span>Custom and mixed-signal layout</span><span>CPU microarchitecture</span><span>FPGA prototyping</span><span>Embedded hardware</span></div>
+  </div>
+  <figure class="fig">
+    <div class="wave-wrap">
+      <svg class="wave" id="wave" viewBox="0 0 760 224" role="img" aria-label="Waveform timeline: Class X until 2021, Class XII from 2021 to 2023, B.Tech at IIT Gandhinagar from July 2023, M.Tech at IISc from August 2026"></svg>
+    </div>
+    <figcaption><b>Figure 9.</b> Education as a waveform. Dotted lines are high-impedance, when that bus is not driven; clk_sem rises at the start of each semester.</figcaption>
+  </figure>
+
+  <div class="edu-grid">
+    <div>
+      <div class="minihead"><span class="n">4.1</span><h3>Education</h3></div>
+      <ul class="tl">
+        <li><span class="when">2026 –</span><div><h4>M.Tech, Microelectronics and VLSI Design</h4><p>Indian Institute of Science, Bengaluru · Department of Electronic Systems Engineering</p><p class="course">Digital VLSI, Analog IC Design, Semiconductor Fabrication and VLSI Process Technology, Semiconductor Devices (E3 282)</p></div></li>
+        <li><span class="when">2023 –</span><div><h4>B.Tech, Electrical Engineering <span class="score">CPI 8.51 / 10</span></h4><p>Indian Institute of Technology Gandhinagar</p><p class="course">Digital Systems, Electronic Devices, VLSI Design, Microprocessors and Embedded Systems, Communication Systems, Signals, Systems and Random Processes, Control Systems</p></div></li>
+        <li><span class="when">2023</span><div><h4>Class XII, Physics, Chemistry, Mathematics <span class="score">98.1 %</span></h4><p>Narayana Junior College</p></div></li>
+        <li><span class="when">2021</span><div><h4>Class X <span class="score">100 %</span></h4><p>St. Vincent Pallotti High School</p></div></li>
+      </ul>
+    </div>
+    <div>
+      <div class="minihead"><span class="n">4.2</span><h3>Honors</h3></div>
+      <ul class="tl">
+        <li><span class="when">Jun 2026</span><div><h4>IISc M.Tech admission</h4><p>Offered places in both Microelectronics and VLSI Design and Electronic Systems Engineering.</p></div></li>
+        <li><span class="when">2024–25</span><div><h4>Academic Citation, IIT Gandhinagar</h4><p>For academic excellence in Semester III.</p></div></li>
+        <li><span class="when">2024–25</span><div><h4>GSECL Financial Grant <span class="score">₹50,000</span></h4><p>Awarded on merit.</p></div></li>
+        <li><span class="when">2023–24</span><div><h4>Farmson–IITGN Scholarship <span class="score">₹40,000</span></h4><p>For academic performance.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+</div>
+
+<!-- ================= PROJECT VIEWS ================= -->
+<section class="pview" data-view="dvm" data-title="Supply-droop detector" hidden aria-label="Supply-droop detector">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Custom IC</span></nav>
+    <article class="card wide">
         <div class="col">
           <div class="meta"><span>Digital VLSI · IISc</span><span>Aug–Nov 2026</span><span>2-person team</span></div>
           <h3>Supply-droop detection with an all-digital variation monitor</h3>
@@ -1017,90 +1195,37 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
           <p class="demo-note">Codes at 0, 5, 10 and 15 % droop are the post-layout values from the report (20, 16, 12 and 9); codes in between are interpolated. The droop shape is the test bench's raised-cosine dip: 2 ns fall, 10 ns hold, 5 ns recovery.</p>
         </div>
       </article>
-
-      <article class="card" id="vref">
-        <div class="meta"><span>Analog IC Design · IISc</span><span>Mid-review, Nov 2026</span><span>3-person team</span></div>
-        <h3>300 nW CMOS voltage reference built from subthreshold MOSFETs</h3>
-        <p>An implementation of the resistor-less reference by Ueno et al. (JSSC 2009) in 180 nm CMOS, with our own device sizing. All but one transistor run in weak inversion, and the output equals the NMOS threshold voltage extrapolated to 0 K.</p>
-        <ul>
-          <li>One transistor, MR1, sits in deep triode and acts as the bias resistor. Two transistors at different current densities produce the PTAT term that cancels the threshold voltage's temperature slope.</li>
-          <li>A cascoded current mirror with an error amplifier makes the currents independent of the supply, and a start-up circuit keeps the loop out of its zero-current state. Start-up is verified at 1.2, 1.8 and 2.5 V from −20 to 80 °C.</li>
-          <li>Met all four course targets. I traded about 100 nW of start-up standby current for a reliable start at 1.2 V.</li>
-        </ul>
-        <div class="metrics">
-          <div class="metric"><b>754.8</b><span>mV output</span></div>
-          <div class="metric"><b>3.9</b><span>ppm/°C</span></div>
-          <div class="metric"><b>77</b><span>nW at 1.2 V</span></div>
-          <div class="metric"><b>1.2–2.5</b><span>V supply</span></div>
-        </div>
-        <figure class="fig" data-tabs>
-          <div class="ftab-bar" role="tablist" aria-label="Voltage reference figures">
-            <button type="button" role="tab" aria-selected="true">VREF vs temperature</button>
-            <button type="button" role="tab" aria-selected="false">Power</button>
-            <button type="button" role="tab" aria-selected="false">Circuit</button>
-          </div>
-          <div class="ftab-panel" role="tabpanel">
-            <div class="frame pad8 contain"><img src="assets/vref-temp.webp" width="946" height="742" alt="Reference voltage from minus 20 to 80 degrees Celsius for five supply voltages, varying by well under one millivolt"></div>
-            <figcaption><b>Figure 3a.</b> VREF stays within about 0.6 mV from −20 to 80 °C for supplies of 1.2 to 2.5 V.</figcaption>
-          </div>
-          <div class="ftab-panel" role="tabpanel" hidden>
-            <div class="frame pad8 contain"><img src="assets/vref-power.webp" width="946" height="742" alt="Power versus temperature for five supply voltages, all below the 300 nanowatt specification"></div>
-            <figcaption><b>Figure 3b.</b> Power stays under the 300 nW target at every supply and temperature.</figcaption>
-          </div>
-          <div class="ftab-panel" role="tabpanel" hidden>
-            <div class="frame pad8"><img src="assets/vref-circuit.webp" width="1400" height="277" alt="Voltage reference circuit split into start-up, current source and bias voltage subcircuits"></div>
-            <figcaption><b>Figure 3c.</b> Start-up circuit, current-source subcircuit and bias-voltage subcircuit.</figcaption>
-          </div>
-        </figure>
-      </article>
-
-      <article class="card" id="finfet">
-        <div class="meta"><span>E3-293 Semiconductor Fabrication · IISc</span><span>Sep 2026</span></div>
-        <h3>Process integration for a 10 nm-class bulk tri-gate FinFET</h3>
-        <p>A full process traveller for an n-type bulk FinFET, reconstructed from Intel's 22, 14 and 10 nm disclosures and IBM's air-spacer work. Every step is tagged as reported, inferred or proposed.</p>
-        <figure class="fig">
-          <div class="diagram-frame">
-            <svg class="diagram" viewBox="0 0 420 236" role="img" aria-label="Cross-section of three fins under a metal gate, drawn to scale">
-              <rect class="x-si" x="20" y="180" width="250" height="34"/>
-              <rect class="x-ox" x="20" y="150" width="250" height="30"/>
-              <rect class="x-nit" x="30" y="22" width="230" height="12"/>
-              <rect class="x-gate" x="30" y="34" width="230" height="116"/>
-              <rect class="x-hk" x="66" y="56" width="18" height="94"/>
-              <rect class="x-hk" x="134" y="56" width="18" height="94"/>
-              <rect class="x-hk" x="202" y="56" width="18" height="94"/>
-              <rect class="x-si" x="68" y="58" width="14" height="122"/>
-              <rect class="x-si" x="136" y="58" width="14" height="122"/>
-              <rect class="x-si" x="204" y="58" width="14" height="122"/>
-              <path class="x-lead" d="M262 28 H286"/><text class="d-lab" x="290" y="31">SiN gate cap</text>
-              <path class="x-lead" d="M262 70 H286"/><text class="d-lab" x="290" y="73">Metal gate (RMG)</text>
-              <path class="x-lead" d="M220 100 H286"/><text class="d-lab acc" x="290" y="103">High-k liner</text>
-              <path class="x-lead" d="M218 128 H286"/><text class="d-lab" x="290" y="131">Si fin · 7 × 46 nm</text>
-              <path class="x-lead" d="M262 165 H286"/><text class="d-lab" x="290" y="168">STI oxide</text>
-              <path class="x-lead" d="M262 197 H286"/><text class="d-lab" x="290" y="200">p-Si bulk</text>
-              <path class="x-dim" d="M75 224 H143 M75 219 V229 M143 219 V229"/>
-              <text class="d-sub" x="150" y="227">P ≈ 34 nm</text>
-              <path class="x-dim" d="M10 58 V150 M6 58 H14 M6 150 H14"/>
-              <text class="d-sub" x="14" y="107">H</text>
-            </svg>
-          </div>
-          <figcaption><b>Figure 4.</b> Target fin geometry, drawn to scale at 2 px per nm.</figcaption>
-        </figure>
-        <ul>
-          <li>Fins by self-aligned quadruple patterning, a punch-through stopper, and a replacement metal gate with a SiN cap for self-aligned contacts.</li>
-          <li>Air-spacer module to cut gate-to-contact capacitance, raised Si:P epitaxial source/drain and cobalt local interconnect.</li>
-          <li>Mask table, thermal budget, chemistry and metrology audit, and an integration-risk review. A companion report covers material–process compatibility across six fab modules.</li>
-        </ul>
-        <p class="how-title">Key modules in the traveller</p>
-        <div class="xp-tags" style="margin-top:0"><span>SAQP fins</span><span>Punch-through stopper</span><span>STI</span><span>Replacement metal gate</span><span>SiN gate cap</span><span>Self-aligned contacts</span><span>Sacrificial air spacer</span><span>Si:P raised S/D</span><span>Co local interconnect</span></div>
-      </article>
+    
+    <div class="view-specs">
+      <div class="minihead"><span class="n">§</span><h3>Specifications</h3></div>
+      <div class="table-scroll">
+        <table class="spec">
+          <thead><tr><th>Parameter</th><th>Test conditions</th><th class="r">Value</th><th>Unit</th></tr></thead>
+          <tbody>
+        <tr><td>Droop thresholds</td><td class="cond">1.0 V supply, three flags</td><td class="val">5 / 10 / 15</td><td class="unit">%</td></tr>
+        <tr><td>Resolution, average</td><td class="cond">DNL −0.81 / +0.89 LSB</td><td class="val">13.3</td><td class="unit">mV/code</td></tr>
+        <tr><td>Detection latency</td><td class="cond">5–15 % droops</td><td class="val">1.9 – 4.5</td><td class="unit">ns</td></tr>
+        <tr><td>Shortest droop detected</td><td class="cond">FWHM, depends on sampling phase</td><td class="val">1 – 2</td><td class="unit">ns</td></tr>
+        <tr><td>Active power</td><td class="cond">800 MHz clock</td><td class="val">138</td><td class="unit">µW</td></tr>
+        <tr><td>Energy</td><td class="cond">Per clock cycle</td><td class="val">173</td><td class="unit">fJ</td></tr>
+        <tr><td>Leakage power</td><td class="cond">Idle</td><td class="val">5.7</td><td class="unit">nW</td></tr>
+        <tr><td>Layout area</td><td class="cond">36.17 × 18.21 µm, DRC and LVS clean</td><td class="val">659</td><td class="unit">µm²</td></tr>
+        <tr><td>Monte Carlo, no false flags</td><td class="cond">100 samples, schematic</td><td class="val">100 / 100</td><td class="unit">samples</td></tr>
+        <tr><td>Correct detections</td><td class="cond">60 corner–droop cases, fixed taps → TAP CAL</td><td class="val">41 → 50</td><td class="unit">of 60</td></tr>
+        <tr><td>False warnings</td><td class="cond">Same 60 cases, fixed taps → TAP CAL</td><td class="val">16 → 4</td><td class="unit">cases</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Post-layout simulation in Cadence Virtuoso and Spectre, gpdk045, TT and 27 °C unless noted. FWHM is the full width at half maximum of the droop.</p>
     </div>
+    <nav class="pnav" aria-label="More projects"></nav>
   </div>
+</section>
 
-  <!-- Processors & RTL -->
-  <div class="group">
-    <div class="group-head"><span class="sw metal"></span><h3 class="group-title">Processors &amp; RTL</h3><span class="group-note">Verilog · Genus · Innovus · Vivado</span></div>
-    <div class="cards">
-      <article class="card wide" id="pipeline">
+<section class="pview" data-view="pipeline" data-title="Five-stage RV32I core" hidden aria-label="Five-stage RV32I core">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Processors & RTL</span></nav>
+    <article class="card wide">
         <div class="col">
           <div class="meta"><span>Team project · IITGN</span><span>Spring 2026</span><span>Verilog · Genus · Innovus · Vivado</span></div>
           <h3>Five-stage RV32I core, from RTL to GDSII</h3>
@@ -1198,8 +1323,139 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
           </div>
         </div>
       </article>
+    
+    <div class="view-specs">
+      <div class="minihead"><span class="n">§</span><h3>Specifications</h3></div>
+      <div class="table-scroll">
+        <table class="spec">
+          <thead><tr><th>Parameter</th><th>Test conditions</th><th class="r">Value</th><th>Unit</th></tr></thead>
+          <tbody>
+        <tr><td>Clock</td><td class="cond">20 ns period</td><td class="val">50</td><td class="unit">MHz</td></tr>
+        <tr><td>Worst setup slack</td><td class="cond">Post-route, timing met</td><td class="val">+1</td><td class="unit">ps</td></tr>
+        <tr><td>Synthesised cells</td><td class="cond">2,692 of them sequential</td><td class="val">8,937</td><td class="unit">cells</td></tr>
+        <tr><td>Core power</td><td class="cond">VCD-annotated activity</td><td class="val">≈ 24.2</td><td class="unit">mW</td></tr>
+        <tr><td>DRC violations</td><td class="cond">Final Innovus DRC report</td><td class="val">0</td><td class="unit">—</td></tr>
+        <tr><td>Instructions verified</td><td class="cond">All RV32I base instructions, self-checking testbenches</td><td class="val">37</td><td class="unit">instr</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">From the Genus synthesis and Innovus place-and-route reports, SCL 180 nm.</p>
+    </div>
+    <nav class="pnav" aria-label="More projects"></nav>
+  </div>
+</section>
 
-      <article class="card" id="pcpi">
+<section class="pview" data-view="vref" data-title="300 nW voltage reference" hidden aria-label="300 nW voltage reference">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Custom IC</span></nav>
+    <article class="card">
+        <div class="meta"><span>Analog IC Design · IISc</span><span>Mid-review, Nov 2026</span><span>3-person team</span></div>
+        <h3>300 nW CMOS voltage reference built from subthreshold MOSFETs</h3>
+        <p>An implementation of the resistor-less reference by Ueno et al. (JSSC 2009) in 180 nm CMOS, with our own device sizing. All but one transistor run in weak inversion, and the output equals the NMOS threshold voltage extrapolated to 0 K.</p>
+        <ul>
+          <li>One transistor, MR1, sits in deep triode and acts as the bias resistor. Two transistors at different current densities produce the PTAT term that cancels the threshold voltage's temperature slope.</li>
+          <li>A cascoded current mirror with an error amplifier makes the currents independent of the supply, and a start-up circuit keeps the loop out of its zero-current state. Start-up is verified at 1.2, 1.8 and 2.5 V from −20 to 80 °C.</li>
+          <li>Met all four course targets. I traded about 100 nW of start-up standby current for a reliable start at 1.2 V.</li>
+        </ul>
+        <div class="metrics">
+          <div class="metric"><b>754.8</b><span>mV output</span></div>
+          <div class="metric"><b>3.9</b><span>ppm/°C</span></div>
+          <div class="metric"><b>77</b><span>nW at 1.2 V</span></div>
+          <div class="metric"><b>1.2–2.5</b><span>V supply</span></div>
+        </div>
+        <figure class="fig" data-tabs>
+          <div class="ftab-bar" role="tablist" aria-label="Voltage reference figures">
+            <button type="button" role="tab" aria-selected="true">VREF vs temperature</button>
+            <button type="button" role="tab" aria-selected="false">Power</button>
+            <button type="button" role="tab" aria-selected="false">Circuit</button>
+          </div>
+          <div class="ftab-panel" role="tabpanel">
+            <div class="frame pad8 contain"><img src="assets/vref-temp.webp" width="946" height="742" alt="Reference voltage from minus 20 to 80 degrees Celsius for five supply voltages, varying by well under one millivolt"></div>
+            <figcaption><b>Figure 3a.</b> VREF stays within about 0.6 mV from −20 to 80 °C for supplies of 1.2 to 2.5 V.</figcaption>
+          </div>
+          <div class="ftab-panel" role="tabpanel" hidden>
+            <div class="frame pad8 contain"><img src="assets/vref-power.webp" width="946" height="742" alt="Power versus temperature for five supply voltages, all below the 300 nanowatt specification"></div>
+            <figcaption><b>Figure 3b.</b> Power stays under the 300 nW target at every supply and temperature.</figcaption>
+          </div>
+          <div class="ftab-panel" role="tabpanel" hidden>
+            <div class="frame pad8"><img src="assets/vref-circuit.webp" width="1400" height="277" alt="Voltage reference circuit split into start-up, current source and bias voltage subcircuits"></div>
+            <figcaption><b>Figure 3c.</b> Start-up circuit, current-source subcircuit and bias-voltage subcircuit.</figcaption>
+          </div>
+        </figure>
+      </article>
+    
+    <div class="view-specs">
+      <div class="minihead"><span class="n">§</span><h3>Specifications</h3></div>
+      <div class="table-scroll">
+        <table class="spec">
+          <thead><tr><th>Parameter</th><th>Test conditions</th><th class="r">Value</th><th>Unit</th></tr></thead>
+          <tbody>
+        <tr><td>Output voltage</td><td class="cond">27 °C</td><td class="val">754.8</td><td class="unit">mV</td></tr>
+        <tr><td>Temperature coefficient</td><td class="cond">−20 to 80 °C, VDD 1.5–2.5 V</td><td class="val">3.9</td><td class="unit">ppm/°C</td></tr>
+        <tr><td>Temperature coefficient</td><td class="cond">−20 to 80 °C, VDD 1.2 V</td><td class="val">8.0</td><td class="unit">ppm/°C</td></tr>
+        <tr><td>Power</td><td class="cond">VDD 1.2 V, −20 to 80 °C</td><td class="val">77 – 81</td><td class="unit">nW</td></tr>
+        <tr><td>Power</td><td class="cond">VDD 2.5 V, −20 to 80 °C</td><td class="val">179 – 263</td><td class="unit">nW</td></tr>
+        <tr><td>Supply range</td><td class="cond">Start-up verified at 1.2, 1.8 and 2.5 V</td><td class="val">1.2 – 2.5</td><td class="unit">V</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Spectre simulation at the nominal corner in gpdk180.</p>
+    </div>
+    <nav class="pnav" aria-label="More projects"></nav>
+  </div>
+</section>
+
+<section class="pview" data-view="finfet" data-title="10 nm-class FinFET process" hidden aria-label="10 nm-class FinFET process">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Fabrication</span></nav>
+    <article class="card">
+        <div class="meta"><span>E3-293 Semiconductor Fabrication · IISc</span><span>Sep 2026</span></div>
+        <h3>Process integration for a 10 nm-class bulk tri-gate FinFET</h3>
+        <p>A full process traveller for an n-type bulk FinFET, reconstructed from Intel's 22, 14 and 10 nm disclosures and IBM's air-spacer work. Every step is tagged as reported, inferred or proposed.</p>
+        <figure class="fig">
+          <div class="diagram-frame">
+            <svg class="diagram" viewBox="0 0 420 236" role="img" aria-label="Cross-section of three fins under a metal gate, drawn to scale">
+              <rect class="x-si" x="20" y="180" width="250" height="34"/>
+              <rect class="x-ox" x="20" y="150" width="250" height="30"/>
+              <rect class="x-nit" x="30" y="22" width="230" height="12"/>
+              <rect class="x-gate" x="30" y="34" width="230" height="116"/>
+              <rect class="x-hk" x="66" y="56" width="18" height="94"/>
+              <rect class="x-hk" x="134" y="56" width="18" height="94"/>
+              <rect class="x-hk" x="202" y="56" width="18" height="94"/>
+              <rect class="x-si" x="68" y="58" width="14" height="122"/>
+              <rect class="x-si" x="136" y="58" width="14" height="122"/>
+              <rect class="x-si" x="204" y="58" width="14" height="122"/>
+              <path class="x-lead" d="M262 28 H286"/><text class="d-lab" x="290" y="31">SiN gate cap</text>
+              <path class="x-lead" d="M262 70 H286"/><text class="d-lab" x="290" y="73">Metal gate (RMG)</text>
+              <path class="x-lead" d="M220 100 H286"/><text class="d-lab acc" x="290" y="103">High-k liner</text>
+              <path class="x-lead" d="M218 128 H286"/><text class="d-lab" x="290" y="131">Si fin · 7 × 46 nm</text>
+              <path class="x-lead" d="M262 165 H286"/><text class="d-lab" x="290" y="168">STI oxide</text>
+              <path class="x-lead" d="M262 197 H286"/><text class="d-lab" x="290" y="200">p-Si bulk</text>
+              <path class="x-dim" d="M75 224 H143 M75 219 V229 M143 219 V229"/>
+              <text class="d-sub" x="150" y="227">P ≈ 34 nm</text>
+              <path class="x-dim" d="M10 58 V150 M6 58 H14 M6 150 H14"/>
+              <text class="d-sub" x="14" y="107">H</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 4.</b> Target fin geometry, drawn to scale at 2 px per nm.</figcaption>
+        </figure>
+        <ul>
+          <li>Fins by self-aligned quadruple patterning, a punch-through stopper, and a replacement metal gate with a SiN cap for self-aligned contacts.</li>
+          <li>Air-spacer module to cut gate-to-contact capacitance, raised Si:P epitaxial source/drain and cobalt local interconnect.</li>
+          <li>Mask table, thermal budget, chemistry and metrology audit, and an integration-risk review. A companion report covers material–process compatibility across six fab modules.</li>
+        </ul>
+        <p class="how-title">Key modules in the traveller</p>
+        <div class="xp-tags" style="margin-top:0"><span>SAQP fins</span><span>Punch-through stopper</span><span>STI</span><span>Replacement metal gate</span><span>SiN gate cap</span><span>Self-aligned contacts</span><span>Sacrificial air spacer</span><span>Si:P raised S/D</span><span>Co local interconnect</span></div>
+      </article>
+    
+    <nav class="pnav" aria-label="More projects"></nav>
+  </div>
+</section>
+
+<section class="pview" data-view="pcpi" data-title="ML activation coprocessor" hidden aria-label="ML activation coprocessor">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Processors & RTL</span></nav>
+    <article class="card">
         <div class="meta"><span>HackRush '26 · IIT Gandhinagar</span><span>PicoRV32 · Icarus Verilog</span></div>
         <h3>ML activation coprocessor for PicoRV32</h3>
         <p>ReLU, leaky ReLU, sigmoid and tanh added as custom-0 instructions on the PicoRV32 core through its PCPI coprocessor interface, all in Q16.16 fixed point.</p>
@@ -1224,59 +1480,15 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
           <p class="demo-note">Sigmoid is 0.5 + x/4 − x³/64 and tanh is x − x/8 − x³/8, saturating beyond ±2, with the same arithmetic shifts as the Verilog. That is why sigmoid jumps from 0.875 to 1 at x = 2.</p>
         </div>
       </article>
-
-      <article class="card" id="debris">
-        <div class="meta"><span>HackRush '26 · IIT Gandhinagar</span><span>C11 · Python</span></div>
-        <h3>Satellite debris collision-avoidance simulator</h3>
-        <p>A real-time C11 simulator that propagates a satellite and tracked debris, classifies each object's risk and plans avoidance manoeuvres within a CPU-cycle and energy budget.</p>
-        <ul>
-          <li>Size-scaled risk classes (high-risk, watch, safe) and a 2 × 2 manoeuvre search over tangential burns and radial offsets, with a 10 s lookahead.</li>
-          <li>Fixed-point arithmetic throughout, with energy accounting for active, sleep and radio states.</li>
-          <li>A Python RISC-V emulator with a GUI that steps through assembly and shows registers, memory and a performance and power summary.</li>
-        </ul>
-        <figure class="fig">
-          <canvas class="orbit" id="orbit" width="680" height="380" role="img" aria-label="Animated illustration: a satellite on a circular orbit with debris objects coloured safe, watch or high risk, and a small manoeuvre when one comes close"></canvas>
-          <div class="legend">
-            <span><i class="dot" style="background:var(--ink-3)"></i>safe</span>
-            <span><i class="dot" style="background:var(--nwell)"></i>watch</span>
-            <span><i class="dot" style="background:var(--accent)"></i>high risk: manoeuvre</span>
-          </div>
-          <figcaption>Illustration of the simulator's logic: risk class from proximity scaled by debris size, and a burn chosen when an object turns high-risk.</figcaption>
-        </figure>
-        <div class="links"><a href="https://github.com/Vignesh-GMAXX/HackRush26-Emulator" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
-      </article>
-
-      <article class="card" id="fifo">
-        <div class="meta"><span>Personal project</span><span>Mar–Jun 2025</span></div>
-        <h3>Parameterized synchronous and asynchronous FIFOs</h3>
-        <p>Configurable data and address widths for moving data within one clock domain or across two.</p>
-        <ul>
-          <li>Gray-coded read and write pointers, passed through two-flop synchronizers for safe clock-domain crossing.</li>
-          <li>Full and empty logic that prevents overwrite and underflow during concurrent reads and writes.</li>
-          <li>Verified in waveform simulation across operating modes and clock ratios.</li>
-        </ul>
-        <div class="links"><a href="https://github.com/Vignesh-G-max/Param_Sync-Async_FIFO_Buffer-Verilog" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
-      </article>
-
-      <article class="card" id="single-cycle">
-        <div class="meta"><span>Personal project</span><span>May 2025</span></div>
-        <h3>Single-cycle RV32I processor</h3>
-        <p>My first CPU: 23 RV32I instructions across the R, I, S and B formats, each completing in one clock cycle.</p>
-        <ul>
-          <li>Decoder and control logic with per-format immediate extraction and sign extension.</li>
-          <li>Demonstrated a three-value sort that loads from data memory, compares, conditionally swaps and stores back.</li>
-        </ul>
-        <div class="links"><a href="https://github.com/Vignesh-G-max/Verilog-RISCV-Processor" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
-      </article>
-
-    </div>
+    
+    <nav class="pnav" aria-label="More projects"></nav>
   </div>
+</section>
 
-  <!-- Embedded -->
-  <div class="group" id="embedded">
-    <div class="group-head"><span class="sw active"></span><h3 class="group-title">Embedded systems</h3><span class="group-note">STM32 · ESP32 · Vega Aries V3 · Arduino</span></div>
-    <div class="cards">
-      <article class="card wide" id="ordering">
+<section class="pview" data-view="ordering" data-title="Smart ordering system" hidden aria-label="Smart ordering system">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Embedded systems</span></nav>
+    <article class="card wide">
         <div class="col">
           <div class="meta"><span>ES 333 Microprocessors &amp; Embedded Systems · IITGN</span><span>Apr 2026</span><span>4-person team</span></div>
           <h3>Smart restaurant ordering system</h3>
@@ -1341,139 +1553,167 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
           <figcaption><b>Figure 7.</b> Order and status paths between the table and the kitchen. Red dots are orders; the green dot is a kitchen status update.</figcaption>
         </figure>
       </article>
+    
+    <nav class="pnav" aria-label="More projects"></nav>
+  </div>
+</section>
 
-      <article class="card" id="parking">
-        <div class="meta"><span>IIT Gandhinagar</span><span>Mar–Apr 2024</span><span>Advisor: Prof. Arup Lal Chakraborty</span></div>
-        <h3>Rotary car-parking prototype</h3>
-        <p>An Arduino UNO drives a NEMA 17 stepper, an SG90 servo gate and an L293D driver shield to rotate parking slots into place. The frame uses laser-cut MDF, timing belts and circular discs, modelled in Autodesk Inventor.</p>
+<section class="pview" data-view="debris" data-title="Debris collision avoidance" hidden aria-label="Debris collision avoidance">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Computer architecture</span></nav>
+    <article class="card">
+        <div class="meta"><span>HackRush '26 · IIT Gandhinagar</span><span>C11 · Python</span></div>
+        <h3>Satellite debris collision-avoidance simulator</h3>
+        <p>A real-time C11 simulator that propagates a satellite and tracked debris, classifies each object's risk and plans avoidance manoeuvres within a CPU-cycle and energy budget.</p>
+        <ul>
+          <li>Size-scaled risk classes (high-risk, watch, safe) and a 2 × 2 manoeuvre search over tangential burns and radial offsets, with a 10 s lookahead.</li>
+          <li>Fixed-point arithmetic throughout, with energy accounting for active, sleep and radio states.</li>
+          <li>A Python RISC-V emulator with a GUI that steps through assembly and shows registers, memory and a performance and power summary.</li>
+        </ul>
+        <figure class="fig">
+          <canvas class="orbit" id="orbit" width="680" height="380" role="img" aria-label="Animated illustration: a satellite on a circular orbit with debris objects coloured safe, watch or high risk, and a small manoeuvre when one comes close"></canvas>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--ink-3)"></i>safe</span>
+            <span><i class="dot" style="background:var(--nwell)"></i>watch</span>
+            <span><i class="dot" style="background:var(--accent)"></i>high risk: manoeuvre</span>
+          </div>
+          <figcaption>Illustration of the simulator's logic: risk class from proximity scaled by debris size, and a burn chosen when an object turns high-risk.</figcaption>
+        </figure>
+        <div class="links"><a href="https://github.com/Vignesh-GMAXX/HackRush26-Emulator" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
       </article>
+    
+    <nav class="pnav" aria-label="More projects"></nav>
+  </div>
+</section>
 
-      <article class="card" id="hamming">
-        <div class="meta"><span>Personal project</span><span>Jul 2025</span></div>
-        <h3>Hamming SEC-DED error control</h3>
-        <p>A bit-level encoder and decoder in Python that computes parity bits, corrects single-bit errors, detects double-bit errors and recovers the original data.</p>
-        <div class="links"><a href="https://colab.research.google.com/drive/1QE0HSuFmoi0OM1gBK5tWldodRUHjWzZe?usp=sharing" target="_blank" rel="noopener">Notebook on Colab ↗</a></div>
+<section class="pview" data-view="fifo" data-title="Sync and async FIFOs" hidden aria-label="Sync and async FIFOs">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>RTL</span></nav>
+    <article class="card">
+        <div class="meta"><span>Personal project</span><span>Mar–Jun 2025</span></div>
+        <h3>Parameterized synchronous and asynchronous FIFOs</h3>
+        <p>Configurable data and address widths for moving data within one clock domain or across two.</p>
+        <ul>
+          <li>Gray-coded read and write pointers, passed through two-flop synchronizers for safe clock-domain crossing.</li>
+          <li>Full and empty logic that prevents overwrite and underflow during concurrent reads and writes.</li>
+          <li>Verified in waveform simulation across operating modes and clock ratios.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/Vignesh-G-max/Param_Sync-Async_FIFO_Buffer-Verilog" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
       </article>
-    </div>
-  </div>
-
-  <!-- Signals & more -->
-  <div class="group">
-    <div class="group-head"><span class="sw nwell"></span><h3 class="group-title">Signals, papers and coursework</h3></div>
-    <div class="rows">
-      <div class="row">
-        <div class="meta"><span>EE 341 · IITGN · 2026</span></div>
-        <div><h4>Communication systems in MATLAB</h4><p>Uniform quantizer design for 5G OFDM signals with granular and overload noise analysis, radar detection in colored noise using whitening and matched filtering, and raised-cosine pulse shaping.</p></div>
-      </div>
-      <div class="row">
-        <div class="meta"><span>EE 617 VLSI Design · IITGN</span></div>
-        <div><h4>Paper presentation: an 11T SRAM cell for in-array logic and CAM</h4><p>Presented Wei et al.'s 11T SRAM cell, which performs dual-direction logic and content-addressable search inside the memory array.</p></div>
-      </div>
-      <div class="row">
-        <div class="meta"><span>E3-293 · IISc · 2026</span></div>
-        <div><h4>Material–process compatibility reference</h4><p>A reference covering wet processing, diffusion, lithography, deposition, etch and CMP, and ion implantation, with process conditions, chemistries and trade-offs for each.</p></div>
-      </div>
-      <div class="row">
-        <div class="meta"><span>Simulink · Oct 2025</span></div>
-        <div><h4>Encrypted voice messaging app</h4><p>A Simulink mobile app that records voice messages and encrypts them by frequency scrambling with a key-based permutation. The key is configurable, and without it the audio is unintelligible.</p></div>
-      </div>
-      <div class="row">
-        <div class="meta"><span>IITGN · Feb 2025 · Prof. Joycee M. Mekie</span></div>
-        <div><h4>Arithmetic circuits on a Basys-3 FPGA</h4><p>A comparator, an adder-subtractor and a multiplier in Verilog, synthesised in Vivado with XDC pin constraints and tested on the board with switches and LEDs.</p></div>
-      </div>
-    </div>
+    
+    <nav class="pnav" aria-label="More projects"></nav>
   </div>
 </section>
 
-<!-- ================= TOOLCHAIN ================= -->
-<section class="sec" id="toolchain" aria-labelledby="tool-title">
-  <div class="sec-head">
-    <span class="sec-num">7</span>
-    <h2 class="sec-title" id="tool-title">Toolchain</h2>
-    <span class="sec-aside">Pin configuration</span>
+<section class="pview" data-view="single-cycle" data-title="Single-cycle RV32I" hidden aria-label="Single-cycle RV32I">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>RTL</span></nav>
+    <article class="card">
+        <div class="meta"><span>Personal project</span><span>May 2025</span></div>
+        <h3>Single-cycle RV32I processor</h3>
+        <p>My first CPU: 23 RV32I instructions across the R, I, S and B formats, each completing in one clock cycle.</p>
+        <ul>
+          <li>Decoder and control logic with per-format immediate extraction and sign extension.</li>
+          <li>Demonstrated a three-value sort that loads from data memory, compares, conditionally swaps and stores back.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/Vignesh-G-max/Verilog-RISCV-Processor" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
+      </article>
+    
+    <nav class="pnav" aria-label="More projects"></nav>
   </div>
-  <div class="tool-grid">
-    <figure class="fig pin-fig">
-      <div class="pinout" aria-label="A 16-pin chip package whose pins are labelled with tools and languages. Hover or focus a pin to see where it was used.">
-        <div class="pins left">
-          <div class="pin" tabindex="0" data-use="Both RISC-V cores, the FIFOs and the PicoRV32 coprocessor"><span class="pname">VERILOG</span><span class="leg">1</span></div>
-          <div class="pin" tabindex="0" data-use="Basys-3 builds of the pipelined core and the FPGA arithmetic lab"><span class="pname">VIVADO</span><span class="leg">2</span></div>
-          <div class="pin" tabindex="0" data-use="Synthesis of the RV32I core to 8,937 cells in SCL 180 nm"><span class="pname">GENUS</span><span class="leg">3</span></div>
-          <div class="pin" tabindex="0" data-use="Floorplan, placement, clock-tree synthesis and routing of the RV32I core"><span class="pname">INNOVUS</span><span class="leg">4</span></div>
-          <div class="pin" tabindex="0" data-use="Full-custom DVM layout, the voltage-reference schematic and the RV32I GDS and LVS"><span class="pname">VIRTUOSO</span><span class="leg">5</span></div>
-          <div class="pin" tabindex="0" data-use="Corners and Monte Carlo for the DVM and the voltage reference"><span class="pname">SPECTRE</span><span class="leg">6</span></div>
-          <div class="pin" tabindex="0" data-use="DRC, LVS and RC extraction of the DVM layout"><span class="pname">ASSURA</span><span class="leg">7</span></div>
-          <div class="pin pwr" tabindex="0" data-use="Ground. Every chip needs one."><span class="pname">GND</span><span class="leg">8</span></div>
+</section>
+
+<section class="pview" data-view="invengic" data-title="Invengic internship" hidden aria-label="Invengic internship">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#experience">← Back</a><span>Experience</span></nav>
+    <article class="xp">
+    <div class="xp-head">
+      <div class="xp-org">
+        <div class="meta"><span>Internship</span><span>Summer 2026</span><span>Gandhinagar, India</span></div>
+        <h3>Invengic</h3>
+        <p class="xp-role">Embedded Systems Intern</p>
+        <p class="xp-where">A startup incubated at IIT Gandhinagar Research Park</p>
+        <div class="xp-tags"><span>ESP32</span><span>Raspberry Pi 5</span><span>Arduino</span><span>I²S audio</span><span>MediaPipe</span><span>Autodesk Inventor</span></div>
+      </div>
+      <p class="xp-sum">I took four hardware products from idea to working prototype, covering firmware, electronics and mechanical design: a family of ESP32 musical instruments, a camera-driven robot hand, a syringe pump and a pen plotter.</p>
+    </div>
+    <div class="xp-grid">
+      <div class="xp-item" id="instruments">
+        <h4>14-key ESP32 synthesiser</h4>
+        <p>Five voices (flute, piano, guitar, bell and drums), each sample synthesised on the fly at 44.1 kHz and streamed over I²S to a MAX98357A amplifier, with no stored audio.</p>
+        <ul>
+          <li>OLED status display, software volume and a power button; a second ESP32 hosts a Wi-Fi song guide that lights the next key to press.</li>
+          <li>Grew out of earlier drum, piano, flute and five-sensor guitar builds, and an animal-sound player that turns WAV clips into C arrays stored in flash.</li>
+        </ul>
+        <div class="synth" id="synth" tabindex="0" aria-label="Playable copy of the synthesiser. Click a key, or focus here and use the keys A to L, semicolon and Z to V">
+          <div class="demo-head"><span class="demo-tag">Play it</span><h4>The five voices, re-created in your browser</h4></div>
+          <div class="synth-top">
+            <div class="chip-row" role="group" aria-label="Voice" id="synth-modes">
+              <button type="button" class="chip-btn" data-v="flute" aria-pressed="false">Flute</button>
+              <button type="button" class="chip-btn" data-v="piano" aria-pressed="true">Piano</button>
+              <button type="button" class="chip-btn" data-v="guitar" aria-pressed="false">Guitar</button>
+              <button type="button" class="chip-btn" data-v="bell" aria-pressed="false">Bell</button>
+              <button type="button" class="chip-btn" data-v="drums" aria-pressed="false">Drums</button>
+            </div>
+            <label class="synth-vol" for="synth-vol">Vol <input type="range" id="synth-vol" min="0" max="10" value="7"></label>
+          </div>
+          <div class="synth-leds" id="synth-leds" aria-hidden="true"></div>
+          <div class="synth-keys" id="synth-keys"></div>
+          <div class="synth-bottom">
+            <button type="button" class="mini-btn primary" id="synth-song">Play the song guide</button>
+            <span class="oled" id="synth-oled">PIANO  VOL ▮▮▮▮▮▮▮▯▯▯</span>
+          </div>
+          <p class="demo-note">Keys C4 to C6 as on the real board. Sound starts when you press a key. On a computer, click here and play with A–L, ; and Z–V.</p>
         </div>
-        <div class="package"><div class="pkg-label"><b>GV-26</b><span>DIP-16 · TOP VIEW</span></div></div>
-        <div class="pins right">
-          <div class="pin pwr" tabindex="0" data-use="Supply: 1.0 V for the DVM, 1.2 to 2.5 V for the voltage reference"><span class="leg">16</span><span class="pname">VCC</span></div>
-          <div class="pin" tabindex="0" data-use="PCPI firmware generator, the RISC-V emulator and MediaPipe on the robot hand"><span class="leg">15</span><span class="pname">PYTHON</span></div>
-          <div class="pin" tabindex="0" data-use="STM32 firmware and the C11 debris simulator"><span class="leg">14</span><span class="pname">C</span></div>
-          <div class="pin" tabindex="0" data-use="Quantizer, radar and pulse-shaping work in Communication Systems"><span class="leg">13</span><span class="pname">MATLAB</span></div>
-          <div class="pin" tabindex="0" data-use="The restaurant ordering app and the encrypted voice app"><span class="leg">12</span><span class="pname">SIMULINK</span></div>
-          <div class="pin" tabindex="0" data-use="Table controller in the smart ordering system"><span class="leg">11</span><span class="pname">STM32</span></div>
-          <div class="pin" tabindex="0" data-use="Ordering gateways, the synthesiser and the robot-hand controller"><span class="leg">10</span><span class="pname">ESP32</span></div>
-          <div class="pin" tabindex="0" data-use="Parking prototype, enclosures and robot-hand parts"><span class="leg">9</span><span class="pname">INVENTOR</span></div>
+        <div class="links"><a href="https://github.com/Vignesh-GMAXX/esp32-musical-instrument" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
+      </div>
+      <div class="xp-item" id="rps">
+        <h4>Rock-paper-scissors robot hand</h4>
+        <p>A camera reads the player's hand, MediaPipe classifies the gesture, and a servo-driven hand plays the winning move.</p>
+        <div class="chain" aria-label="Signal chain"><span>Pi Camera V2</span><i>→</i><span>RPi 5 · MediaPipe</span><i>→</i><span>UART</span><i>→</i><span>ESP32</span><i>→</i><span>PCA9685</span><i>→</i><span>6 × MG995</span></div>
+        <ul>
+          <li>State machine for detect, decide, act and reset, with smooth servo interpolation, wrist motion and calibration saved in ESP32 flash.</li>
+          <li>Documented wiring, UART protocol, state machine and test procedures.</li>
+        </ul>
+        <div class="rps" id="rps-game">
+          <div class="demo-head"><span class="demo-tag">Play it</span><h4>Beat the robot, if you can</h4></div>
+          <div class="rps-pick" role="group" aria-label="Your move">
+            <button type="button" class="mini-btn" data-move="0"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-rock"/></svg>Rock</button>
+            <button type="button" class="mini-btn" data-move="1"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-paper"/></svg>Paper</button>
+            <button type="button" class="mini-btn" data-move="2"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-scissors"/></svg>Scissors</button>
+          </div>
+          <div class="rps-stage">
+            <div class="rps-side"><span>You</span><svg class="glyph" id="rps-you" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-rock"/></svg><span id="rps-you-l">waiting</span></div>
+            <div class="rps-fsm" aria-hidden="true"><span>DETECT</span><span>DECIDE</span><span>ACT</span><span>RESET</span></div>
+            <div class="rps-side bot"><span>Robot</span><svg class="glyph" id="rps-bot" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-paper"/></svg><span id="rps-bot-l">ready</span></div>
+          </div>
+          <p class="rps-score" id="rps-score" aria-live="polite">The camera sees your hand before the robot moves. Robot 0 · You 0</p>
         </div>
       </div>
-      <p class="readout" id="pin-readout" aria-live="polite">Hover or tap a pin <span>· see where I used it</span></p>
-      <figcaption class="pin-cap"><b>Figure 8.</b> Pin configuration, top view. Power on pins 8 and 16, as on a 74-series part.</figcaption>
-    </figure>
-
-    <div class="skills">
-      <div class="skill"><h4><span class="sw metal"></span>Digital design</h4><p>Verilog HDL, Icarus Verilog, Xilinx Vivado (Basys-3), Cadence Genus synthesis, Innovus place-and-route, gate-level simulation <em>· SCL 180 nm</em></p></div>
-      <div class="skill"><h4><span class="sw"></span>Custom IC</h4><p>Cadence Virtuoso schematic and layout, Spectre with corners and Monte Carlo, Assura DRC, LVS and RC extraction <em>· gpdk045, gpdk180</em></p></div>
-      <div class="skill"><h4><span class="sw active"></span>Embedded</h4><p>STM32 with CubeMX, ESP32 (Wi-Fi, ESP-NOW, I²S), Arduino, Vega Aries V3, Raspberry Pi 5 <em>· UART, I²C</em></p></div>
-      <div class="skill"><h4><span class="sw nwell"></span>Software</h4><p>Python (NumPy, Pandas, Matplotlib, OpenCV, MediaPipe), C, MATLAB and Simulink, LaTeX, Git</p></div>
-      <div class="skill"><h4><span class="sw nwell"></span>Fabrication</h4><p>Process integration, FinFET flows, lithography, deposition, etch, CMP and implant chemistry</p></div>
-      <div class="skill"><h4><span class="sw active"></span>Mechanical</h4><p>Autodesk Inventor, laser cutting from DXF, 3D printing from STL</p></div>
+      <div class="xp-item" id="lab-devices">
+        <h4>Syringe pump and pen plotter</h4>
+        <ul>
+          <li>Syringe pump with selectable flow rates, start and stop, forward and backward jog, and an LCD, plus a one-page user guide.</li>
+          <li>Two-servo pen plotter on an Arduino UNO with MG995 servos on a separate high-current supply.</li>
+        </ul>
+      </div>
+      <div class="xp-item" id="mech">
+        <h4>Mechanical design</h4>
+        <ul>
+          <li>Laser-cut enclosures and a guitar body and neck cut from DXF drawings.</li>
+          <li>3D-printed parts, including a finger joint for the robot hand, all modelled in Autodesk Inventor.</li>
+        </ul>
+      </div>
     </div>
+  </article>
   </div>
 </section>
-
-<!-- ================= HISTORY ================= -->
-<section class="sec" id="history" aria-labelledby="hist-title">
-  <div class="sec-head">
-    <span class="sec-num">8</span>
-    <h2 class="sec-title" id="hist-title">Education &amp; honors</h2>
-    <span class="sec-aside">Revision history</span>
-  </div>
-  <figure class="fig">
-    <div class="wave-wrap">
-      <svg class="wave" id="wave" viewBox="0 0 760 224" role="img" aria-label="Waveform timeline: Class X until 2021, Class XII from 2021 to 2023, B.Tech at IIT Gandhinagar from July 2023, M.Tech at IISc from August 2026"></svg>
-    </div>
-    <figcaption><b>Figure 9.</b> Education as a waveform. Dotted lines are high-impedance, when that bus is not driven; clk_sem rises at the start of each semester.</figcaption>
-  </figure>
-
-  <div class="edu-grid">
-    <div>
-      <div class="minihead"><span class="n">8.1</span><h3>Education</h3></div>
-      <ul class="tl">
-        <li><span class="when">2026 –</span><div><h4>M.Tech, Microelectronics and VLSI Design</h4><p>Indian Institute of Science, Bengaluru · Department of Electronic Systems Engineering</p><p class="course">Digital VLSI, Analog IC Design, Semiconductor Fabrication and VLSI Process Technology, Semiconductor Devices (E3 282)</p></div></li>
-        <li><span class="when">2023 –</span><div><h4>B.Tech, Electrical Engineering <span class="score">CPI 8.51 / 10</span></h4><p>Indian Institute of Technology Gandhinagar</p><p class="course">Digital Systems, Electronic Devices, VLSI Design, Microprocessors and Embedded Systems, Communication Systems, Signals, Systems and Random Processes, Control Systems</p></div></li>
-        <li><span class="when">2023</span><div><h4>Class XII, Physics, Chemistry, Mathematics <span class="score">98.1 %</span></h4><p>Narayana Junior College</p></div></li>
-        <li><span class="when">2021</span><div><h4>Class X <span class="score">100 %</span></h4><p>St. Vincent Pallotti High School</p></div></li>
-      </ul>
-    </div>
-    <div>
-      <div class="minihead"><span class="n">8.2</span><h3>Honors</h3></div>
-      <ul class="tl">
-        <li><span class="when">Jun 2026</span><div><h4>IISc M.Tech admission</h4><p>Offered places in both Microelectronics and VLSI Design and Electronic Systems Engineering.</p></div></li>
-        <li><span class="when">2024–25</span><div><h4>Academic Citation, IIT Gandhinagar</h4><p>For academic excellence in Semester III.</p></div></li>
-        <li><span class="when">2024–25</span><div><h4>GSECL Financial Grant <span class="score">₹50,000</span></h4><p>Awarded on merit.</p></div></li>
-        <li><span class="when">2023–24</span><div><h4>Farmson–IITGN Scholarship <span class="score">₹40,000</span></h4><p>For academic performance.</p></div></li>
-      </ul>
-    </div>
-  </div>
-</section>
-</div>
 
 <!-- ================= CONTACT ================= -->
 <section class="contact" id="contact" aria-labelledby="contact-title">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">9</span>
+      <span class="sec-num">5</span>
       <h2 class="sec-title" id="contact-title">Contact</h2>
       <span class="sec-aside">Ordering information</span>
     </div>
@@ -2184,6 +2424,55 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
       });
     }, null, 0.6);
   })();
+})();
+</script>
+
+<script>
+/* ---------- page views: clean home, one page per project ---------- */
+(function(){
+  var home = document.getElementById("home"); if (!home) return;
+  /* single-column project cards: text on the left, figure or demo on the right */
+  document.querySelectorAll(".pview .card:not(.wide)").forEach(function(card){
+    var media = [].filter.call(card.children, function(c){ return c.tagName === "FIGURE" || c.classList.contains("demo"); });
+    if (!media.length) return;
+    var a = document.createElement("div"), b = document.createElement("div");
+    a.className = "vcol vcol-a"; b.className = "vcol vcol-b";
+    [].slice.call(card.children).forEach(function(c){ (media.indexOf(c) >= 0 ? b : a).appendChild(c); });
+    card.appendChild(a); card.appendChild(b); card.classList.add("split");
+  });
+  var views = {}, order = [];
+  document.querySelectorAll(".pview").forEach(function(v){
+    var id = v.getAttribute("data-view"); views[id] = v;
+    if (id !== "invengic") order.push(id);
+  });
+  order.forEach(function(id, i){
+    var nav = views[id].querySelector(".pnav"); if (!nav) return;
+    var p = order[(i - 1 + order.length) % order.length], n = order[(i + 1) % order.length];
+    nav.innerHTML = '<a class="prev" href="#' + p + '"><small>← Previous</small><b>' + views[p].getAttribute("data-title") + '</b></a>' +
+                    '<a class="next" href="#' + n + '"><small>Next →</small><b>' + views[n].getAttribute("data-title") + '</b></a>';
+  });
+  var homeY = 0, current = null, baseTitle = document.title;
+  function jump(y){ try { window.scrollTo({top: y, left: 0, behavior: "instant"}); } catch (e) { window.scrollTo(0, y); } }
+  function route(){
+    var h = decodeURIComponent((location.hash || "").slice(1)), v = views[h] || null;
+    if (v && !current) homeY = window.scrollY;
+    var wasView = !!current;
+    Object.keys(views).forEach(function(k){ views[k].hidden = views[k] !== v; });
+    home.hidden = !!v; current = v;
+    if (v){
+      document.title = v.getAttribute("data-title") + " · Govindu Vignesh";
+      jump(0);
+      var hd = v.querySelector("h3");
+      if (hd){ hd.setAttribute("tabindex", "-1"); try { hd.focus({preventScroll: true}); } catch (e) {} }
+    } else {
+      document.title = baseTitle;
+      var t = h ? document.getElementById(h) : null;
+      if (wasView && (!h || h === "projects" || h === "experience")) jump(homeY);
+      else if (wasView && t) t.scrollIntoView();
+    }
+  }
+  window.addEventListener("hashchange", route);
+  route();
 })();
 </script>
 </body>
