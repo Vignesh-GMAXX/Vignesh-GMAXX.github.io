@@ -527,7 +527,7 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
 @keyframes hatchOn{0%{opacity:.95}100%{opacity:.42}}
 
 /* scroll-linked entrances: transform only, so content is always readable */
-@keyframes rise{from{transform:translateY(28px)}to{transform:none}}
+@keyframes rise{from{translate:0 28px}to{translate:0 0}}
 @keyframes drawRule{from{transform:scaleX(.1)}to{transform:none}}
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion: no-preference){
@@ -541,9 +541,17 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
 .glance li{border-top:1px solid var(--rule);padding:12px 0 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .glance b{font-family:var(--f-mono);font-size:19px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .glance span{font-size:13.5px;color:var(--ink-2);line-height:1.4}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.tile{display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;overflow:hidden;text-decoration:none;color:inherit;min-width:0;transition:transform .25s ease,border-color .25s,box-shadow .25s}
-.tile:hover,.tile:focus-visible{transform:translateY(-4px);border-color:var(--ink-3);box-shadow:0 16px 32px -20px rgba(0,0,0,.5)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.tile{position:relative;display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;min-width:0;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));transition:transform .25s ease-out,border-color .25s,box-shadow .3s}
+.tile:hover,.tile:focus-visible{--ty:-6px;border-color:var(--ink-3);box-shadow:0 24px 44px -26px rgba(0,0,0,.6)}
+.tile::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.13),transparent 42%);opacity:0;transition:opacity .3s;z-index:3}
+.tile:hover::after{opacity:1}
+.tile.feature{grid-column:1/-1;flex-direction:row}
+.tile.feature .tile-thumb{flex:1.4 1 0;aspect-ratio:auto;min-height:360px;border-bottom:0;border-right:1px solid var(--rule)}
+.tile.feature .tile-body{flex:1 1 0;padding:30px 32px;justify-content:center;gap:12px}
+.tile.feature h3{font-size:clamp(26px,2.9vw,36px);font-stretch:114%;font-weight:800;letter-spacing:-.02em}
+.tile.feature p{font-size:16.5px}
+.tile.feature .tile-go{margin-top:8px}
 .tile-thumb{aspect-ratio:16/9;max-width:100%;position:relative;overflow:hidden;border-bottom:1px solid var(--rule);background:var(--paper)}
 .tile-thumb img,.tile-thumb svg{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .tile-thumb.fit img{object-fit:contain;padding:10px}
@@ -553,15 +561,17 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
 .t-space{background:var(--space)}
 .t-pat{--c:var(--metal);background:repeating-linear-gradient(45deg,var(--rule-soft) 0 1.5px,transparent 1.5px 9px),var(--paper)}
 .t-pat.active{--c:var(--active)}
-.tile-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tile-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .tile-meta{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3)}
 .tile-meta .sw{width:18px;height:11px}
-.tile h3{margin:0;font-family:var(--f-display);font-stretch:108%;font-weight:720;font-size:19.5px;line-height:1.2;letter-spacing:-.005em;text-wrap:balance}
-.tile p{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.5}
+.tile h3{margin:0;font-family:var(--f-display);font-stretch:110%;font-weight:750;font-size:23px;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.tile p{margin:0;color:var(--ink-2);font-size:15.5px;line-height:1.55}
 .tile-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
-.tile-tags span{font-family:var(--f-mono);font-size:11px;color:var(--ink-2);border:1px solid var(--rule);padding:2px 7px;border-radius:2px;background:var(--paper)}
-.tile-go{margin-top:auto;padding-top:6px;font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--accent);transition:letter-spacing .2s}
-.tile:hover .tile-go,.xp-card:hover .tile-go{letter-spacing:.04em}
+.tile-tags span{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);border:1px solid var(--rule);padding:3px 8px;border-radius:2px;background:var(--paper);transition:border-color .2s,color .2s}
+.tile:hover .tile-tags span{border-color:var(--ink-3);color:var(--ink)}
+.tile-go{margin-top:auto;padding-top:6px;font-family:var(--f-mono);font-size:12.5px;font-weight:600;color:var(--accent)}
+.tile-go i{display:inline-block;font-style:normal;transition:transform .25s ease}
+.tile:hover .tile-go i,.xp-card:hover .tile-go i{transform:translateX(6px)}
 .mc-axis{stroke:var(--ink-3);stroke-width:1;fill:none}
 .mc-relu{stroke:var(--ink-3);stroke-width:2;fill:none;stroke-dasharray:4 3}
 .mc-sig{stroke:var(--metal);stroke-width:2.6;fill:none;stroke-linejoin:round}
@@ -596,6 +606,76 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
 .bio p{margin:0;font-size:17.5px;line-height:1.6;max-width:62ch}
 .bio .xp-tags{margin-top:4px}
 
+/* ---------- tile animations: play while the tile is on screen ---------- */
+.anim *{animation-play-state:paused}
+.tile.live .anim *{animation-play-state:running}
+.scanbeam{position:absolute;left:0;right:0;top:-30%;height:28%;background:linear-gradient(to bottom,transparent,var(--accent-wash) 70%,var(--accent) 98%,transparent);opacity:.5;pointer-events:none;animation:beam 3.8s linear infinite}
+@keyframes beam{from{top:-30%}to{top:105%}}
+.hud{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;font-family:var(--f-mono);font-size:11px;color:var(--ink-2);box-shadow:0 8px 20px -12px rgba(0,0,0,.55)}
+.hud-tdc{right:12px}
+.hud-l{white-space:nowrap}
+.hud-track{position:relative;flex:1;min-width:60px;height:10px;background:repeating-linear-gradient(90deg,var(--rule) 0 calc(100% / 32 - 1px),transparent calc(100% / 32 - 1px) calc(100% / 32))}
+.hud-fill{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--poly) 0 calc(100% / 32 - 1px),transparent calc(100% / 32 - 1px) calc(100% / 32));clip-path:inset(0 37.5% 0 0);animation:tdcCode 6s steps(1,end) infinite}
+@keyframes tdcCode{0%{clip-path:inset(0 37.5% 0 0)}25%{clip-path:inset(0 50% 0 0)}45%{clip-path:inset(0 62.5% 0 0)}65%{clip-path:inset(0 71.875% 0 0)}85%{clip-path:inset(0 37.5% 0 0)}}
+.hud-flags{display:flex;gap:4px}
+.hud-flags i{width:10px;height:10px;border-radius:2px;border:1px solid var(--ink-3);background:var(--rule)}
+.hud-flags i:nth-child(1){animation:flag0 6s steps(1,end) infinite}
+.hud-flags i:nth-child(2){animation:flag1 6s steps(1,end) infinite}
+.hud-flags i:nth-child(3){animation:flag2 6s steps(1,end) infinite}
+@keyframes flag0{0%{background:var(--rule)}25%{background:var(--accent)}85%{background:var(--rule)}}
+@keyframes flag1{0%{background:var(--rule)}45%{background:var(--accent)}85%{background:var(--rule)}}
+@keyframes flag2{0%{background:var(--rule)}65%{background:var(--accent)}85%{background:var(--rule)}}
+.shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.2) 50%,transparent 65%);transform:translateX(-120%);animation:shine 4.6s ease-in-out infinite}
+@keyframes shine{0%,40%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
+.hud-stages{gap:4px;padding:5px 6px}
+.hud-stages i{font-style:normal;font-size:10.5px;font-weight:600;padding:3px 7px;border:1px solid var(--rule);border-radius:2px;color:var(--ink-3);animation:stageLit 2.5s steps(1,end) infinite}
+.hud-stages i:nth-child(2){animation-delay:.5s}
+.hud-stages i:nth-child(3){animation-delay:1s}
+.hud-stages i:nth-child(4){animation-delay:1.5s}
+.hud-stages i:nth-child(5){animation-delay:2s}
+@keyframes stageLit{0%{background:var(--ink);color:var(--sheet);border-color:var(--ink)}20%{background:transparent;color:var(--ink-3);border-color:var(--rule)}}
+.sweep{position:absolute;top:10%;bottom:20%;left:14%;width:2px;background:var(--accent);box-shadow:0 0 10px var(--accent);opacity:.75;pointer-events:none;animation:sweep 5s ease-in-out infinite alternate}
+@keyframes sweep{from{left:14%}to{left:92%}}
+.hud-chip{left:auto;right:12px}
+.fin-build .fb-ox{animation:fbOx 7s ease-in-out infinite}
+.fin-build .fb-fin{animation:fbFin 7s ease-out infinite}
+.fin-build .fb-hk{animation:fbHk 7s ease-in-out infinite}
+.fin-build .fb-gate{animation:fbGate 7s ease-in-out infinite}
+.fin-build .fb-cap{animation:fbCap 7s ease-in-out infinite}
+@keyframes fbOx{0%,8%{opacity:1}12%,22%{opacity:0}28%,100%{opacity:1}}
+@keyframes fbFin{0%,8%{opacity:1;transform:none}12%,32%{opacity:0;transform:translateY(26px)}42%,100%{opacity:1;transform:none}}
+@keyframes fbHk{0%,8%{opacity:1}12%,46%{opacity:0}54%,100%{opacity:1}}
+@keyframes fbGate{0%,8%{opacity:1}12%,58%{opacity:0}66%,100%{opacity:1}}
+@keyframes fbCap{0%,8%{opacity:1}12%,70%{opacity:0}78%,100%{opacity:1}}
+.fin-build .fb-t{font-size:5.4px;fill:var(--ink-3)}
+.mc-sig.draw{stroke-dasharray:100;stroke-dashoffset:0;animation:sigDraw 4.5s ease-in-out infinite}
+@keyframes sigDraw{0%,8%{stroke-dashoffset:0}12%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}
+.o-earth.glow{animation:earthGlow 3s ease-in-out infinite}
+@keyframes earthGlow{50%{fill-opacity:.6}}
+.pulse-ring{transform-box:fill-box;transform-origin:center;animation:pulseRing 1.4s ease-out infinite}
+@keyframes pulseRing{from{transform:scale(.5);opacity:1}to{transform:scale(1.7);opacity:0}}
+.fifo rect{animation:fifoCell 8s steps(1,end) infinite;animation-delay:calc(var(--d) * 1s - 8s)}
+@keyframes fifoCell{0%{fill:var(--metal);fill-opacity:.4}37.5%{fill:var(--sheet);fill-opacity:1}}
+.ptr{animation:fifoPtr 8s steps(8,end) infinite}
+.ptr.rd{animation-delay:-5s}
+@keyframes fifoPtr{from{transform:translateX(0)}to{transform:translateX(120px)}}
+.sc .st{animation:scFlash 2.4s steps(1,end) infinite;animation-delay:calc(var(--d) * .18s)}
+@keyframes scFlash{0%{fill:var(--accent-wash);stroke:var(--accent)}12%{fill:var(--sheet);stroke:var(--ink-2)}}
+.sc .clk{fill:none;stroke:var(--ink-3);stroke-width:1.2}
+@media (max-width:760px){
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .tile.feature{flex-direction:column}
+  .tile.feature .tile-thumb{flex:none;min-height:0;aspect-ratio:16/9;border-right:0;border-bottom:1px solid var(--rule)}
+  .tile.feature .tile-body{padding:20px 22px 22px}
+  .hud{font-size:10px;padding:5px 8px;left:8px;bottom:8px}
+  .hud-tdc{right:8px}
+  .hud-tdc .hud-l:last-child{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .anim *{animation:none !important}
+  .scanbeam,.shine{display:none}
+}
+
 /* ---------- project pages ---------- */
 .pview h3[tabindex="-1"]:focus{outline:none}
 .pview .wrap{padding-block:26px 72px}
@@ -628,11 +708,9 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
 .pnav a:hover b{color:var(--accent)}
 
 @media (max-width:980px){
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .xp-card,.bio{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
-  .tiles{grid-template-columns:minmax(0,1fr)}
   .xp-card{padding:22px 20px}
   .also .row{padding:14px 16px}
   .pnav b{font-size:15px}
@@ -880,94 +958,146 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
     <span class="sec-aside">Application notes</span>
   </div>
   <div class="tiles">
-      <a class="tile" href="#dvm">
-        <div class="tile-thumb t-white fit"><img src="assets/dvm-layout.webp" width="1273" height="646" alt=""></div>
+      <a class="tile feature" href="#dvm">
+        <div class="tile-thumb t-white fit anim">
+          <img src="assets/dvm-layout.webp" width="1273" height="646" alt="">
+          <span class="scanbeam" aria-hidden="true"></span>
+          <div class="hud hud-tdc" aria-hidden="true">
+            <span class="hud-l">TDC</span>
+            <span class="hud-track"><i class="hud-fill"></i></span>
+            <span class="hud-flags"><i></i><i></i><i></i></span>
+            <span class="hud-l">5 · 10 · 15 %</span>
+          </div>
+        </div>
         <div class="tile-body">
           <div class="tile-meta"><span class="sw"></span>Custom IC · IISc · 2026</div>
           <h3>Supply-droop detector</h3>
-          <p>An all-digital variation monitor in 45 nm, from full-custom layout to post-layout verification across 15 corners.</p>
-          <div class="tile-tags"><span>13.3 mV/code</span><span>659 µm²</span><span>1.9–4.5 ns</span></div>
-          <span class="tile-go">Open project →</span>
+          <p>An all-digital variation monitor in 45 nm, taken from full-custom layout to post-layout verification across 15 process–temperature corners. TAP CAL, our calibration block, removes every no-droop false alarm.</p>
+          <div class="tile-tags"><span>13.3 mV/code</span><span>659 µm²</span><span>1.9–4.5 ns</span><span>138 µW</span></div>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
       <a class="tile" href="#pipeline">
-        <div class="tile-thumb t-black"><img src="assets/rv32i-gds.webp" width="772" height="772" alt=""></div>
+        <div class="tile-thumb t-black anim">
+          <img src="assets/rv32i-gds.webp" width="772" height="772" alt="">
+          <span class="shine" aria-hidden="true"></span>
+          <div class="hud hud-stages" aria-hidden="true"><i>IF</i><i>ID</i><i>EX</i><i>MEM</i><i>WB</i></div>
+        </div>
         <div class="tile-body">
           <div class="tile-meta"><span class="sw metal"></span>RTL to GDSII · IITGN · 2026</div>
           <h3>Five-stage RV32I core</h3>
-          <p>All 37 RV32I instructions with forwarding and hazard handling, synthesised and routed to GDSII in SCL 180 nm.</p>
+          <p>All 37 RV32I instructions with forwarding and hazard handling, synthesised and routed to GDSII in SCL 180 nm, and run on a Basys-3.</p>
           <div class="tile-tags"><span>50 MHz</span><span>8,937 cells</span><span>0 DRC</span></div>
-          <span class="tile-go">Open project →</span>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
       <a class="tile" href="#vref">
-        <div class="tile-thumb t-white fit"><img src="assets/vref-temp.webp" width="946" height="742" alt=""></div>
+        <div class="tile-thumb t-white fit anim">
+          <img src="assets/vref-temp.webp" width="946" height="742" alt="">
+          <span class="sweep" aria-hidden="true"></span>
+          <div class="hud hud-chip" aria-hidden="true">TC 3.9 ppm/°C · −20 to 80 °C</div>
+        </div>
         <div class="tile-body">
           <div class="tile-meta"><span class="sw"></span>Analog IC · IISc · 2026</div>
           <h3>300 nW voltage reference</h3>
-          <p>A resistor-less reference built from subthreshold MOSFETs in 180 nm CMOS.</p>
+          <p>A resistor-less reference built from subthreshold MOSFETs in 180 nm CMOS, holding 754.8 mV across −20 to 80 °C.</p>
           <div class="tile-tags"><span>754.8 mV</span><span>3.9 ppm/°C</span><span>77 nW</span></div>
-          <span class="tile-go">Open project →</span>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
       <a class="tile" href="#finfet">
-        <div class="tile-thumb t-white"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><rect class="x-si" x="0" y="72" width="160" height="18"/><rect class="x-ox" x="0" y="60" width="160" height="12"/><rect class="x-nit" x="22" y="12" width="116" height="7"/><rect class="x-gate" x="22" y="19" width="116" height="41"/><rect class="x-hk" x="44" y="26" width="10" height="34"/><rect class="x-hk" x="75" y="26" width="10" height="34"/><rect class="x-hk" x="106" y="26" width="10" height="34"/><rect class="x-si" x="45" y="27" width="8" height="45"/><rect class="x-si" x="76" y="27" width="8" height="45"/><rect class="x-si" x="107" y="27" width="8" height="45"/></svg></div>
+        <div class="tile-thumb t-white anim"><svg class="thumb-svg fin-build" viewBox="0 0 160 90" aria-hidden="true">
+          <rect class="x-si" x="0" y="72" width="160" height="18"/>
+          <rect class="x-ox fb-ox" x="0" y="60" width="160" height="12"/>
+          <rect class="x-nit fb-cap" x="22" y="12" width="116" height="7"/>
+          <rect class="x-gate fb-gate" x="22" y="19" width="116" height="41"/>
+          <g class="fb-hk"><rect class="x-hk" x="44" y="26" width="10" height="34"/><rect class="x-hk" x="75" y="26" width="10" height="34"/><rect class="x-hk" x="106" y="26" width="10" height="34"/></g>
+          <g class="fb-fin"><rect class="x-si" x="45" y="27" width="8" height="45"/><rect class="x-si" x="76" y="27" width="8" height="45"/><rect class="x-si" x="107" y="27" width="8" height="45"/></g>
+          <text class="mc-lab fb-t" x="4" y="8">STI · fins · high-k · gate · cap</text>
+        </svg></div>
         <div class="tile-body">
           <div class="tile-meta"><span class="sw"></span>Fabrication · IISc · 2026</div>
           <h3>10 nm-class FinFET process</h3>
-          <p>A full process traveller for a bulk tri-gate FinFET, reconstructed from Intel and IBM disclosures.</p>
+          <p>A full process traveller for a bulk tri-gate FinFET, reconstructed from Intel and IBM disclosures, with every step tagged by evidence.</p>
           <div class="tile-tags"><span>SAQP</span><span>RMG</span><span>air spacers</span></div>
-          <span class="tile-go">Open project →</span>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
       <a class="tile" href="#pcpi">
-        <div class="tile-thumb t-pat"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><path class="mc-axis" d="M10 58 H150 M80 8 V86"/><path class="mc-relu" d="M10 58 H80 L121 11"/><path class="mc-sig" d="M10 58 H33 V55 L57 51 L80 45 L103 38 L127 35 V31 H150"/><text class="mc-lab" x="14" y="20">ReLU · σ · tanh</text><text class="mc-lab" x="14" y="80">Q16.16</text></svg></div>
+        <div class="tile-thumb t-pat anim"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true">
+          <path class="mc-axis" d="M10 58 H150 M80 8 V86"/>
+          <path class="mc-relu" d="M10 58 H80 L121 11"/>
+          <path class="mc-sig draw" id="tile-sig" pathLength="100" d="M10 58 H33 V55 L57 51 L80 45 L103 38 L127 35 V31 H150"/>
+          <circle class="p-dot" r="3.4"><animateMotion dur="4.5s" repeatCount="indefinite" rotate="0"><mpath href="#tile-sig"/></animateMotion></circle>
+          <text class="mc-lab" x="14" y="20">ReLU · σ · tanh</text><text class="mc-lab" x="14" y="80">Q16.16</text>
+        </svg></div>
         <div class="tile-body">
           <div class="tile-meta"><span class="sw metal"></span>HackRush '26 · PicoRV32</div>
           <h3>ML activation coprocessor</h3>
-          <p>ReLU, leaky ReLU, sigmoid and tanh as custom RISC-V instructions in Q16.16 fixed point.</p>
+          <p>ReLU, leaky ReLU, sigmoid and tanh as custom RISC-V instructions in Q16.16 fixed point. Try the exact hardware math on the page.</p>
           <div class="tile-tags"><span>120/120 tests</span><span>custom-0</span><span>PCPI</span></div>
-          <span class="tile-go">Open project →</span>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
       <a class="tile" href="#ordering">
-        <div class="tile-thumb t-pat active"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><rect class="mb" x="14" y="16" width="38" height="18"/><rect class="mb" x="62" y="16" width="38" height="18"/><rect class="mb" x="110" y="16" width="38" height="18"/><rect class="mb" x="62" y="58" width="38" height="18"/><rect class="mb" x="110" y="58" width="38" height="18"/><path class="mw" d="M52 25 H62 M100 25 H110 M81 34 V58 M100 67 H110"/><text class="ml" x="33" y="28">APP</text><text class="ml" x="81" y="28">ESP32</text><text class="ml" x="129" y="28">STM32</text><text class="ml" x="81" y="70">ESP32</text><text class="ml" x="129" y="70">ARIES</text><text class="ml acc" x="96" y="49">ESP-NOW</text></svg></div>
+        <div class="tile-thumb t-pat active anim"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true">
+          <path class="mw" d="M52 25 H62 M100 25 H110 M81 34 V58 M100 67 H110"/>
+          <circle class="pkt" r="2.6"><animateMotion dur="3.2s" repeatCount="indefinite" path="M33 25 H129"/></circle>
+          <circle class="pkt" r="2.6"><animateMotion dur="3.6s" begin="-2.6s" repeatCount="indefinite" path="M81 25 V67 H129"/></circle>
+          <circle class="pkt st" r="2.6"><animateMotion dur="2.8s" begin="-0.6s" repeatCount="indefinite" path="M86 67 V25"/></circle>
+          <rect class="mb" x="14" y="16" width="38" height="18"/><rect class="mb" x="62" y="16" width="38" height="18"/><rect class="mb" x="110" y="16" width="38" height="18"/><rect class="mb" x="62" y="58" width="38" height="18"/><rect class="mb" x="110" y="58" width="38" height="18"/>
+          <text class="ml" x="33" y="28">APP</text><text class="ml" x="81" y="28">ESP32</text><text class="ml" x="129" y="28">STM32</text><text class="ml" x="81" y="70">ESP32</text><text class="ml" x="129" y="70">ARIES</text><text class="ml acc" x="104" y="49">ESP-NOW</text>
+        </svg></div>
         <div class="tile-body">
           <div class="tile-meta"><span class="sw active"></span>Embedded · IITGN · 2026</div>
           <h3>Smart ordering system</h3>
-          <p>Four boards, STM32, two ESP32s and a Vega Aries, linked over Wi-Fi, ESP-NOW, UART and I²C.</p>
+          <p>Four boards, STM32, two ESP32s and a Vega Aries, pass orders and kitchen status over Wi-Fi, ESP-NOW, UART and I²C.</p>
           <div class="tile-tags"><span>4 MCUs</span><span>ESP-NOW</span><span>UART</span></div>
-          <span class="tile-go">Open project →</span>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
       <a class="tile" href="#debris">
-        <div class="tile-thumb t-space"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><ellipse class="o-ring" cx="80" cy="47" rx="58" ry="31"/><ellipse class="o-earth" cx="80" cy="47" rx="17" ry="15"/><circle class="o-s" cx="30" cy="33" r="2"/><circle class="o-w" cx="47" cy="72" r="2.5"/><circle class="o-s" cx="112" cy="20" r="2"/><circle class="o-hi" cx="131" cy="43" r="3"/><circle class="o-ring2" cx="131" cy="43" r="7"/><rect class="o-sat" x="134" y="48" width="6" height="6"/></svg></div>
+        <div class="tile-thumb t-space anim"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true">
+          <ellipse class="o-ring" cx="80" cy="47" rx="58" ry="31"/>
+          <ellipse class="o-earth glow" cx="80" cy="47" rx="17" ry="15"/>
+          <circle class="o-s" r="2"><animateMotion dur="15s" repeatCount="indefinite" path="M10 47 a70 38 0 1 0 140 0 a70 38 0 1 0 -140 0"/></circle>
+          <circle class="o-w" r="2.4"><animateMotion dur="7s" repeatCount="indefinite" path="M34 47 a46 24 0 1 0 92 0 a46 24 0 1 0 -92 0"/></circle>
+          <g><circle class="o-hi" r="2.8"/><circle class="o-ring2 pulse-ring" r="6"/><animateMotion dur="11s" repeatCount="indefinite" path="M18 47 a62 34 0 1 0 124 0 a62 34 0 1 0 -124 0"/></g>
+          <rect class="o-sat" x="-3" y="-3" width="6" height="6"><animateMotion dur="9s" repeatCount="indefinite" path="M22 47 a58 31 0 1 0 116 0 a58 31 0 1 0 -116 0"/></rect>
+        </svg></div>
         <div class="tile-body">
           <div class="tile-meta"><span class="sw metal"></span>HackRush '26 · C11</div>
           <h3>Debris collision avoidance</h3>
-          <p>A real-time simulator that grades debris risk and plans manoeuvres within a cycle and energy budget.</p>
+          <p>A real-time simulator that grades debris risk and plans manoeuvres within a CPU-cycle and energy budget, with a RISC-V emulator alongside.</p>
           <div class="tile-tags"><span>C11</span><span>fixed-point</span><span>RISC-V emulator</span></div>
-          <span class="tile-go">Open project →</span>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
       <a class="tile" href="#fifo">
-        <div class="tile-thumb t-pat"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><g class="fifo"><rect x="20" y="34" width="13" height="22" class=""/><rect x="35" y="34" width="13" height="22" class=""/><rect x="50" y="34" width="13" height="22" class="on"/><rect x="65" y="34" width="13" height="22" class="on"/><rect x="80" y="34" width="13" height="22" class="on"/><rect x="95" y="34" width="13" height="22" class="on"/><rect x="110" y="34" width="13" height="22" class=""/><rect x="125" y="34" width="13" height="22" class=""/></g><path class="mw" d="M57 20 V32 M102 70 V58"/><text class="ml" x="57" y="16">wr_ptr</text><text class="ml" x="102" y="80">rd_ptr</text><text class="ml acc" x="138" y="49">2FF</text></svg></div>
+        <div class="tile-thumb t-pat anim"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><g class="fifo"><rect x="20" y="34" width="13" height="22" style="--d:0"/><rect x="35" y="34" width="13" height="22" style="--d:1"/><rect x="50" y="34" width="13" height="22" style="--d:2"/><rect x="65" y="34" width="13" height="22" style="--d:3"/><rect x="80" y="34" width="13" height="22" style="--d:4"/><rect x="95" y="34" width="13" height="22" style="--d:5"/><rect x="110" y="34" width="13" height="22" style="--d:6"/><rect x="125" y="34" width="13" height="22" style="--d:7"/></g>
+          <g class="ptr wr"><path class="mw" d="M26 22 V32"/><text class="ml" x="26" y="18">wr</text></g>
+          <g class="ptr rd"><path class="mw" d="M26 58 V68"/><text class="ml" x="26" y="78">rd</text></g>
+          <text class="ml acc" x="146" y="49">2FF</text>
+        </svg></div>
         <div class="tile-body">
           <div class="tile-meta"><span class="sw metal"></span>RTL · 2025</div>
           <h3>Sync and async FIFOs</h3>
-          <p>Parameterised FIFOs with gray-coded pointers and two-flop synchronisers for clock-domain crossing.</p>
+          <p>Parameterised FIFOs with gray-coded pointers and two-flop synchronisers for safe clock-domain crossing.</p>
           <div class="tile-tags"><span>CDC</span><span>gray code</span><span>Verilog</span></div>
-          <span class="tile-go">Open project →</span>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
       <a class="tile" href="#single-cycle">
-        <div class="tile-thumb t-pat"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true"><rect class="mb" x="12" y="34" width="24" height="20"/><text class="ml" x="24" y="47">IF</text><rect class="mb" x="40" y="34" width="24" height="20"/><text class="ml" x="52" y="47">ID</text><rect class="mb" x="68" y="34" width="24" height="20"/><text class="ml" x="80" y="47">EX</text><rect class="mb" x="96" y="34" width="24" height="20"/><text class="ml" x="108" y="47">MEM</text><rect class="mb" x="124" y="34" width="24" height="20"/><text class="ml" x="136" y="47">WB</text><path class="mw acc-line" d="M12 66 H148"/><text class="ml acc" x="80" y="78">one instruction per clock</text></svg></div>
+        <div class="tile-thumb t-pat anim"><svg class="thumb-svg sc" viewBox="0 0 160 90" aria-hidden="true"><rect class="mb st" x="12" y="34" width="24" height="20" style="--d:0"/><text class="ml" x="24" y="47">IF</text><rect class="mb st" x="40" y="34" width="24" height="20" style="--d:1"/><text class="ml" x="52" y="47">ID</text><rect class="mb st" x="68" y="34" width="24" height="20" style="--d:2"/><text class="ml" x="80" y="47">EX</text><rect class="mb st" x="96" y="34" width="24" height="20" style="--d:3"/><text class="ml" x="108" y="47">MEM</text><rect class="mb st" x="124" y="34" width="24" height="20" style="--d:4"/><text class="ml" x="136" y="47">WB</text>
+          <path class="clk" d="M12 70 H30 V62 H44 V70 H58 V62 H72 V70 H86 V62 H100 V70 H114 V62 H128 V70 H148"/>
+          <text class="ml acc" x="80" y="84">one instruction per clock</text>
+        </svg></div>
         <div class="tile-body">
           <div class="tile-meta"><span class="sw metal"></span>RTL · 2025</div>
           <h3>Single-cycle RV32I</h3>
-          <p>My first CPU: 23 RV32I instructions, one per clock, shown running a sort in data memory.</p>
+          <p>My first CPU: 23 RV32I instructions, one per clock, shown sorting values in data memory.</p>
           <div class="tile-tags"><span>23 instr</span><span>Verilog</span><span>Vivado</span></div>
-          <span class="tile-go">Open project →</span>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
   </div>
@@ -1519,8 +1649,8 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
               <text class="d-zone-t" x="586" y="148" text-anchor="end">KITCHEN SIDE</text>
               <g class="packets" aria-hidden="true">
                 <circle class="pkt" r="4.5"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.55;1" calcMode="linear" path="M62 56 H532"/></circle>
-                <circle class="pkt" r="4.5"><animateMotion dur="5s" begin="0.9s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.6;1" calcMode="linear" path="M210 56 V176 H532"/></circle>
-                <circle class="pkt st" r="4.5"><animateMotion dur="5s" begin="3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.45;1" calcMode="linear" path="M234 176 V56 H378"/></circle>
+                <circle class="pkt" r="4.5"><animateMotion dur="5s" begin="-4.1s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.6;1" calcMode="linear" path="M210 56 V176 H532"/></circle>
+                <circle class="pkt st" r="4.5"><animateMotion dur="5s" begin="-2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.45;1" calcMode="linear" path="M234 176 V56 H378"/></circle>
               </g>
 
               <rect class="d-box" x="10" y="36" width="104" height="40"/>
@@ -2473,6 +2603,37 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
   }
   window.addEventListener("hashchange", route);
   route();
+})();
+
+/* ---------- tiles: animate while on screen, tilt toward the cursor ---------- */
+(function(){
+  var tiles = document.querySelectorAll(".tile"); if (!tiles.length) return;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function setLive(t, on){
+    on = on && !reduce;
+    t.classList.toggle("live", on);
+    t.querySelectorAll("svg").forEach(function(sv){
+      if (!sv.pauseAnimations) return;
+      try { if (on) sv.unpauseAnimations(); else sv.pauseAnimations(); } catch (e) {}
+    });
+  }
+  tiles.forEach(function(t){ setLive(t, false); });
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){ entries.forEach(function(e){ setLive(e.target, e.isIntersecting); }); }, {threshold: 0.2});
+    tiles.forEach(function(t){ io.observe(t); });
+  } else tiles.forEach(function(t){ setLive(t, true); });
+  if (reduce || !(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches)) return;
+  tiles.forEach(function(t){
+    t.addEventListener("pointermove", function(e){
+      var r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      var k = t.classList.contains("feature") ? 0.5 : 1;
+      t.style.setProperty("--ry", ((x - 0.5) * 7 * k).toFixed(2) + "deg");
+      t.style.setProperty("--rx", ((0.5 - y) * 6 * k).toFixed(2) + "deg");
+      t.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
+      t.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+    });
+    t.addEventListener("pointerleave", function(){ t.style.setProperty("--rx", "0deg"); t.style.setProperty("--ry", "0deg"); });
+  });
 })();
 </script>
 </body>
