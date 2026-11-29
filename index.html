@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Govindu Vignesh">
+<meta property="og:description" content="Digital and mixed-signal IC design. M.Tech in Microelectronics & VLSI Design at IISc Bengaluru, B.Tech in Electrical Engineering at IIT Gandhinagar.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='28' height='28' fill='%23ffffff' stroke='%23111318' stroke-width='3'/><circle cx='7.5' cy='7.5' r='1.8' fill='%23CC2A1F'/><text x='16' y='21' font-family='monospace' font-weight='700' font-size='11' text-anchor='middle' fill='%23111318'>GV</text></svg>">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Govindu Vignesh</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Govindu Vignesh: digital and mixed-signal IC design. M.Tech in Microelectronics & VLSI Design at IISc Bengaluru, B.Tech in Electrical Engineering at IIT Gandhinagar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a component datasheet. Header strip, features beside a die floorplan, then numbered datasheet sections in one centred column. */
+:root{
+  --paper:#F2F3F6;
+  --sheet:#FFFFFF;
+  --ink:#111318;
+  --ink-2:#464C58;
+  --ink-3:#737A87;
+  --rule:#D6DAE1;
+  --rule-soft:#E8EBF0;
+  --accent:#CC2A1F;
+  --accent-wash:rgba(204,42,31,.08);
+  --poly:#CC2A1F;
+  --metal:#2A5BDE;
+  --active:#11895A;
+  --nwell:#A87900;
+  --si:#B8C1CE;
+  --ox:#E7EEF6;
+  --gate:#E5C566;
+  --nit:#9DB8A6;
+  --fig:#FFFFFF;
+  --on-accent:#FFFFFF;
+  --band:#111318;
+  --band-fg:#F2F3F6;
+  --band-line:#3A404B;
+  --band-muted:#8A919D;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --maxw:1180px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0C0E11; --sheet:#14171C; --ink:#ECEEF2; --ink-2:#A9B0BB; --ink-3:#7E8693;
+    --rule:#2A2F38; --rule-soft:#1D2127; --accent:#FF5E4D; --accent-wash:rgba(255,94,77,.12);
+    --poly:#FF5E4D; --metal:#7397FF; --active:#3BC98A; --nwell:#E3B23C;
+    --si:#5A6472; --ox:#1C2532; --gate:#8C7431; --nit:#3E5B48;
+    --band:#050607; --band-fg:#ECEEF2; --band-line:#2A2F38; --band-muted:#7E8693;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0C0E11; --sheet:#14171C; --ink:#ECEEF2; --ink-2:#A9B0BB; --ink-3:#7E8693;
+  --rule:#2A2F38; --rule-soft:#1D2127; --accent:#FF5E4D; --accent-wash:rgba(255,94,77,.12);
+  --poly:#FF5E4D; --metal:#7397FF; --active:#3BC98A; --nwell:#E3B23C;
+  --si:#5A6472; --ox:#1C2532; --gate:#8C7431; --nit:#3E5B48;
+  --band:#050607; --band-fg:#ECEEF2; --band-line:#2A2F38; --band-muted:#7E8693;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.mono{font-family:var(--f-mono)}
+
+/* ---------- top bar ---------- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--sheet)}
+.topbar{position:sticky;top:env(safe-area-inset-top, 0px);z-index:9;background:var(--sheet);border-bottom:1px solid var(--rule)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;min-height:56px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.mark{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);font-family:var(--f-mono);font-weight:600;font-size:11.5px;letter-spacing:.02em;position:relative}
+.mark::after{content:"";position:absolute;left:3px;top:3px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.brand-name{font-family:var(--f-display);font-stretch:112%;font-weight:700;font-size:15px;letter-spacing:-.005em}
+.nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav::-webkit-scrollbar{display:none}
+.nav a{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-2);text-decoration:none;padding:8px 10px;white-space:nowrap;border-radius:2px}
+.nav a:hover{color:var(--ink);background:var(--rule-soft)}
+
+/* ---------- hero ---------- */
+.hero{background:var(--sheet);border-bottom:1px solid var(--rule)}
+.hero .wrap{padding-block:36px 64px}
+.docline{display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);padding-block:9px}
+.docline b{color:var(--ink);font-weight:600}
+.docline .status{display:inline-flex;align-items:center;gap:7px;color:var(--ink-2)}
+.docline .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--active)}
+.docline .rev{margin-left:auto}
+h1.name{font-family:var(--f-display);font-stretch:125%;font-weight:800;font-size:clamp(44px,7.9vw,104px);line-height:.94;letter-spacing:-.025em;margin:34px 0 0;text-wrap:balance}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;margin-top:30px;align-items:start}
+.partno{font-family:var(--f-mono);font-size:14px;color:var(--ink-2);margin:0;display:flex;flex-wrap:wrap;gap:4px 12px}
+.partno span:first-child{color:var(--accent);font-weight:600}
+.lede{font-size:clamp(19px,2.1vw,23px);line-height:1.42;margin:16px 0 0;max-width:30ch;letter-spacing:-.005em;text-wrap:balance}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{font-family:var(--f-mono);font-size:13px;font-weight:500;text-decoration:none;padding:11px 16px;border:1.5px solid var(--ink);border-radius:2px;display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
+.btn:hover{background:var(--rule-soft)}
+.btn.primary{background:var(--ink);color:var(--sheet)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn svg{width:14px;height:14px;flex:none}
+.features{margin-top:40px}
+.minihead{display:flex;align-items:baseline;gap:10px;border-top:2px solid var(--ink);padding-top:10px;margin:0 0 14px}
+.minihead .n{font-family:var(--f-mono);font-size:13px;font-weight:600;color:var(--accent)}
+.minihead h2,.minihead h3{font-family:var(--f-display);font-stretch:112%;font-weight:750;font-size:19px;margin:0;letter-spacing:-.005em}
+.blist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.blist li{position:relative;padding-left:20px;color:var(--ink-2);line-height:1.5}
+.blist li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;background:var(--accent)}
+.blist b{color:var(--ink);font-weight:650}
+
+/* floorplan */
+.fig{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.frame{background:var(--fig);border:1px solid var(--rule);border-radius:2px;overflow:hidden}
+.floor-frame{background:var(--paper);padding:10px}
+.floorplan{display:block;width:100%;height:auto}
+figcaption{font-family:var(--f-mono);font-size:12px;color:var(--ink-3);line-height:1.5}
+figcaption b{color:var(--ink-2);font-weight:600}
+.readout{font-family:var(--f-mono);font-size:12.5px;color:var(--ink);min-height:2.6em;margin:0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-wash)}
+.readout span{color:var(--ink-3)}
+.die{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.core{fill:none;stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 4}
+.pad{fill:var(--rule);stroke:var(--ink-3);stroke-width:1}
+.route{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:square}
+.pulse{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-dasharray:5 70;stroke-linecap:round;animation:flow 2.6s linear infinite}
+.pulse.d2{animation-delay:-.9s}.pulse.d3{animation-delay:-1.7s}
+@keyframes flow{to{stroke-dashoffset:-75}}
+.blk{cursor:pointer;outline:none}
+.blk-bg{fill:var(--sheet)}
+.blk-hatch{opacity:.42;transition:opacity .2s}
+.blk-edge{fill:none;stroke-width:1.6;transition:stroke-width .2s}
+.blk.poly .blk-edge{stroke:var(--poly)}.blk.metal .blk-edge{stroke:var(--metal)}.blk.active .blk-edge{stroke:var(--active)}
+.blk:hover .blk-hatch,.blk:focus-visible .blk-hatch{opacity:.85}
+.blk:hover .blk-edge,.blk:focus-visible .blk-edge{stroke-width:3.2}
+.blk-name{font-family:var(--f-display);font-stretch:118%;font-weight:800;font-size:16px;fill:var(--ink)}
+.blk-sub{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-2)}
+.blk-tag{font-family:var(--f-mono);font-size:8.5px;fill:var(--ink-3)}
+.lbl-box{fill:var(--sheet);stroke:var(--ink-3);stroke-width:1}
+.lbl-box.hot{fill:var(--ink);stroke:var(--ink)}
+.lbl-txt{font-family:var(--f-mono);font-size:9px;fill:var(--ink);font-weight:500}
+.lbl-box.hot + .lbl-txt{fill:var(--sheet)}
+.hp-poly{stroke:var(--poly);stroke-width:1.3}
+.hp-metal{stroke:var(--metal);stroke-width:1.3}
+.hp-active{stroke:var(--active);stroke-width:1.1}
+.tdc-bar{fill:var(--rule);transition:fill .08s}
+.tdc-bar.on{fill:var(--poly)}
+.flag{fill:var(--rule);stroke:var(--ink-3);stroke-width:1}
+.flag.on{fill:var(--accent);stroke:var(--accent)}
+
+/* ---------- sections ---------- */
+.sec{padding-block:80px 0}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:30px}
+.sec-num{font-family:var(--f-mono);font-size:14px;font-weight:600;color:var(--accent)}
+.sec-title{font-family:var(--f-display);font-stretch:115%;font-weight:780;font-size:clamp(26px,3.3vw,36px);letter-spacing:-.015em;line-height:1.1;margin:0;text-wrap:balance}
+.sec-aside{margin-left:auto;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:56px}
+.intro p{margin:0 0 14px;max-width:66ch;color:var(--ink-2);font-size:17px}
+.intro p:first-of-type{color:var(--ink)}
+.apps{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.apps li{padding:11px 0;border-bottom:1px solid var(--rule);display:flex;gap:12px;align-items:baseline;font-weight:550}
+.apps li span{font-family:var(--f-mono);font-size:11px;color:var(--ink-3);width:22px;flex:none}
+
+/* spec table */
+.table-scroll{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
+table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
+.spec th{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);text-align:left;font-weight:500;padding:11px 16px;border-bottom:1px solid var(--rule);background:var(--rule-soft);white-space:nowrap}
+.spec th.r{text-align:right}
+.spec td{padding:10px 16px;border-bottom:1px solid var(--rule-soft);vertical-align:baseline}
+.spec td.cond{color:var(--ink-2);font-size:13.5px}
+.spec td.val{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;font-weight:600;white-space:nowrap}
+.spec td.unit{font-family:var(--f-mono);color:var(--ink-2);white-space:nowrap;font-size:13.5px}
+.spec tr.grp td{padding-top:20px;border-bottom:1px solid var(--rule);background:var(--sheet)}
+.grp-title{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-weight:700}
+.grp-title small{font-family:var(--f-mono);font-weight:400;font-size:12px;color:var(--ink-3)}
+.grp-title a{text-decoration:none}
+.grp-title a:hover{text-decoration:underline}
+.note{font-family:var(--f-mono);font-size:12px;color:var(--ink-3);margin:12px 0 0;max-width:90ch}
+
+/* swatches (layer palette) */
+.sw{--c:var(--poly);display:inline-block;width:22px;height:13px;border:1.5px solid var(--c);background:repeating-linear-gradient(45deg,var(--c) 0 1.4px,transparent 1.4px 5px);flex:none;vertical-align:middle}
+.sw.metal{--c:var(--metal);background:repeating-linear-gradient(-45deg,var(--c) 0 1.4px,transparent 1.4px 5px)}
+.sw.active{--c:var(--active);background:repeating-linear-gradient(45deg,var(--c) 0 1.2px,transparent 1.2px 6px),repeating-linear-gradient(-45deg,var(--c) 0 1.2px,transparent 1.2px 6px)}
+.sw.nwell{--c:var(--nwell);background:radial-gradient(var(--c) 1px,transparent 1.4px) 0 0/5px 5px}
+
+/* projects */
+.group{margin-top:52px}
+.group:first-of-type{margin-top:0}
+.group-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:16px}
+.group-title{font-family:var(--f-display);font-stretch:110%;font-weight:720;font-size:20px;margin:0;letter-spacing:-.005em}
+.group-note{font-family:var(--f-mono);font-size:12px;color:var(--ink-3)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:26px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.card.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:start}
+.card .col{display:flex;flex-direction:column;gap:13px;min-width:0}
+.meta{font-family:var(--f-mono);font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:3px 14px;line-height:1.5}
+.card h3{font-family:var(--f-display);font-stretch:108%;font-weight:720;font-size:22px;line-height:1.18;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.card p{margin:0;color:var(--ink-2);max-width:68ch}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.card ul li{position:relative;padding-left:18px;color:var(--ink-2);font-size:15px;line-height:1.55}
+.card ul li::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;border:1.5px solid var(--ink-3)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);border-radius:2px}
+.metric{padding:10px 12px;border-left:1px solid var(--rule);min-width:0}
+.metric:first-child{border-left:0}
+.metric b{display:block;font-family:var(--f-mono);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.metric span{display:block;font-size:12px;color:var(--ink-3);line-height:1.35}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:auto;padding-top:4px}
+.links a{font-family:var(--f-mono);font-size:12.5px;text-decoration:none;color:var(--ink);border-bottom:1.5px solid var(--accent);padding-bottom:1px}
+.links a:hover{color:var(--accent)}
+.figs{display:grid;gap:14px}
+.figs .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.frame img{display:block;width:100%;height:auto}
+.frame.pad8{padding:8px}
+.diagram{display:block;width:100%;height:auto}
+.diagram-frame{background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:12px;overflow-x:auto}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px}
+.chain span{border:1px solid var(--rule);padding:4px 8px;border-radius:2px;background:var(--paper);color:var(--ink)}
+.chain i{color:var(--ink-3);font-style:normal}
+.rows{background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
+.row{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:8px 28px;padding:18px 22px;border-top:1px solid var(--rule-soft)}
+.row:first-child{border-top:0}
+.row h4{font-family:var(--f-display);font-stretch:106%;font-size:16px;font-weight:700;margin:0 0 4px}
+.row p{margin:0;color:var(--ink-2);font-size:15px}
+.row .meta{align-self:start;padding-top:2px}
+
+/* svg diagram tokens */
+.d-box{fill:var(--sheet);stroke:var(--ink-2);stroke-width:1.3}
+.d-box.hl{stroke:var(--metal);stroke-width:1.8}
+.d-reg{fill:var(--ink-3)}
+.d-name{font-family:var(--f-display);font-stretch:112%;font-weight:750;font-size:15px;fill:var(--ink)}
+.d-nm{font-family:var(--f-display);font-weight:650;font-size:12.5px;fill:var(--ink)}
+.d-sub{font-family:var(--f-mono);font-size:9.5px;fill:var(--ink-3)}
+.d-lab{font-family:var(--f-mono);font-size:10.5px;fill:var(--ink-2)}
+.d-lab.acc{fill:var(--accent)}
+.d-lab.met{fill:var(--metal)}
+.d-wire{fill:none;stroke:var(--ink-2);stroke-width:1.4}
+.d-fwd{fill:none;stroke:var(--metal);stroke-width:1.6}
+.d-flush{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 4}
+.d-zone{fill:var(--sheet);stroke:var(--rule);stroke-width:1}
+.d-zone-t{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;fill:var(--ink-3)}
+.ah{fill:var(--ink-2)}.ah-m{fill:var(--metal)}.ah-a{fill:var(--accent)}
+.x-si{fill:var(--si)}.x-ox{fill:var(--ox);stroke:var(--rule);stroke-width:1}.x-gate{fill:var(--gate)}.x-nit{fill:var(--nit)}.x-hk{fill:var(--accent)}
+.x-lead{stroke:var(--ink-3);stroke-width:1;fill:none}
+.x-dim{stroke:var(--ink-2);stroke-width:1;fill:none}
+
+/* pinout */
+.tool-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:start}
+.pin-fig{background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:26px 16px 18px}
+.pinout{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);max-width:500px;margin-inline:auto}
+.pins{display:grid;grid-template-rows:repeat(8,34px);padding-block:12px}
+.pin{display:flex;align-items:center;font-family:var(--f-mono);font-size:12.5px;min-width:0}
+.pins.left .pin{justify-content:flex-end}
+.pname{padding:0 9px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.pin.pwr .pname{color:var(--ink-3)}
+.leg{width:30px;height:13px;border:1.5px solid var(--ink-2);background:var(--rule-soft);display:grid;place-items:center;font-size:9.5px;color:var(--ink-2);flex:none;line-height:1}
+.pins.left .leg{border-right:0}
+.pins.right .leg{border-left:0}
+.package{width:118px;border:2px solid var(--ink);border-radius:3px;background:var(--paper);position:relative;display:grid;place-items:center}
+.package::before{content:"";position:absolute;top:-2px;left:50%;width:30px;height:15px;transform:translateX(-50%);border:2px solid var(--ink);border-top:0;border-radius:0 0 15px 15px;background:var(--sheet)}
+.package::after{content:"";position:absolute;left:10px;top:12px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink-3)}
+.pkg-label{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--f-mono);text-align:center;line-height:1.3}
+.pkg-label b{display:block;font-size:18px;letter-spacing:.06em;color:var(--ink)}
+.pkg-label span{font-size:10.5px;color:var(--ink-3);letter-spacing:.08em}
+.pin-cap{text-align:center;margin-top:14px}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.skill{padding:14px 0;border-top:1px solid var(--rule);min-width:0}
+.skill h4{margin:0 0 6px;font-family:var(--f-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);font-weight:500;display:flex;align-items:center;gap:8px}
+.skill p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+.skill p em{font-style:normal;color:var(--ink-3)}
+
+/* waveform / history */
+.wave-wrap{background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:14px 14px 8px;overflow-x:auto}
+.wave{display:block;width:100%;min-width:680px;height:auto}
+.w-grid{stroke:var(--rule-soft);stroke-width:1}
+.w-axis{font-family:var(--f-mono);font-size:10.5px;fill:var(--ink-3)}
+.w-name{font-family:var(--f-mono);font-size:11.5px;fill:var(--ink-2);font-weight:500}
+.w-z{stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:2 3}
+.w-clk{fill:none;stroke:var(--ink-2);stroke-width:1.4}
+.w-bus{stroke-width:1.4}
+.w-bus.s{fill:var(--nwell);fill-opacity:.12;stroke:var(--nwell)}
+.w-bus.g{fill:var(--metal);fill-opacity:.12;stroke:var(--metal)}
+.w-bus.i{fill:var(--poly);fill-opacity:.12;stroke:var(--poly)}
+.w-val{font-family:var(--f-mono);font-size:10.5px;fill:var(--ink);font-weight:500}
+.w-cursor{stroke:var(--accent);stroke-width:1.3;stroke-dasharray:4 3}
+.w-cur-t{font-family:var(--f-mono);font-size:10.5px;fill:var(--accent);font-weight:600}
+.edu-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;margin-top:30px}
+.tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.tl li{display:grid;grid-template-columns:5.6rem minmax(0,1fr);gap:4px 18px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.tl .when{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-3);padding-top:2px;font-variant-numeric:tabular-nums}
+.tl h4{margin:0;font-family:var(--f-display);font-stretch:106%;font-size:17px;font-weight:720;line-height:1.3}
+.tl p{margin:3px 0 0;color:var(--ink-2);font-size:15px}
+.tl .score{font-family:var(--f-mono);font-size:12.5px;color:var(--ink);background:var(--rule-soft);padding:1px 6px;border-radius:2px;white-space:nowrap}
+.course{margin-top:8px !important;font-size:13.5px !important;color:var(--ink-3) !important}
+
+/* contact */
+.contact{background:var(--band);color:var(--band-fg);margin-top:96px}
+.contact .wrap{padding-block:64px 40px}
+.contact .sec-head{border-top-color:var(--band-fg)}
+.contact .sec-title{color:var(--band-fg)}
+.contact .sec-aside{color:var(--band-muted)}
+.contact-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:end}
+.contact-lede{font-family:var(--f-display);font-stretch:112%;font-weight:700;font-size:clamp(26px,3.6vw,42px);line-height:1.12;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.email-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px}
+.email{font-family:var(--f-mono);font-size:clamp(14px,1.8vw,18px);padding:11px 14px;border:1.5px solid var(--band-line);border-radius:2px;user-select:all;overflow-wrap:anywhere;min-width:0}
+.copy{font-family:var(--f-mono);font-size:13px;font-weight:500;padding:12px 16px;border:1.5px solid var(--band-fg);background:var(--band-fg);color:var(--band);border-radius:2px;cursor:pointer}
+.copy:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.out-links{list-style:none;margin:0;padding:0;border-top:1px solid var(--band-line)}
+.out-links li{border-bottom:1px solid var(--band-line)}
+.out-links a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 2px;text-decoration:none;font-family:var(--f-mono);font-size:14px}
+.out-links a span{color:var(--band-muted);font-size:12px}
+.out-links a:hover{color:var(--accent)}
+.foot{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between;margin-top:64px;padding-top:14px;border-top:1px solid var(--band-line);font-family:var(--f-mono);font-size:11.5px;color:var(--band-muted);text-transform:uppercase;letter-spacing:.07em}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:40px}
+  .lede{max-width:40ch}
+  .intro,.tool-grid,.edu-grid,.contact-grid{grid-template-columns:minmax(0,1fr);gap:36px}
+  .card.wide{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .brand-name{display:none}
+  .docline .rev{margin-left:0}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .sec{padding-block:64px 0}
+  .card{padding:20px}
+}
+@media (max-width:520px){
+  .docline span:nth-child(2){display:none}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric:nth-child(3){border-left:0}
+  .metric:nth-child(n+3){border-top:1px solid var(--rule)}
+  .figs .duo{grid-template-columns:minmax(0,1fr)}
+  .skills{grid-template-columns:minmax(0,1fr)}
+  .pin{font-size:11px}
+  .pname{padding:0 6px}
+  .leg{width:22px}
+  .package{width:72px}
+  .pkg-label b{font-size:15px}
+  .tl li{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .pulse{animation:none;stroke-dasharray:none;opacity:0}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Govindu Vignesh, back to top">
+      <span class="mark">GV</span>
+      <span class="brand-name">Govindu Vignesh</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#specs">Specs</a>
+      <a href="#projects">Projects</a>
+      <a href="#toolchain">Toolchain</a>
+      <a href="#history">Education</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="docline">
+      <span><b>GV-26</b> Datasheet</span>
+      <span>Digital &amp; mixed-signal IC design</span>
+      <span class="status">Active · IISc Bengaluru</span>
+      <span class="rev">Rev. November 2026</span>
+    </div>
+
+    <h1 class="name">Govindu Vignesh</h1>
+
+    <div class="hero-grid">
+      <div>
+        <p class="partno"><span>M.Tech, Microelectronics &amp; VLSI Design</span><span>IISc Bengaluru</span><span>B.Tech EE, IIT Gandhinagar</span></p>
+        <p class="lede">I design integrated circuits from RTL down to transistor-level layout, and build the embedded systems around them.</p>
+        <div class="cta">
+          <a class="btn primary" href="#projects">View projects
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </a>
+          <a class="btn" href="#contact">Get in touch</a>
+          <a class="btn" href="https://github.com/Vignesh-G-max" target="_blank" rel="noopener">GitHub</a>
+        </div>
+
+        <div class="features">
+          <div class="minihead"><span class="n">1</span><h2>Features</h2></div>
+          <ul class="blist">
+            <li><b>Full-custom 45 nm droop monitor</b>, DRC and LVS clean in 659 µm² and verified after parasitic extraction</li>
+            <li><b>Sub-microwatt voltage reference</b> in 180 nm CMOS: 754.8 mV at 3.9 ppm/°C, 77 nW at 1.2 V</li>
+            <li><b>Five-stage pipelined RV32I core</b> with forwarding and load-use stalls, built for a Basys-3 FPGA</li>
+            <li><b>RISC-V ML coprocessor</b> for PicoRV32 at HackRush '26, passing 120 of 120 tests</li>
+            <li><b>Multi-board embedded systems</b> linking STM32, ESP32, Vega Aries V3 and Raspberry Pi</li>
+            <li><b>CPI 8.51</b> at IIT Gandhinagar, with an Academic Citation for AY 2024–25</li>
+          </ul>
+        </div>
+      </div>
+
+      <figure class="fig">
+        <div class="frame floor-frame">
+          <svg class="floorplan" viewBox="0 0 560 460" role="img" aria-labelledby="fp-title">
+            <title id="fp-title">Die floorplan. Each block is a project and links to it.</title>
+            <defs>
+              <pattern id="h-poly" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="hp-poly"/></pattern>
+              <pattern id="h-metal" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" class="hp-metal"/></pattern>
+              <pattern id="h-active" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" class="hp-active"/><line x1="0" y1="0" x2="9" y2="0" class="hp-active"/></pattern>
+            </defs>
+
+            <rect class="die" x="20" y="20" width="520" height="420" rx="2"/>
+            <rect class="core" x="46" y="46" width="468" height="368"/>
+            <g id="pads"></g>
+
+            <g class="routes" aria-hidden="true">
+              <path class="route" d="M280 39 V49 H151 V56 M280 49 H385 V56"/>
+              <path class="route" d="M39 125 H56"/>
+              <path class="route" d="M39 275 H56"/>
+              <path class="route" d="M246 131 H266"/>
+              <path class="route" d="M320 180 V200"/>
+              <path class="route" d="M375 253 H395"/>
+              <path class="route" d="M450 306 V326"/>
+              <path class="route" d="M504 365 H521"/>
+              <path class="route" d="M340 404 V421 M460 404 V421"/>
+              <path class="pulse" d="M280 39 V49 H151 V56"/>
+              <path class="pulse d2" d="M280 49 H385 V56"/>
+              <path class="pulse d3" d="M246 131 H266"/>
+              <path class="pulse" d="M320 180 V200"/>
+              <path class="pulse d2" d="M375 253 H395"/>
+              <path class="pulse d3" d="M450 306 V326"/>
+              <path class="pulse" d="M504 365 H521"/>
+            </g>
+
+            <!-- DVM -->
+            <a href="#dvm" class="blk poly" data-k="dvm" aria-label="DVM supply-droop monitor project">
+              <rect class="blk-bg" x="56" y="56" width="190" height="150"/>
+              <rect class="blk-hatch" x="56" y="56" width="190" height="150" fill="url(#h-poly)"/>
+              <rect class="blk-edge" x="56" y="56" width="190" height="150"/>
+              <text class="blk-name" x="70" y="82">DVM</text>
+              <text class="blk-sub" x="70" y="98">droop monitor · 45 nm</text>
+              <rect class="lbl-box" x="70" y="112" width="44" height="22"/><text class="lbl-txt" x="80" y="126">TRC</text>
+              <rect class="lbl-box" x="122" y="112" width="62" height="22"/><text class="lbl-txt" x="131" y="126">TAP CAL</text>
+              <rect class="flag" id="f0" x="194" y="118" width="10" height="10"/>
+              <rect class="flag" id="f1" x="208" y="118" width="10" height="10"/>
+              <rect class="flag" id="f2" x="222" y="118" width="10" height="10"/>
+              <text class="blk-tag" x="191" y="146">5 10 15%</text>
+              <g id="tdc"></g>
+              <text class="blk-tag" x="70" y="196" id="tdc-label">TDC ×32 · code 26</text>
+            </a>
+
+            <!-- VREF -->
+            <a href="#vref" class="blk poly" data-k="vref" aria-label="Voltage reference project">
+              <rect class="blk-bg" x="56" y="226" width="190" height="80"/>
+              <rect class="blk-hatch" x="56" y="226" width="190" height="80" fill="url(#h-poly)"/>
+              <rect class="blk-edge" x="56" y="226" width="190" height="80"/>
+              <text class="blk-name" x="70" y="252">VREF</text>
+              <text class="blk-sub" x="70" y="268">subthreshold · 180 nm</text>
+              <text class="blk-tag" x="70" y="290">754.8 mV · 3.9 ppm/°C</text>
+            </a>
+
+            <!-- FinFET -->
+            <a href="#finfet" class="blk poly" data-k="finfet" aria-label="FinFET process integration project">
+              <rect class="blk-bg" x="56" y="326" width="190" height="78"/>
+              <rect class="blk-hatch" x="56" y="326" width="190" height="78" fill="url(#h-poly)"/>
+              <rect class="blk-edge" x="56" y="326" width="190" height="78"/>
+              <text class="blk-name" x="70" y="352">FinFET</text>
+              <text class="blk-sub" x="70" y="368">10 nm-class process flow</text>
+              <text class="blk-tag" x="70" y="388">bulk tri-gate · RMG · Co MOL</text>
+            </a>
+
+            <!-- RV32I -->
+            <a href="#pipeline" class="blk metal" data-k="rv32i" aria-label="Pipelined RV32I core project">
+              <rect class="blk-bg" x="266" y="56" width="238" height="124"/>
+              <rect class="blk-hatch" x="266" y="56" width="238" height="124" fill="url(#h-metal)"/>
+              <rect class="blk-edge" x="266" y="56" width="238" height="124"/>
+              <text class="blk-name" x="280" y="82">RV32I</text>
+              <text class="blk-sub" x="280" y="98">5-stage pipeline · 37 instr</text>
+              <g id="stages"></g>
+            </a>
+
+            <!-- PCPI -->
+            <a href="#pcpi" class="blk metal" data-k="pcpi" aria-label="PicoRV32 ML coprocessor project">
+              <rect class="blk-bg" x="266" y="200" width="109" height="106"/>
+              <rect class="blk-hatch" x="266" y="200" width="109" height="106" fill="url(#h-metal)"/>
+              <rect class="blk-edge" x="266" y="200" width="109" height="106"/>
+              <text class="blk-name" x="278" y="226">PCPI</text>
+              <text class="blk-sub" x="278" y="242">ML activations</text>
+              <text class="blk-tag" x="278" y="284">ReLU · σ · tanh</text>
+              <text class="blk-tag" x="278" y="296">Q16.16</text>
+            </a>
+
+            <!-- FIFO -->
+            <a href="#fifo" class="blk metal" data-k="fifo" aria-label="Synchronous and asynchronous FIFO project">
+              <rect class="blk-bg" x="395" y="200" width="109" height="106"/>
+              <rect class="blk-hatch" x="395" y="200" width="109" height="106" fill="url(#h-metal)"/>
+              <rect class="blk-edge" x="395" y="200" width="109" height="106"/>
+              <text class="blk-name" x="407" y="226">FIFO</text>
+              <text class="blk-sub" x="407" y="242">sync + async</text>
+              <text class="blk-tag" x="407" y="284">CDC · gray ptrs</text>
+              <text class="blk-tag" x="407" y="296">2-FF sync</text>
+            </a>
+
+            <!-- SoC I/O -->
+            <a href="#embedded" class="blk active" data-k="soc" aria-label="Embedded systems projects">
+              <rect class="blk-bg" x="266" y="326" width="238" height="78"/>
+              <rect class="blk-hatch" x="266" y="326" width="238" height="78" fill="url(#h-active)"/>
+              <rect class="blk-edge" x="266" y="326" width="238" height="78"/>
+              <text class="blk-name" x="280" y="352">I/O · Embedded</text>
+              <text class="blk-sub" x="280" y="368">STM32 · ESP32 · Aries · RPi 5</text>
+              <text class="blk-tag" x="280" y="388">UART · I²C · I²S · ESP-NOW</text>
+            </a>
+          </svg>
+        </div>
+        <p class="readout" id="readout" aria-live="polite">Hover or tap a block <span>· each one opens a project</span></p>
+        <figcaption><b>Figure 1.</b> Functional block diagram. Red hatching marks transistor-level work, blue marks RTL, green marks embedded systems.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+<!-- ================= APPLICATIONS + DESCRIPTION ================= -->
+<section class="sec" aria-labelledby="desc-title">
+  <div class="intro">
+    <div>
+      <div class="minihead"><span class="n">2</span><h2>Applications</h2></div>
+      <ul class="apps">
+        <li><span>2.1</span>Digital IC design and RTL verification</li>
+        <li><span>2.2</span>Custom and mixed-signal circuits and layout</li>
+        <li><span>2.3</span>CPU microarchitecture and FPGA prototyping</li>
+        <li><span>2.4</span>Embedded hardware and firmware</li>
+      </ul>
+    </div>
+    <div>
+      <div class="minihead"><span class="n">3</span><h2 id="desc-title">Description</h2></div>
+      <p>I'm an M.Tech student in Microelectronics and VLSI Design at the Indian Institute of Science, Bengaluru. I joined in 2026 from the Electrical Engineering B.Tech programme at IIT Gandhinagar, where I hold a CPI of 8.51.</p>
+      <p>I like working across the whole stack of a chip. At IISc I took a supply-droop monitor through full-custom layout and post-layout characterisation in 45 nm, and built a sub-microwatt voltage reference in 180 nm. Before that I wrote RISC-V cores in Verilog, from a single-cycle RV32I to a five-stage pipeline with forwarding.</p>
+      <p>Outside the IC flow I build hardware that people can touch: a restaurant ordering system spread across four microcontrollers, a camera-driven robot hand that plays rock-paper-scissors, and a set of ESP32 musical instruments.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SPECIFICATIONS ================= -->
+<section class="sec" id="specs" aria-labelledby="specs-title">
+  <div class="sec-head">
+    <span class="sec-num">4</span>
+    <h2 class="sec-title" id="specs-title">Specifications</h2>
+    <span class="sec-aside">Electrical characteristics</span>
+  </div>
+  <div class="table-scroll">
+    <table class="spec">
+      <thead>
+        <tr><th>Parameter</th><th>Test conditions</th><th class="r">Value</th><th>Unit</th></tr>
+      </thead>
+      <tbody>
+        <tr class="grp"><td colspan="4"><div class="grp-title"><span class="sw"></span><a href="#dvm">DVM supply-droop monitor</a><small>gpdk045 · post-layout · TT, 27 °C unless noted</small></div></td></tr>
+        <tr><td>Droop thresholds</td><td class="cond">1.0 V supply, three flags</td><td class="val">5 / 10 / 15</td><td class="unit">%</td></tr>
+        <tr><td>Resolution, average</td><td class="cond">DNL −0.81 / +0.89 LSB</td><td class="val">13.3</td><td class="unit">mV/code</td></tr>
+        <tr><td>Detection latency</td><td class="cond">5–15 % droops</td><td class="val">1.9 – 4.5</td><td class="unit">ns</td></tr>
+        <tr><td>Shortest droop detected</td><td class="cond">FWHM, depends on sampling phase</td><td class="val">1 – 2</td><td class="unit">ns</td></tr>
+        <tr><td>Active power</td><td class="cond">800 MHz clock</td><td class="val">138</td><td class="unit">µW</td></tr>
+        <tr><td>Leakage power</td><td class="cond">Idle</td><td class="val">5.7</td><td class="unit">nW</td></tr>
+        <tr><td>Layout area</td><td class="cond">DRC and LVS clean</td><td class="val">659</td><td class="unit">µm²</td></tr>
+        <tr><td>False-alarm margin</td><td class="cond">100-sample Monte Carlo, schematic, no false alarms</td><td class="val">4.3</td><td class="unit">codes</td></tr>
+        <tr><td>Correct detections</td><td class="cond">60 corner–droop cases, fixed taps → TAP CAL</td><td class="val">41 → 50</td><td class="unit">of 60</td></tr>
+        <tr><td>False warnings</td><td class="cond">Same 60 cases, fixed taps → TAP CAL</td><td class="val">16 → 4</td><td class="unit">cases</td></tr>
+
+        <tr class="grp"><td colspan="4"><div class="grp-title"><span class="sw"></span><a href="#vref">VREF subthreshold voltage reference</a><small>gpdk180 · Spectre · nominal corner</small></div></td></tr>
+        <tr><td>Output voltage</td><td class="cond">27 °C</td><td class="val">754.8</td><td class="unit">mV</td></tr>
+        <tr><td>Temperature coefficient</td><td class="cond">−20 to 80 °C, VDD 1.5–2.5 V</td><td class="val">3.9</td><td class="unit">ppm/°C</td></tr>
+        <tr><td>Temperature coefficient</td><td class="cond">−20 to 80 °C, VDD 1.2 V</td><td class="val">8.0</td><td class="unit">ppm/°C</td></tr>
+        <tr><td>Power</td><td class="cond">VDD 1.2 V, −20 to 80 °C</td><td class="val">77 – 81</td><td class="unit">nW</td></tr>
+        <tr><td>Power</td><td class="cond">VDD 2.5 V, −20 to 80 °C</td><td class="val">179 – 263</td><td class="unit">nW</td></tr>
+        <tr><td>Supply range</td><td class="cond">Start-up verified at 1.2, 1.8 and 2.5 V</td><td class="val">1.2 – 2.5</td><td class="unit">V</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">All values are simulation results from IISc course projects in Cadence Virtuoso and Spectre. FWHM is the full width at half maximum of the droop.</p>
+</section>
+
+<!-- ================= PROJECTS ================= -->
+<section class="sec" id="projects" aria-labelledby="projects-title">
+  <div class="sec-head">
+    <span class="sec-num">5</span>
+    <h2 class="sec-title" id="projects-title">Projects</h2>
+    <span class="sec-aside">Application notes</span>
+  </div>
+
+  <!-- Custom IC -->
+  <div class="group">
+    <div class="group-head"><span class="sw"></span><h3 class="group-title">Custom IC · transistor level</h3><span class="group-note">IISc, 2026</span></div>
+    <div class="cards">
+      <article class="card wide" id="dvm">
+        <div class="col">
+          <div class="meta"><span>Digital VLSI · IISc</span><span>Aug–Nov 2026</span><span>2-person team</span></div>
+          <h3>Supply-droop detection with an all-digital variation monitor</h3>
+          <p>A transistor-level build of the Bowman et al. dynamic variation monitor in a generic 45 nm process. A tunable replica circuit and a 32-stage latch-based time-to-digital converter turn a supply droop into a code, and three decision stages flag 5, 10 and 15 % droops of a 1.0 V supply.</p>
+          <ul>
+            <li>Full-custom layout from leaf cells up. DRC and LVS clean in 659 µm², then verified after parasitic extraction.</li>
+            <li>Post-layout, interconnect slowed each TDC stage by 1.75×. I restored operation with a clock buffer, an 800 MHz clock and re-selected taps.</li>
+            <li>Characterised over 15 process–temperature corners and 100-sample Monte Carlo. Global process variation explains 94 % of the replica-delay variance.</li>
+            <li>Added TAP CAL, a per-die tap calibration with end-of-hold sampling. Correct detections rose from 41 to 50 of 60 cases, and false warnings fell from 16 to 4.</li>
+          </ul>
+          <div class="metrics">
+            <div class="metric"><b>13.3</b><span>mV per code</span></div>
+            <div class="metric"><b>1.9–4.5</b><span>ns to flag</span></div>
+            <div class="metric"><b>138</b><span>µW active</span></div>
+            <div class="metric"><b>659</b><span>µm² area</span></div>
+          </div>
+        </div>
+        <div class="figs">
+          <figure class="fig">
+            <div class="frame pad8"><img src="assets/dvm-layout.webp" width="1273" height="646" alt="Full-custom layout of the dynamic variation monitor, showing rows of standard-cell-like leaf cells with VDD and VSS rails" loading="lazy"></div>
+            <figcaption><b>Figure 2.</b> Complete DVM layout in gpdk045, 659 µm², DRC and LVS clean.</figcaption>
+          </figure>
+          <div class="duo">
+            <figure class="fig">
+              <div class="frame pad8"><img src="assets/dlatch-layout.webp" width="690" height="475" alt="Layout of a transmission-gate D-latch with poly, metal and diffusion layers" loading="lazy"></div>
+              <figcaption><b>Figure 3.</b> Transmission-gate D-latch, the TDC's storage cell.</figcaption>
+            </figure>
+            <figure class="fig">
+              <div class="frame pad8" style="background:var(--paper)">
+                <svg class="diagram" viewBox="0 0 220 150" role="img" aria-label="TDC thermometer code: the clock edge travels further down the delay line when the supply is nominal and stops earlier during a droop">
+                  <text class="d-sub" x="6" y="16">nominal VDD</text>
+                  <g id="tdc-a"></g>
+                  <text class="d-sub" x="6" y="76">10 % droop</text>
+                  <g id="tdc-b"></g>
+                  <path class="x-dim" d="M6 128 H214"/>
+                  <text class="d-sub" x="6" y="144">code = (Tw − tTRC) / ts</text>
+                </svg>
+              </div>
+              <figcaption><b>Figure 4.</b> A droop slows the delay line, so the thermometer code drops.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" id="vref">
+        <div class="meta"><span>Analog IC Design · IISc</span><span>Mid-review, Nov 2026</span><span>3-person team</span></div>
+        <h3>300 nW CMOS voltage reference built from subthreshold MOSFETs</h3>
+        <p>An implementation of the resistor-less reference by Ueno et al. (JSSC 2009) in 180 nm CMOS, with our own device sizing. All but one transistor run in weak inversion, and the output equals the NMOS threshold voltage extrapolated to 0 K.</p>
+        <ul>
+          <li>Self-biased core, cascoded current mirror with an error amplifier, and a start-up circuit verified from −20 to 80 °C.</li>
+          <li>Met all four course targets. I traded about 100 nW of start-up standby current for a reliable start at 1.2 V.</li>
+          <li>Reproducing the paper's characterisation plots under the same conditions.</li>
+        </ul>
+        <div class="metrics">
+          <div class="metric"><b>754.8</b><span>mV output</span></div>
+          <div class="metric"><b>3.9</b><span>ppm/°C</span></div>
+          <div class="metric"><b>77</b><span>nW at 1.2 V</span></div>
+          <div class="metric"><b>1.2–2.5</b><span>V supply</span></div>
+        </div>
+      </article>
+
+      <article class="card" id="finfet">
+        <div class="meta"><span>E3-293 Semiconductor Fabrication · IISc</span><span>Sep 2026</span></div>
+        <h3>Process integration for a 10 nm-class bulk tri-gate FinFET</h3>
+        <p>A full process traveller for an n-type bulk FinFET, reconstructed from Intel's 22, 14 and 10 nm disclosures and IBM's air-spacer work. Every step is tagged as reported, inferred or proposed.</p>
+        <figure class="fig">
+          <div class="diagram-frame">
+            <svg class="diagram" viewBox="0 0 420 236" role="img" aria-label="Cross-section of three fins under a metal gate, drawn to scale">
+              <rect class="x-si" x="20" y="180" width="250" height="34"/>
+              <rect class="x-ox" x="20" y="150" width="250" height="30"/>
+              <rect class="x-nit" x="30" y="22" width="230" height="12"/>
+              <rect class="x-gate" x="30" y="34" width="230" height="116"/>
+              <rect class="x-hk" x="66" y="56" width="18" height="94"/>
+              <rect class="x-hk" x="134" y="56" width="18" height="94"/>
+              <rect class="x-hk" x="202" y="56" width="18" height="94"/>
+              <rect class="x-si" x="68" y="58" width="14" height="122"/>
+              <rect class="x-si" x="136" y="58" width="14" height="122"/>
+              <rect class="x-si" x="204" y="58" width="14" height="122"/>
+              <path class="x-lead" d="M262 28 H286"/><text class="d-lab" x="290" y="31">SiN gate cap</text>
+              <path class="x-lead" d="M262 70 H286"/><text class="d-lab" x="290" y="73">Metal gate (RMG)</text>
+              <path class="x-lead" d="M220 100 H286"/><text class="d-lab acc" x="290" y="103">High-k liner</text>
+              <path class="x-lead" d="M218 128 H286"/><text class="d-lab" x="290" y="131">Si fin · 7 × 46 nm</text>
+              <path class="x-lead" d="M262 165 H286"/><text class="d-lab" x="290" y="168">STI oxide</text>
+              <path class="x-lead" d="M262 197 H286"/><text class="d-lab" x="290" y="200">p-Si bulk</text>
+              <path class="x-dim" d="M75 224 H143 M75 219 V229 M143 219 V229"/>
+              <text class="d-sub" x="150" y="227">P ≈ 34 nm</text>
+              <path class="x-dim" d="M10 58 V150 M6 58 H14 M6 150 H14"/>
+              <text class="d-sub" x="14" y="107">H</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 5.</b> Target fin geometry, drawn to scale at 2 px per nm.</figcaption>
+        </figure>
+        <ul>
+          <li>Fins by self-aligned quadruple patterning, a punch-through stopper, and a replacement metal gate with a SiN cap for self-aligned contacts.</li>
+          <li>Air-spacer module to cut gate-to-contact capacitance, raised Si:P epitaxial source/drain and cobalt local interconnect.</li>
+          <li>Mask table, thermal budget, chemistry and metrology audit, and an integration-risk review. A companion report covers material–process compatibility across six fab modules.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+
+  <!-- Processors & RTL -->
+  <div class="group">
+    <div class="group-head"><span class="sw metal"></span><h3 class="group-title">Processors &amp; RTL</h3><span class="group-note">Verilog · Vivado · Icarus</span></div>
+    <div class="cards">
+      <article class="card wide" id="pipeline">
+        <div class="col">
+          <div class="meta"><span>Verilog · Vivado · Basys-3</span><span>Mar 2026</span></div>
+          <h3>Five-stage pipelined RV32I core</h3>
+          <p>A classic IF, ID, EX, MEM, WB pipeline that implements all 37 RV32I base instructions, with branches and jumps resolved in the execute stage.</p>
+          <ul>
+            <li>Forwarding unit for ALU operands, branch comparisons and store data. Load-use hazards stall fetch and insert a bubble; taken branches and jumps flush the front end.</li>
+            <li>Self-checking testbenches for every instruction type, plus focused hazard cases: adjacent and gapped RAW, store-data, load-use and a stress mix.</li>
+            <li>Basys-3 top level with a clock divider, switches and LEDs so the core can be stepped on the board.</li>
+          </ul>
+        </div>
+        <figure class="fig">
+          <div class="diagram-frame">
+            <svg class="diagram" viewBox="0 0 540 182" role="img" aria-label="Five pipeline stages with forwarding paths back into execute and a flush or stall path to fetch and decode">
+              <defs>
+                <marker id="am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-m" d="M0 0 L8 4 L0 8 z"/></marker>
+                <marker id="aa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-a" d="M0 0 L8 4 L0 8 z"/></marker>
+                <marker id="ak" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0 L8 4 L0 8 z"/></marker>
+              </defs>
+              <text class="d-lab met" x="300" y="14">forwarding</text>
+              <path class="d-fwd" d="M368 72 C368 46, 288 46, 288 70" marker-end="url(#am)"/>
+              <path class="d-fwd" d="M474 72 C474 22, 270 22, 270 70" marker-end="url(#am)"/>
+              <rect class="d-box" x="10" y="72" width="80" height="44"/>
+              <rect class="d-box" x="116" y="72" width="80" height="44"/>
+              <rect class="d-box hl" x="222" y="72" width="80" height="44"/>
+              <rect class="d-box" x="328" y="72" width="80" height="44"/>
+              <rect class="d-box" x="434" y="72" width="80" height="44"/>
+              <rect class="d-reg" x="100" y="64" width="6" height="60"/>
+              <rect class="d-reg" x="206" y="64" width="6" height="60"/>
+              <rect class="d-reg" x="312" y="64" width="6" height="60"/>
+              <rect class="d-reg" x="418" y="64" width="6" height="60"/>
+              <path class="d-wire" d="M90 94 H114" marker-end="url(#ak)"/>
+              <path class="d-wire" d="M196 94 H220" marker-end="url(#ak)"/>
+              <path class="d-wire" d="M302 94 H326" marker-end="url(#ak)"/>
+              <path class="d-wire" d="M408 94 H432" marker-end="url(#ak)"/>
+              <text class="d-name" x="50" y="93" text-anchor="middle">IF</text><text class="d-sub" x="50" y="108" text-anchor="middle">PC · I-mem</text>
+              <text class="d-name" x="156" y="93" text-anchor="middle">ID</text><text class="d-sub" x="156" y="108" text-anchor="middle">decode · RF</text>
+              <text class="d-name" x="262" y="93" text-anchor="middle">EX</text><text class="d-sub" x="262" y="108" text-anchor="middle">ALU · branch</text>
+              <text class="d-name" x="368" y="93" text-anchor="middle">MEM</text><text class="d-sub" x="368" y="108" text-anchor="middle">D-mem</text>
+              <text class="d-name" x="474" y="93" text-anchor="middle">WB</text><text class="d-sub" x="474" y="108" text-anchor="middle">write-back</text>
+              <path class="d-flush" d="M262 116 C262 156, 50 156, 50 118" marker-end="url(#aa)"/>
+              <path class="d-flush" d="M156 146 V118" marker-end="url(#aa)"/>
+              <text class="d-lab acc" x="156" y="176" text-anchor="middle">redirect · flush · load-use stall</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 6.</b> Pipeline with EX/MEM and MEM/WB forwarding into execute.</figcaption>
+        </figure>
+      </article>
+
+      <article class="card" id="pcpi">
+        <div class="meta"><span>HackRush '26 · IIT Gandhinagar</span><span>PicoRV32 · Icarus Verilog</span></div>
+        <h3>ML activation coprocessor for PicoRV32</h3>
+        <p>ReLU, leaky ReLU, sigmoid and tanh added as custom-0 instructions on the PicoRV32 core through its PCPI coprocessor interface, all in Q16.16 fixed point.</p>
+        <ul>
+          <li>Leaky ReLU uses an arithmetic shift for α = 1/8; sigmoid and tanh use hardware-friendly approximations.</li>
+          <li>A Python firmware generator encodes the LUI/ADDI operand loads, the custom instructions and the result stores.</li>
+          <li>120 of 120 tests pass (30 operands × 4 functions), including zero, sign-boundary and near-overflow inputs.</li>
+        </ul>
+        <div class="chain" aria-label="Instruction flow"><span>LUI/ADDI x1</span><i>→</i><span>custom-0</span><i>→</i><span>PCPI unit</span><i>→</i><span>x2</span><i>→</i><span>SW</span></div>
+      </article>
+
+      <article class="card" id="fifo">
+        <div class="meta"><span>Personal project</span><span>Mar–Jun 2025</span></div>
+        <h3>Parameterized synchronous and asynchronous FIFOs</h3>
+        <p>Configurable data and address widths for moving data within one clock domain or across two.</p>
+        <ul>
+          <li>Gray-coded read and write pointers, passed through two-flop synchronizers for safe clock-domain crossing.</li>
+          <li>Full and empty logic that prevents overwrite and underflow during concurrent reads and writes.</li>
+          <li>Verified in waveform simulation across operating modes and clock ratios.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/Vignesh-G-max/Param_Sync-Async_FIFO_Buffer-Verilog" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
+      </article>
+
+      <article class="card" id="single-cycle">
+        <div class="meta"><span>Personal project</span><span>May 2025</span></div>
+        <h3>Single-cycle RV32I processor</h3>
+        <p>My first CPU: 23 RV32I instructions across the R, I, S and B formats, each completing in one clock cycle.</p>
+        <ul>
+          <li>Decoder and control logic with per-format immediate extraction and sign extension.</li>
+          <li>Demonstrated a three-value sort that loads from data memory, compares, conditionally swaps and stores back.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/Vignesh-G-max/Verilog-RISCV-Processor" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
+      </article>
+
+      <article class="card" id="fpga">
+        <div class="meta"><span>IIT Gandhinagar</span><span>Feb 2025</span><span>Advisor: Prof. Joycee M. Mekie</span></div>
+        <h3>Arithmetic circuits on a Basys-3 FPGA</h3>
+        <p>A comparator, an adder-subtractor and a multiplier written in Verilog, synthesised in Vivado with XDC pin constraints, and tested on the board with switches and LEDs.</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- Embedded -->
+  <div class="group" id="embedded">
+    <div class="group-head"><span class="sw active"></span><h3 class="group-title">Embedded systems</h3><span class="group-note">STM32 · ESP32 · Vega Aries V3 · Raspberry Pi · Arduino</span></div>
+    <div class="cards">
+      <article class="card wide" id="ordering">
+        <div class="col">
+          <div class="meta"><span>ES 333 Microprocessors &amp; Embedded Systems · IITGN</span><span>Apr 2026</span><span>4-person team</span></div>
+          <h3>Smart restaurant ordering system</h3>
+          <p>Orders placed from a Simulink app appear on the right table's display and reach the kitchen wirelessly. Kitchen buttons send the order status back to the table.</p>
+          <ul>
+            <li>Four processors: an STM32 at the table, an ESP32 gateway on each side, and a Vega Aries V3 RISC-V board in the kitchen.</li>
+            <li>Framed UART protocol with a 0xFF start byte, ESP-NOW between the two ESP32s on a fixed channel, and two separate I²C buses for the table displays.</li>
+          </ul>
+        </div>
+        <figure class="fig">
+          <div class="diagram-frame">
+            <svg class="diagram" viewBox="0 0 600 222" role="img" aria-label="Order flow from Simulink over Wi-Fi to the table ESP32, then UART to STM32 and ESP-NOW to the kitchen ESP32, then UART to the Vega Aries board">
+              <defs>
+                <marker id="ak2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0 L8 4 L0 8 z"/></marker>
+              </defs>
+              <rect class="d-zone" x="158" y="8" width="436" height="88"/>
+              <text class="d-zone-t" x="586" y="24" text-anchor="end">TABLE SIDE</text>
+              <rect class="d-zone" x="158" y="126" width="436" height="88"/>
+              <text class="d-zone-t" x="586" y="148" text-anchor="end">KITCHEN SIDE</text>
+
+              <rect class="d-box" x="10" y="36" width="104" height="40"/>
+              <text class="d-nm" x="62" y="53" text-anchor="middle">Simulink app</text><text class="d-sub" x="62" y="67" text-anchor="middle">order source</text>
+              <rect class="d-box" x="170" y="36" width="104" height="40"/>
+              <text class="d-nm" x="222" y="53" text-anchor="middle">ESP32 table</text><text class="d-sub" x="222" y="67" text-anchor="middle">Wi-Fi gateway</text>
+              <rect class="d-box" x="326" y="36" width="104" height="40"/>
+              <text class="d-nm" x="378" y="53" text-anchor="middle">STM32</text><text class="d-sub" x="378" y="67" text-anchor="middle">display · control</text>
+              <rect class="d-box" x="480" y="36" width="104" height="40"/>
+              <text class="d-nm" x="532" y="53" text-anchor="middle">2 × LCD 16×2</text><text class="d-sub" x="532" y="67" text-anchor="middle">one per table</text>
+
+              <rect class="d-box" x="170" y="156" width="104" height="40"/>
+              <text class="d-nm" x="222" y="173" text-anchor="middle">ESP32 kitchen</text><text class="d-sub" x="222" y="187" text-anchor="middle">4 status buttons</text>
+              <rect class="d-box" x="326" y="156" width="104" height="40"/>
+              <text class="d-nm" x="378" y="173" text-anchor="middle">Vega Aries V3</text><text class="d-sub" x="378" y="187" text-anchor="middle">RISC-V · buzzer</text>
+              <rect class="d-box" x="480" y="156" width="104" height="40"/>
+              <text class="d-nm" x="532" y="173" text-anchor="middle">LCD 16×4</text><text class="d-sub" x="532" y="187" text-anchor="middle">order list</text>
+
+              <path class="d-wire" d="M114 56 H168" marker-end="url(#ak2)"/><text class="d-lab" x="141" y="49" text-anchor="middle">UDP</text>
+              <path class="d-wire" d="M274 56 H324" marker-end="url(#ak2)"/><text class="d-lab" x="300" y="49" text-anchor="middle">UART</text>
+              <path class="d-wire" d="M430 56 H478" marker-end="url(#ak2)"/><text class="d-lab" x="455" y="49" text-anchor="middle">I²C</text>
+              <path class="d-wire" d="M210 76 V154" marker-end="url(#ak2)"/>
+              <path class="d-wire" d="M234 156 V78" marker-end="url(#ak2)"/>
+              <text class="d-lab acc" x="244" y="109">ESP-NOW</text>
+              <text class="d-sub" x="244" y="120">order ↓ status ↑</text>
+              <path class="d-wire" d="M274 176 H324" marker-end="url(#ak2)"/><text class="d-lab" x="300" y="169" text-anchor="middle">UART</text>
+              <path class="d-wire" d="M430 176 H478" marker-end="url(#ak2)"/><text class="d-lab" x="455" y="169" text-anchor="middle">I²C</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 7.</b> Order and status paths between the table and the kitchen.</figcaption>
+        </figure>
+      </article>
+
+      <article class="card" id="rps">
+        <div class="meta"><span>Raspberry Pi 5 · ESP32 · Python</span><span>Summer 2026</span></div>
+        <h3>Rock-paper-scissors robot hand</h3>
+        <p>A camera reads the player's hand, MediaPipe classifies the gesture, and a servo-driven hand plays the winning move.</p>
+        <div class="chain" aria-label="Signal chain"><span>Pi Camera V2</span><i>→</i><span>RPi 5 · MediaPipe</span><i>→</i><span>UART</span><i>→</i><span>ESP32</span><i>→</i><span>PCA9685</span><i>→</i><span>6 × MG995</span></div>
+        <ul>
+          <li>State machine for detect, decide, act and reset, with smooth servo interpolation and wrist motion.</li>
+          <li>Servo calibration saved in ESP32 flash, plus LCD status, button modes and a demo routine.</li>
+        </ul>
+      </article>
+
+      <article class="card" id="instruments">
+        <div class="meta"><span>ESP32 · I²S · Autodesk Inventor</span><span>Summer 2026</span></div>
+        <h3>ESP32 instruments and lab devices</h3>
+        <p>Touch-sensor drums, piano, flute and a five-sensor guitar that synthesise notes on the ESP32 and stream them over I²S to a MAX98357A amplifier.</p>
+        <ul>
+          <li>A syringe pump with selectable rates, jog controls and an LCD, and a servo-driven pen plotter.</li>
+          <li>Laser-cut enclosures and 3D-printed parts designed in Autodesk Inventor.</li>
+        </ul>
+      </article>
+
+      <article class="card" id="parking">
+        <div class="meta"><span>IIT Gandhinagar</span><span>Mar–Apr 2024</span><span>Advisor: Prof. Arup Lal Chakraborty</span></div>
+        <h3>Rotary car-parking prototype</h3>
+        <p>An Arduino UNO drives a NEMA 17 stepper, an SG90 servo gate and an L293D driver shield to rotate parking slots into place. The frame uses laser-cut MDF, timing belts and circular discs, modelled in Autodesk Inventor.</p>
+      </article>
+
+      <article class="card" id="hamming">
+        <div class="meta"><span>Personal project</span><span>Jul 2025</span></div>
+        <h3>Hamming SEC-DED error control</h3>
+        <p>A bit-level encoder and decoder in Python that computes parity bits, corrects single-bit errors, detects double-bit errors and recovers the original data.</p>
+        <div class="links"><a href="https://colab.research.google.com/drive/1QE0HSuFmoi0OM1gBK5tWldodRUHjWzZe?usp=sharing" target="_blank" rel="noopener">Notebook on Colab ↗</a></div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Signals & more -->
+  <div class="group">
+    <div class="group-head"><span class="sw nwell"></span><h3 class="group-title">Signals, papers and coursework</h3></div>
+    <div class="rows">
+      <div class="row">
+        <div class="meta"><span>EE 341 · IITGN · 2026</span></div>
+        <div><h4>Communication systems in MATLAB</h4><p>Uniform quantizer design for 5G OFDM signals with granular and overload noise analysis, radar detection in colored noise using whitening and matched filtering, and raised-cosine pulse shaping.</p></div>
+      </div>
+      <div class="row">
+        <div class="meta"><span>EE 617 VLSI Design · IITGN</span></div>
+        <div><h4>Paper presentation: an 11T SRAM cell for in-array logic and CAM</h4><p>Presented Wei et al.'s 11T SRAM cell, which performs dual-direction logic and content-addressable search inside the memory array.</p></div>
+      </div>
+      <div class="row">
+        <div class="meta"><span>E3-293 · IISc · 2026</span></div>
+        <div><h4>Material–process compatibility reference</h4><p>A reference covering wet processing, diffusion, lithography, deposition, etch and CMP, and ion implantation, with process conditions, chemistries and trade-offs for each.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLCHAIN ================= -->
+<section class="sec" id="toolchain" aria-labelledby="tool-title">
+  <div class="sec-head">
+    <span class="sec-num">6</span>
+    <h2 class="sec-title" id="tool-title">Toolchain</h2>
+    <span class="sec-aside">Pin configuration</span>
+  </div>
+  <div class="tool-grid">
+    <figure class="fig pin-fig">
+      <div class="pinout" role="img" aria-label="A 16-pin chip package whose pins are labelled with tools and languages">
+        <div class="pins left">
+          <div class="pin"><span class="pname">VERILOG</span><span class="leg">1</span></div>
+          <div class="pin"><span class="pname">VIVADO</span><span class="leg">2</span></div>
+          <div class="pin"><span class="pname">ICARUS</span><span class="leg">3</span></div>
+          <div class="pin"><span class="pname">VIRTUOSO</span><span class="leg">4</span></div>
+          <div class="pin"><span class="pname">SPECTRE</span><span class="leg">5</span></div>
+          <div class="pin"><span class="pname">DRC/LVS</span><span class="leg">6</span></div>
+          <div class="pin"><span class="pname">PEX</span><span class="leg">7</span></div>
+          <div class="pin pwr"><span class="pname">GND</span><span class="leg">8</span></div>
+        </div>
+        <div class="package"><div class="pkg-label"><b>GV-26</b><span>DIP-16 · TOP VIEW</span></div></div>
+        <div class="pins right">
+          <div class="pin pwr"><span class="leg">16</span><span class="pname">VCC</span></div>
+          <div class="pin"><span class="leg">15</span><span class="pname">PYTHON</span></div>
+          <div class="pin"><span class="leg">14</span><span class="pname">C</span></div>
+          <div class="pin"><span class="leg">13</span><span class="pname">MATLAB</span></div>
+          <div class="pin"><span class="leg">12</span><span class="pname">SIMULINK</span></div>
+          <div class="pin"><span class="leg">11</span><span class="pname">STM32</span></div>
+          <div class="pin"><span class="leg">10</span><span class="pname">ESP32</span></div>
+          <div class="pin"><span class="leg">9</span><span class="pname">INVENTOR</span></div>
+        </div>
+      </div>
+      <figcaption class="pin-cap"><b>Figure 8.</b> Pin configuration, top view. Power on pins 8 and 16, as on a 74-series part.</figcaption>
+    </figure>
+
+    <div class="skills">
+      <div class="skill"><h4><span class="sw metal"></span>Digital design</h4><p>Verilog HDL, Xilinx Vivado (synthesis, XDC constraints, Basys-3), Icarus Verilog, VCD waveform debug</p></div>
+      <div class="skill"><h4><span class="sw"></span>Custom IC</h4><p>Cadence Virtuoso schematic and layout, Spectre with corners and Monte Carlo, DRC, LVS and parasitic extraction <em>· gpdk045, gpdk180</em></p></div>
+      <div class="skill"><h4><span class="sw active"></span>Embedded</h4><p>STM32 with CubeMX, ESP32 (Wi-Fi, ESP-NOW, I²S), Arduino, Vega Aries V3, Raspberry Pi 5 <em>· UART, I²C</em></p></div>
+      <div class="skill"><h4><span class="sw nwell"></span>Software</h4><p>Python (NumPy, Pandas, Matplotlib, OpenCV, MediaPipe), C, MATLAB and Simulink, LaTeX, Git</p></div>
+      <div class="skill"><h4><span class="sw nwell"></span>Fabrication</h4><p>Process integration, FinFET flows, lithography, deposition, etch, CMP and implant chemistry</p></div>
+      <div class="skill"><h4><span class="sw active"></span>Mechanical</h4><p>Autodesk Inventor, laser cutting from DXF, 3D printing from STL</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section class="sec" id="history" aria-labelledby="hist-title">
+  <div class="sec-head">
+    <span class="sec-num">7</span>
+    <h2 class="sec-title" id="hist-title">Education &amp; honors</h2>
+    <span class="sec-aside">Revision history</span>
+  </div>
+  <figure class="fig">
+    <div class="wave-wrap">
+      <svg class="wave" id="wave" viewBox="0 0 760 224" role="img" aria-label="Waveform timeline: Class X until 2021, Class XII from 2021 to 2023, B.Tech at IIT Gandhinagar from July 2023, M.Tech at IISc from August 2026"></svg>
+    </div>
+    <figcaption><b>Figure 9.</b> Education as a waveform. Dotted lines are high-impedance, when that bus is not driven; clk_sem rises at the start of each semester.</figcaption>
+  </figure>
+
+  <div class="edu-grid">
+    <div>
+      <div class="minihead"><span class="n">7.1</span><h3>Education</h3></div>
+      <ul class="tl">
+        <li><span class="when">2026 –</span><div><h4>M.Tech, Microelectronics and VLSI Design</h4><p>Indian Institute of Science, Bengaluru · Department of Electronic Systems Engineering</p><p class="course">Digital VLSI, Analog IC Design, Semiconductor Fabrication and VLSI Process Technology, Semiconductor Devices (E3 282)</p></div></li>
+        <li><span class="when">2023 –</span><div><h4>B.Tech, Electrical Engineering <span class="score">CPI 8.51 / 10</span></h4><p>Indian Institute of Technology Gandhinagar</p><p class="course">Digital Systems, Electronic Devices, VLSI Design, Microprocessors and Embedded Systems, Communication Systems, Signals, Systems and Random Processes, Control Systems</p></div></li>
+        <li><span class="when">2023</span><div><h4>Class XII, Physics, Chemistry, Mathematics <span class="score">98.1 %</span></h4><p>Narayana Junior College</p></div></li>
+        <li><span class="when">2021</span><div><h4>Class X <span class="score">100 %</span></h4><p>St. Vincent Pallotti High School</p></div></li>
+      </ul>
+    </div>
+    <div>
+      <div class="minihead"><span class="n">7.2</span><h3>Honors</h3></div>
+      <ul class="tl">
+        <li><span class="when">Jun 2026</span><div><h4>IISc M.Tech admission</h4><p>Offered places in both Microelectronics and VLSI Design and Electronic Systems Engineering.</p></div></li>
+        <li><span class="when">2024–25</span><div><h4>Academic Citation, IIT Gandhinagar</h4><p>For academic excellence in Semester III.</p></div></li>
+        <li><span class="when">2024–25</span><div><h4>GSECL Financial Grant <span class="score">₹50,000</span></h4><p>Awarded on merit.</p></div></li>
+        <li><span class="when">2023–24</span><div><h4>Farmson–IITGN Scholarship <span class="score">₹40,000</span></h4><p>For academic performance.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ================= CONTACT ================= -->
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">8</span>
+      <h2 class="sec-title" id="contact-title">Contact</h2>
+      <span class="sec-aside">Ordering information</span>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <p class="contact-lede">Happy to talk about VLSI roles, research and collaborations.</p>
+        <div class="email-row">
+          <span class="email" id="email">govindu.vignesh@iitgn.ac.in</span>
+          <button class="copy" id="copy" type="button">Copy email</button>
+        </div>
+      </div>
+      <ul class="out-links">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b" target="_blank" rel="noopener">LinkedIn <span>↗</span></a></li>
+        <li><a href="https://github.com/Vignesh-G-max" target="_blank" rel="noopener">GitHub · Vignesh-G-max <span>↗</span></a></li>
+        <li><a href="#top">Bengaluru, India <span>Back to top ↑</span></a></li>
+      </ul>
+    </div>
+    <div class="foot">
+      <span>GV-26 datasheet · Govindu Vignesh</span>
+      <span>Rev. November 2026</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent, text){
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- floorplan: bond pads ---- */
+  var pads = document.getElementById("pads");
+  if (pads){
+    for (var x = 70; x <= 490; x += 30){ el("rect",{x:x-6,y:27,width:12,height:12,"class":"pad"},pads); el("rect",{x:x-6,y:421,width:12,height:12,"class":"pad"},pads); }
+    for (var y = 65; y <= 395; y += 30){ el("rect",{x:27,y:y-6,width:12,height:12,"class":"pad"},pads); el("rect",{x:521,y:y-6,width:12,height:12,"class":"pad"},pads); }
+  }
+
+  /* ---- floorplan: pipeline stages in the RV32I block ---- */
+  var st = document.getElementById("stages");
+  var stageNames = ["IF","ID","EX","MEM","WB"];
+  var stageBoxes = [];
+  if (st){
+    for (var i = 0; i < 5; i++){
+      var sx = 280 + i * 43;
+      stageBoxes.push(el("rect",{x:sx,y:116,width:37,height:26,"class":"lbl-box"},st));
+      el("text",{x:sx + 18.5,y:133,"class":"lbl-txt","text-anchor":"middle"},st,stageNames[i]);
+      if (i < 4) el("path",{d:"M"+(sx+37)+" 129 H"+(sx+43),"class":"route",style:"stroke-width:1.2"},st);
+    }
+    el("text",{x:280,y:164,"class":"blk-tag"},st,"forwarding · load-use stall · flush");
+  }
+
+  /* ---- floorplan: TDC thermometer code ---- */
+  var tdc = document.getElementById("tdc"), bars = [];
+  if (tdc){ for (var b = 0; b < 32; b++) bars.push(el("rect",{x:70 + b*5,y:160,width:4,height:20,"class":"tdc-bar"},tdc)); }
+  var flags = [document.getElementById("f0"),document.getElementById("f1"),document.getElementById("f2")];
+  var tdcLabel = document.getElementById("tdc-label");
+  function setCode(c){
+    for (var i = 0; i < bars.length; i++) bars[i].setAttribute("class", i < c ? "tdc-bar on" : "tdc-bar");
+    var thr = [23, 20, 17];
+    for (var f = 0; f < 3; f++) if (flags[f]) flags[f].setAttribute("class", c <= thr[f] ? "flag on" : "flag");
+    if (tdcLabel) tdcLabel.textContent = "TDC ×32 · code " + c;
+  }
+  setCode(26);
+
+  /* stage highlight follows the frame counter, droop dips come round every few seconds */
+  var frame = 0, depths = [4, 7, 10], dip = 0, running = false, timer = null;
+  function tick(){
+    frame++;
+    var p = frame % 60, d = depths[dip % 3], drop = 0;
+    if (p >= 30 && p < 34) drop = d * (1 - Math.cos(Math.PI * (p - 30) / 4)) / 2;
+    else if (p >= 34 && p < 46) drop = d;
+    else if (p >= 46 && p < 54) drop = d * (1 + Math.cos(Math.PI * (p - 46) / 8)) / 2;
+    if (p === 59) dip++;
+    var jitter = (frame % 7 === 0) ? -1 : 0;
+    setCode(Math.round(26 - drop + jitter));
+    var s = Math.floor(frame / 4) % 5;
+    for (var i = 0; i < stageBoxes.length; i++) stageBoxes[i].setAttribute("class", i === s ? "lbl-box hot" : "lbl-box");
+  }
+  function start(){ if (!running && !reduce){ running = true; timer = setInterval(tick, 90); } }
+  function stop(){ running = false; clearInterval(timer); }
+  var fp = document.querySelector(".floorplan");
+  if (fp && "IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){ entries[0].isIntersecting ? start() : stop(); }).observe(fp);
+  } else { start(); }
+
+  /* ---- floorplan: readout ---- */
+  var info = {
+    dvm: "DVM · supply-droop monitor, full-custom 45 nm layout",
+    vref: "VREF · 754.8 mV subthreshold reference, 180 nm",
+    finfet: "FinFET · 10 nm-class bulk process integration",
+    rv32i: "RV32I · five-stage pipeline with forwarding",
+    pcpi: "PCPI · ML activation coprocessor, HackRush '26",
+    fifo: "FIFO · sync and async, clock-domain crossing",
+    soc: "I/O · STM32, ESP32, Vega Aries and Raspberry Pi builds"
+  };
+  var readout = document.getElementById("readout");
+  var restText = readout ? readout.innerHTML : "";
+  document.querySelectorAll(".blk").forEach(function(blk){
+    function show(){ readout.innerHTML = info[blk.getAttribute("data-k")] + " <span>· open →</span>"; }
+    function hide(){ readout.innerHTML = restText; }
+    blk.addEventListener("mouseenter", show); blk.addEventListener("focus", show);
+    blk.addEventListener("mouseleave", hide); blk.addEventListener("blur", hide);
+  });
+
+  /* ---- Figure 4: thermometer codes ---- */
+  function thermo(id, y, n){
+    var g = document.getElementById(id); if (!g) return;
+    for (var i = 0; i < 32; i++) el("rect",{x:6 + i*6.5,y:y,width:5,height:26,"class":i < n ? "tdc-bar on" : "tdc-bar"},g);
+    el("text",{x:214,y:y-6,"class":"d-sub","text-anchor":"end"},g,"code " + n);
+  }
+  thermo("tdc-a", 26, 26);
+  thermo("tdc-b", 86, 19);
+
+  /* ---- Figure 9: education waveform ---- */
+  var wv = document.getElementById("wave");
+  if (wv){
+    var X0 = 122, X1 = 748, T0 = 2020, T1 = 2028.6;
+    var X = function(t){ return X0 + (t - T0) * (X1 - X0) / (T1 - T0); };
+    for (var yr = T0; yr <= T1; yr++){
+      var gx = X(yr);
+      el("line",{x1:gx,y1:24,x2:gx,y2:196,"class":"w-grid"},wv);
+      el("text",{x:gx,y:14,"class":"w-axis","text-anchor":yr === T0 ? "start" : "middle"},wv,String(yr));
+    }
+    var H = 11, S = 6;
+    var rows = [
+      {name:"clk_sem", y:50, clk:true},
+      {name:"school", y:92, cls:"s", segs:[{a:2020,b:2021.4,t:"Class X · 100%"},{a:2021.5,b:2023.25,t:"Class XII · 98.1%"}]},
+      {name:"iitgn", y:134, cls:"g", segs:[{a:2023.55,b:T1,t:"B.Tech EE · IITGN · CPI 8.51",tx:2025.2}]},
+      {name:"iisc", y:176, cls:"i", segs:[{a:2026.6,b:T1,t:"M.Tech · IISc",tx:2027.75}]}
+    ];
+    rows.forEach(function(r){
+      el("text",{x:8,y:r.y + 4,"class":"w-name"},wv,r.name);
+      if (r.clk){
+        var pts = [[X0, r.y + H]], t = 2023.55;
+        pts.push([X(t), r.y + H]);
+        while (t < T1 - 0.01){
+          var hi = Math.min(t + 0.25, T1), nx = Math.min(t + 0.5, T1);
+          pts.push([X(t), r.y - H], [X(hi), r.y - H]);
+          if (hi < T1){ pts.push([X(hi), r.y + H], [X(nx), r.y + H]); }
+          t += 0.5;
+        }
+        el("polyline",{points:pts.map(function(p){return p.join(",");}).join(" "),"class":"w-clk"},wv);
+        return;
+      }
+      el("line",{x1:X0,y1:r.y,x2:X1,y2:r.y,"class":"w-z"},wv);
+      r.segs.forEach(function(s){
+        var xa = X(s.a), xb = X(s.b), fs = s.a <= T0, fe = s.b >= T1, y = r.y;
+        var p = [];
+        if (fs){ p.push([xa, y + H],[xa, y - H]); } else { p.push([xa, y],[xa + S, y - H]); }
+        if (fe){ p.push([xb, y - H],[xb, y + H]); } else { p.push([xb - S, y - H],[xb, y],[xb - S, y + H]); }
+        if (!fs){ p.push([xa + S, y + H]); }
+        el("polygon",{points:p.map(function(q){return q.join(",");}).join(" "),"class":"w-bus " + r.cls},wv);
+        el("text",{x:s.tx ? X(s.tx) : (xa + xb) / 2,y:y + 4,"class":"w-val","text-anchor":"middle"},wv,s.t);
+      });
+    });
+    var cx = X(2026.9);
+    el("line",{x1:cx,y1:24,x2:cx,y2:200,"class":"w-cursor"},wv);
+    el("text",{x:cx,y:216,"class":"w-cur-t","text-anchor":"middle"},wv,"now · Nov 2026");
+  }
+
+  /* ---- copy email ---- */
+  var btn = document.getElementById("copy"), mail = document.getElementById("email");
+  if (btn && mail){
+    btn.addEventListener("click", function(){
+      var text = mail.textContent.trim();
+      function selectIt(){
+        var r = document.createRange(); r.selectNodeContents(mail);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = "Selected, press Ctrl+C";
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function(){
+          btn.textContent = "Copied";
+          setTimeout(function(){ btn.textContent = "Copy email"; }, 1800);
+        }, selectIt);
+      } catch (e) { selectIt(); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

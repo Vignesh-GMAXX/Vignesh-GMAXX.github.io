@@ -1,0 +1,5 @@
+# Artifact source and build script stay local; only the built site is published.
+portfolio.html
+build_index.py
+__pycache__/
+desktop.ini
