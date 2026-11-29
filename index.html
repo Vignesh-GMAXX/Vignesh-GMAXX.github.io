@@ -167,6 +167,25 @@ figcaption b{color:var(--ink-2);font-weight:600}
 .apps li{padding:11px 0;border-bottom:1px solid var(--rule);display:flex;gap:12px;align-items:baseline;font-weight:550}
 .apps li span{font-family:var(--f-mono);font-size:11px;color:var(--ink-3);width:22px;flex:none}
 
+/* experience */
+.xp{background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
+.xp-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px 44px;padding:30px 28px;border-bottom:1px solid var(--rule);align-items:center}
+.xp-org h3{font-family:var(--f-display);font-stretch:120%;font-weight:800;font-size:clamp(30px,3.6vw,42px);letter-spacing:-.02em;line-height:1;margin:10px 0 8px}
+.xp-where{margin:0;color:var(--ink-2);font-size:15.5px}
+.xp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.xp-tags span{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);border:1px solid var(--rule);background:var(--paper);padding:3px 8px;border-radius:2px}
+.xp-sum{margin:0;font-size:17px;line-height:1.55;max-width:60ch}
+.xp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.xp-item{padding:24px 28px;display:flex;flex-direction:column;gap:11px;min-width:0;border-top:1px solid var(--rule-soft)}
+.xp-item:nth-child(-n+2){border-top:0}
+.xp-item:nth-child(even){border-left:1px solid var(--rule-soft)}
+.xp-item h4{font-family:var(--f-display);font-stretch:108%;font-size:19px;font-weight:720;margin:0;line-height:1.22;text-wrap:balance}
+.xp-item p{margin:0;color:var(--ink-2);font-size:15px;line-height:1.55}
+.xp-item ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.xp-item ul li{position:relative;padding-left:18px;color:var(--ink-2);font-size:15px;line-height:1.55}
+.xp-item ul li::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;border:1.5px solid var(--ink-3)}
+.xp-item .links{margin-top:auto}
+
 /* spec table */
 .table-scroll{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
 table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
@@ -333,6 +352,11 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
   .row{grid-template-columns:minmax(0,1fr)}
   .sec{padding-block:64px 0}
   .card{padding:20px}
+  .xp-head{grid-template-columns:minmax(0,1fr);padding:22px 20px}
+  .xp-grid{grid-template-columns:minmax(0,1fr)}
+  .xp-item{padding:20px}
+  .xp-item:nth-child(even){border-left:0}
+  .xp-item:nth-child(2){border-top:1px solid var(--rule-soft)}
 }
 @media (max-width:520px){
   .docline span:nth-child(2){display:none}
@@ -362,6 +386,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
       <span class="brand-name">Govindu Vignesh</span>
     </a>
     <nav class="nav" aria-label="Sections">
+      <a href="#experience">Experience</a>
       <a href="#specs">Specs</a>
       <a href="#projects">Projects</a>
       <a href="#toolchain">Toolchain</a>
@@ -403,6 +428,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
             <li><b>Sub-microwatt voltage reference</b> in 180 nm CMOS: 754.8 mV at 3.9 ppm/°C, 77 nW at 1.2 V</li>
             <li><b>Five-stage pipelined RV32I core</b> taken from RTL to a padded GDSII layout in SCL 180 nm, and run on a Basys-3 FPGA</li>
             <li><b>RISC-V ML coprocessor</b> for PicoRV32 at HackRush '26, passing 120 of 120 tests</li>
+            <li><b>Hardware intern at Invengic</b>, an IIT Gandhinagar-incubated startup, building ESP32 products and a vision-guided robot hand</li>
             <li><b>Multi-board embedded systems</b> linking STM32, ESP32, Vega Aries V3 and Raspberry Pi</li>
             <li><b>CPI 8.51</b> at IIT Gandhinagar, with an Academic Citation for AY 2024–25</li>
           </ul>
@@ -546,15 +572,69 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
       <div class="minihead"><span class="n">3</span><h2 id="desc-title">Description</h2></div>
       <p>I'm an M.Tech student in Microelectronics and VLSI Design at the Indian Institute of Science, Bengaluru. I joined in 2026 from the Electrical Engineering B.Tech programme at IIT Gandhinagar, where I hold a CPI of 8.51.</p>
       <p>I like working across the whole stack of a chip. At IISc I took a supply-droop monitor through full-custom layout and post-layout characterisation in 45 nm, and built a sub-microwatt voltage reference in 180 nm. Before that I wrote RISC-V cores in Verilog, from a single-cycle RV32I to a five-stage pipeline that my team took through synthesis and place-and-route to a GDSII layout.</p>
-      <p>Outside the IC flow I build hardware that people can touch: a restaurant ordering system spread across four microcontrollers, a camera-driven robot hand that plays rock-paper-scissors, and a set of ESP32 musical instruments.</p>
+      <p>Outside the IC flow I build hardware that people can touch. During a summer internship at Invengic, a startup incubated at IIT Gandhinagar, I built ESP32 musical instruments, a camera-driven robot hand that plays rock-paper-scissors, and two lab devices. In coursework I built a restaurant ordering system spread across four microcontrollers.</p>
     </div>
   </div>
+</section>
+
+<!-- ================= EXPERIENCE ================= -->
+<section class="sec" id="experience" aria-labelledby="xp-title">
+  <div class="sec-head">
+    <span class="sec-num">4</span>
+    <h2 class="sec-title" id="xp-title">Experience</h2>
+    <span class="sec-aside">Typical application</span>
+  </div>
+  <article class="xp">
+    <div class="xp-head">
+      <div class="xp-org">
+        <div class="meta"><span>Internship</span><span>Summer 2026</span><span>Gandhinagar, India</span></div>
+        <h3>Invengic</h3>
+        <p class="xp-where">A startup incubated at IIT Gandhinagar's research centre</p>
+        <div class="xp-tags"><span>ESP32</span><span>Raspberry Pi 5</span><span>Arduino</span><span>I²S audio</span><span>MediaPipe</span><span>Autodesk Inventor</span></div>
+      </div>
+      <p class="xp-sum">I took four hardware products from idea to working prototype, covering firmware, electronics and mechanical design: a family of ESP32 musical instruments, a camera-driven robot hand, a syringe pump and a pen plotter.</p>
+    </div>
+    <div class="xp-grid">
+      <div class="xp-item" id="instruments">
+        <h4>14-key ESP32 synthesiser</h4>
+        <p>Five voices (flute, piano, guitar, bell and drums), each sample synthesised on the fly at 44.1 kHz and streamed over I²S to a MAX98357A amplifier, with no stored audio.</p>
+        <ul>
+          <li>OLED status display, software volume and a power button; a second ESP32 hosts a Wi-Fi song guide that lights the next key to press.</li>
+          <li>Grew out of earlier drum, piano, flute and five-sensor guitar builds, and an animal-sound player that turns WAV clips into C arrays stored in flash.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/Vignesh-GMAXX/esp32-musical-instrument" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
+      </div>
+      <div class="xp-item" id="rps">
+        <h4>Rock-paper-scissors robot hand</h4>
+        <p>A camera reads the player's hand, MediaPipe classifies the gesture, and a servo-driven hand plays the winning move.</p>
+        <div class="chain" aria-label="Signal chain"><span>Pi Camera V2</span><i>→</i><span>RPi 5 · MediaPipe</span><i>→</i><span>UART</span><i>→</i><span>ESP32</span><i>→</i><span>PCA9685</span><i>→</i><span>6 × MG995</span></div>
+        <ul>
+          <li>State machine for detect, decide, act and reset, with smooth servo interpolation, wrist motion and calibration saved in ESP32 flash.</li>
+          <li>Documented wiring, UART protocol, state machine and test procedures.</li>
+        </ul>
+      </div>
+      <div class="xp-item" id="lab-devices">
+        <h4>Syringe pump and pen plotter</h4>
+        <ul>
+          <li>Syringe pump with selectable flow rates, start and stop, forward and backward jog, and an LCD, plus a one-page user guide.</li>
+          <li>Two-servo pen plotter on an Arduino UNO with MG995 servos on a separate high-current supply.</li>
+        </ul>
+      </div>
+      <div class="xp-item" id="mech">
+        <h4>Mechanical design</h4>
+        <ul>
+          <li>Laser-cut enclosures and a guitar body and neck cut from DXF drawings.</li>
+          <li>3D-printed parts, including a finger joint for the robot hand, all modelled in Autodesk Inventor.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
 </section>
 
 <!-- ================= SPECIFICATIONS ================= -->
 <section class="sec" id="specs" aria-labelledby="specs-title">
   <div class="sec-head">
-    <span class="sec-num">4</span>
+    <span class="sec-num">5</span>
     <h2 class="sec-title" id="specs-title">Specifications</h2>
     <span class="sec-aside">Electrical characteristics</span>
   </div>
@@ -601,7 +681,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
 <!-- ================= PROJECTS ================= -->
 <section class="sec" id="projects" aria-labelledby="projects-title">
   <div class="sec-head">
-    <span class="sec-num">5</span>
+    <span class="sec-num">6</span>
     <h2 class="sec-title" id="projects-title">Projects</h2>
     <span class="sec-aside">Application notes</span>
   </div>
@@ -835,7 +915,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
 
   <!-- Embedded -->
   <div class="group" id="embedded">
-    <div class="group-head"><span class="sw active"></span><h3 class="group-title">Embedded systems</h3><span class="group-note">STM32 · ESP32 · Vega Aries V3 · Raspberry Pi · Arduino</span></div>
+    <div class="group-head"><span class="sw active"></span><h3 class="group-title">Embedded systems</h3><span class="group-note">STM32 · ESP32 · Vega Aries V3 · Arduino</span></div>
     <div class="cards">
       <article class="card wide" id="ordering">
         <div class="col">
@@ -890,28 +970,6 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
         </figure>
       </article>
 
-      <article class="card" id="rps">
-        <div class="meta"><span>Raspberry Pi 5 · ESP32 · Python</span><span>Summer 2026</span></div>
-        <h3>Rock-paper-scissors robot hand</h3>
-        <p>A camera reads the player's hand, MediaPipe classifies the gesture, and a servo-driven hand plays the winning move.</p>
-        <div class="chain" aria-label="Signal chain"><span>Pi Camera V2</span><i>→</i><span>RPi 5 · MediaPipe</span><i>→</i><span>UART</span><i>→</i><span>ESP32</span><i>→</i><span>PCA9685</span><i>→</i><span>6 × MG995</span></div>
-        <ul>
-          <li>State machine for detect, decide, act and reset, with smooth servo interpolation and wrist motion.</li>
-          <li>Servo calibration saved in ESP32 flash, plus LCD status, button modes and a demo routine.</li>
-        </ul>
-      </article>
-
-      <article class="card" id="instruments">
-        <div class="meta"><span>ESP32 · I²S · Autodesk Inventor</span><span>Summer 2026</span></div>
-        <h3>14-key ESP32 synthesiser and lab devices</h3>
-        <p>A 14-key instrument with five voices (flute, piano, guitar, bell and drums). Every sample is synthesised on the fly at 44.1 kHz and streamed over I²S to a MAX98357A amplifier, with no stored audio.</p>
-        <ul>
-          <li>A second ESP32 hosts a Wi-Fi song guide: pick a song on your phone and LEDs light the next key to press.</li>
-          <li>Also built a syringe pump with selectable rates and an LCD, a servo pen plotter, and laser-cut and 3D-printed parts designed in Autodesk Inventor.</li>
-        </ul>
-        <div class="links"><a href="https://github.com/Vignesh-GMAXX/esp32-musical-instrument" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
-      </article>
-
       <article class="card" id="parking">
         <div class="meta"><span>IIT Gandhinagar</span><span>Mar–Apr 2024</span><span>Advisor: Prof. Arup Lal Chakraborty</span></div>
         <h3>Rotary car-parking prototype</h3>
@@ -958,7 +1016,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
 <!-- ================= TOOLCHAIN ================= -->
 <section class="sec" id="toolchain" aria-labelledby="tool-title">
   <div class="sec-head">
-    <span class="sec-num">6</span>
+    <span class="sec-num">7</span>
     <h2 class="sec-title" id="tool-title">Toolchain</h2>
     <span class="sec-aside">Pin configuration</span>
   </div>
@@ -1004,7 +1062,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
 <!-- ================= HISTORY ================= -->
 <section class="sec" id="history" aria-labelledby="hist-title">
   <div class="sec-head">
-    <span class="sec-num">7</span>
+    <span class="sec-num">8</span>
     <h2 class="sec-title" id="hist-title">Education &amp; honors</h2>
     <span class="sec-aside">Revision history</span>
   </div>
@@ -1017,7 +1075,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
 
   <div class="edu-grid">
     <div>
-      <div class="minihead"><span class="n">7.1</span><h3>Education</h3></div>
+      <div class="minihead"><span class="n">8.1</span><h3>Education</h3></div>
       <ul class="tl">
         <li><span class="when">2026 –</span><div><h4>M.Tech, Microelectronics and VLSI Design</h4><p>Indian Institute of Science, Bengaluru · Department of Electronic Systems Engineering</p><p class="course">Digital VLSI, Analog IC Design, Semiconductor Fabrication and VLSI Process Technology, Semiconductor Devices (E3 282)</p></div></li>
         <li><span class="when">2023 –</span><div><h4>B.Tech, Electrical Engineering <span class="score">CPI 8.51 / 10</span></h4><p>Indian Institute of Technology Gandhinagar</p><p class="course">Digital Systems, Electronic Devices, VLSI Design, Microprocessors and Embedded Systems, Communication Systems, Signals, Systems and Random Processes, Control Systems</p></div></li>
@@ -1026,7 +1084,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
       </ul>
     </div>
     <div>
-      <div class="minihead"><span class="n">7.2</span><h3>Honors</h3></div>
+      <div class="minihead"><span class="n">8.2</span><h3>Honors</h3></div>
       <ul class="tl">
         <li><span class="when">Jun 2026</span><div><h4>IISc M.Tech admission</h4><p>Offered places in both Microelectronics and VLSI Design and Electronic Systems Engineering.</p></div></li>
         <li><span class="when">2024–25</span><div><h4>Academic Citation, IIT Gandhinagar</h4><p>For academic excellence in Semester III.</p></div></li>
@@ -1042,7 +1100,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
 <section class="contact" id="contact" aria-labelledby="contact-title">
   <div class="wrap">
     <div class="sec-head">
-      <span class="sec-num">8</span>
+      <span class="sec-num">9</span>
       <h2 class="sec-title" id="contact-title">Contact</h2>
       <span class="sec-aside">Ordering information</span>
     </div>
