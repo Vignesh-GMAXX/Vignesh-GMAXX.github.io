@@ -37,6 +37,7 @@
   --gate:#E5C566;
   --nit:#9DB8A6;
   --fig:#FFFFFF;
+  --gds-bg:#000000;
   --on-accent:#FFFFFF;
   --band:#111318;
   --band-fg:#F2F3F6;
@@ -216,6 +217,8 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
 .figs .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
 .frame img{display:block;width:100%;height:auto}
 .frame.pad8{padding:8px}
+.gds-frame{background:var(--gds-bg);padding:10px}
+.frame.gds-frame img{max-width:420px;margin-inline:auto}
 .diagram{display:block;width:100%;height:auto}
 .diagram-frame{background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:12px;overflow-x:auto}
 .chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px}
@@ -390,7 +393,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
           </a>
           <a class="btn" href="#contact">Get in touch</a>
-          <a class="btn" href="https://github.com/Vignesh-G-max" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://github.com/Vignesh-GMAXX" target="_blank" rel="noopener">GitHub</a>
         </div>
 
         <div class="features">
@@ -398,7 +401,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
           <ul class="blist">
             <li><b>Full-custom 45 nm droop monitor</b>, DRC and LVS clean in 659 µm² and verified after parasitic extraction</li>
             <li><b>Sub-microwatt voltage reference</b> in 180 nm CMOS: 754.8 mV at 3.9 ppm/°C, 77 nW at 1.2 V</li>
-            <li><b>Five-stage pipelined RV32I core</b> with forwarding and load-use stalls, built for a Basys-3 FPGA</li>
+            <li><b>Five-stage pipelined RV32I core</b> taken from RTL to a padded GDSII layout in SCL 180 nm, and run on a Basys-3 FPGA</li>
             <li><b>RISC-V ML coprocessor</b> for PicoRV32 at HackRush '26, passing 120 of 120 tests</li>
             <li><b>Multi-board embedded systems</b> linking STM32, ESP32, Vega Aries V3 and Raspberry Pi</li>
             <li><b>CPI 8.51</b> at IIT Gandhinagar, with an Academic Citation for AY 2024–25</li>
@@ -482,7 +485,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
               <rect class="blk-hatch" x="266" y="56" width="238" height="124" fill="url(#h-metal)"/>
               <rect class="blk-edge" x="266" y="56" width="238" height="124"/>
               <text class="blk-name" x="280" y="82">RV32I</text>
-              <text class="blk-sub" x="280" y="98">5-stage pipeline · 37 instr</text>
+              <text class="blk-sub" x="280" y="98">5-stage pipeline · RTL → GDSII</text>
               <g id="stages"></g>
             </a>
 
@@ -542,7 +545,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
     <div>
       <div class="minihead"><span class="n">3</span><h2 id="desc-title">Description</h2></div>
       <p>I'm an M.Tech student in Microelectronics and VLSI Design at the Indian Institute of Science, Bengaluru. I joined in 2026 from the Electrical Engineering B.Tech programme at IIT Gandhinagar, where I hold a CPI of 8.51.</p>
-      <p>I like working across the whole stack of a chip. At IISc I took a supply-droop monitor through full-custom layout and post-layout characterisation in 45 nm, and built a sub-microwatt voltage reference in 180 nm. Before that I wrote RISC-V cores in Verilog, from a single-cycle RV32I to a five-stage pipeline with forwarding.</p>
+      <p>I like working across the whole stack of a chip. At IISc I took a supply-droop monitor through full-custom layout and post-layout characterisation in 45 nm, and built a sub-microwatt voltage reference in 180 nm. Before that I wrote RISC-V cores in Verilog, from a single-cycle RV32I to a five-stage pipeline that my team took through synthesis and place-and-route to a GDSII layout.</p>
       <p>Outside the IC flow I build hardware that people can touch: a restaurant ordering system spread across four microcontrollers, a camera-driven robot hand that plays rock-paper-scissors, and a set of ESP32 musical instruments.</p>
     </div>
   </div>
@@ -567,9 +570,10 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
         <tr><td>Detection latency</td><td class="cond">5–15 % droops</td><td class="val">1.9 – 4.5</td><td class="unit">ns</td></tr>
         <tr><td>Shortest droop detected</td><td class="cond">FWHM, depends on sampling phase</td><td class="val">1 – 2</td><td class="unit">ns</td></tr>
         <tr><td>Active power</td><td class="cond">800 MHz clock</td><td class="val">138</td><td class="unit">µW</td></tr>
+        <tr><td>Energy</td><td class="cond">Per clock cycle</td><td class="val">173</td><td class="unit">fJ</td></tr>
         <tr><td>Leakage power</td><td class="cond">Idle</td><td class="val">5.7</td><td class="unit">nW</td></tr>
-        <tr><td>Layout area</td><td class="cond">DRC and LVS clean</td><td class="val">659</td><td class="unit">µm²</td></tr>
-        <tr><td>False-alarm margin</td><td class="cond">100-sample Monte Carlo, schematic, no false alarms</td><td class="val">4.3</td><td class="unit">codes</td></tr>
+        <tr><td>Layout area</td><td class="cond">36.17 × 18.21 µm, DRC and LVS clean</td><td class="val">659</td><td class="unit">µm²</td></tr>
+        <tr><td>Monte Carlo, no false flags</td><td class="cond">100 samples, schematic</td><td class="val">100 / 100</td><td class="unit">samples</td></tr>
         <tr><td>Correct detections</td><td class="cond">60 corner–droop cases, fixed taps → TAP CAL</td><td class="val">41 → 50</td><td class="unit">of 60</td></tr>
         <tr><td>False warnings</td><td class="cond">Same 60 cases, fixed taps → TAP CAL</td><td class="val">16 → 4</td><td class="unit">cases</td></tr>
 
@@ -580,10 +584,18 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
         <tr><td>Power</td><td class="cond">VDD 1.2 V, −20 to 80 °C</td><td class="val">77 – 81</td><td class="unit">nW</td></tr>
         <tr><td>Power</td><td class="cond">VDD 2.5 V, −20 to 80 °C</td><td class="val">179 – 263</td><td class="unit">nW</td></tr>
         <tr><td>Supply range</td><td class="cond">Start-up verified at 1.2, 1.8 and 2.5 V</td><td class="val">1.2 – 2.5</td><td class="unit">V</td></tr>
+
+        <tr class="grp"><td colspan="4"><div class="grp-title"><span class="sw metal"></span><a href="#pipeline">RV32I five-stage core, RTL to GDSII</a><small>SCL 180 nm · Genus and Innovus · with I/O pad ring</small></div></td></tr>
+        <tr><td>Clock</td><td class="cond">20 ns period</td><td class="val">50</td><td class="unit">MHz</td></tr>
+        <tr><td>Worst setup slack</td><td class="cond">Post-route, timing met</td><td class="val">+1</td><td class="unit">ps</td></tr>
+        <tr><td>Synthesised cells</td><td class="cond">2,692 of them sequential</td><td class="val">8,937</td><td class="unit">cells</td></tr>
+        <tr><td>Core power</td><td class="cond">VCD-annotated activity</td><td class="val">≈ 24.2</td><td class="unit">mW</td></tr>
+        <tr><td>DRC violations</td><td class="cond">Final Innovus DRC report</td><td class="val">0</td><td class="unit">—</td></tr>
+        <tr><td>Instructions verified</td><td class="cond">All RV32I base instructions, self-checking testbenches</td><td class="val">37</td><td class="unit">instr</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="note">All values are simulation results from IISc course projects in Cadence Virtuoso and Spectre. FWHM is the full width at half maximum of the droop.</p>
+  <p class="note">DVM and VREF values are simulation results from IISc course projects in Cadence Virtuoso and Spectre. RV32I values come from the Genus and Innovus reports. FWHM is the full width at half maximum of the droop.</p>
 </section>
 
 <!-- ================= PROJECTS ================= -->
@@ -615,6 +627,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
             <div class="metric"><b>138</b><span>µW active</span></div>
             <div class="metric"><b>659</b><span>µm² area</span></div>
           </div>
+          <div class="links"><a href="https://github.com/Vignesh-GMAXX/DVM-Supply-Droop-Detector" target="_blank" rel="noopener">Report, data and scripts on GitHub ↗</a></div>
         </div>
         <div class="figs">
           <figure class="fig">
@@ -702,19 +715,35 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
 
   <!-- Processors & RTL -->
   <div class="group">
-    <div class="group-head"><span class="sw metal"></span><h3 class="group-title">Processors &amp; RTL</h3><span class="group-note">Verilog · Vivado · Icarus</span></div>
+    <div class="group-head"><span class="sw metal"></span><h3 class="group-title">Processors &amp; RTL</h3><span class="group-note">Verilog · Genus · Innovus · Vivado</span></div>
     <div class="cards">
       <article class="card wide" id="pipeline">
         <div class="col">
-          <div class="meta"><span>Verilog · Vivado · Basys-3</span><span>Mar 2026</span></div>
-          <h3>Five-stage pipelined RV32I core</h3>
-          <p>A classic IF, ID, EX, MEM, WB pipeline that implements all 37 RV32I base instructions, with branches and jumps resolved in the execute stage.</p>
+          <div class="meta"><span>Team project · IITGN</span><span>Spring 2026</span><span>Verilog · Genus · Innovus · Vivado</span></div>
+          <h3>Five-stage RV32I core, from RTL to GDSII</h3>
+          <p>A classic IF, ID, EX, MEM, WB pipeline that implements all 37 RV32I base instructions. We took it through synthesis, place-and-route and signoff checks to a padded GDSII layout in the SCL 180 nm process, and ran C programs on it on a Basys-3 FPGA.</p>
           <ul>
-            <li>Forwarding unit for ALU operands, branch comparisons and store data. Load-use hazards stall fetch and insert a bubble; taken branches and jumps flush the front end.</li>
+            <li>Forwarding unit for ALU operands, branch comparisons and store data. Load-use hazards stall fetch and insert a bubble; taken branches and jumps, resolved in execute, flush the front end.</li>
             <li>Self-checking testbenches for every instruction type, plus focused hazard cases: adjacent and gapped RAW, store-data, load-use and a stress mix.</li>
-            <li>Basys-3 top level with a clock divider, switches and LEDs so the core can be stepped on the board.</li>
+            <li>Genus synthesis to 8,937 cells, then Innovus floorplan, placement, clock-tree synthesis and routing inside an SCL I/O pad ring. Timing met at 50 MHz with no DRC violations.</li>
+            <li>Gate-level simulation, LVS in Virtuoso and VCD-annotated power analysis of the routed design.</li>
           </ul>
+          <div class="metrics">
+            <div class="metric"><b>50</b><span>MHz clock</span></div>
+            <div class="metric"><b>+1 ps</b><span>setup slack</span></div>
+            <div class="metric"><b>8,937</b><span>cells</span></div>
+            <div class="metric"><b>0</b><span>DRC violations</span></div>
+          </div>
+          <div class="links">
+            <a href="https://github.com/Vignesh-GMAXX/RISCV_RTL2GDS" target="_blank" rel="noopener">RTL-to-GDS reports on GitHub ↗</a>
+            <a href="https://github.com/Vignesh-GMAXX/RISCV-synth" target="_blank" rel="noopener">Synthesis-ready RTL ↗</a>
+          </div>
         </div>
+        <div class="figs">
+        <figure class="fig">
+          <div class="frame gds-frame"><img src="assets/rv32i-gds.webp" width="772" height="772" alt="GDSII layout of the RV32I core in Virtuoso: the routed core in the centre surrounded by a ring of I/O pads" loading="lazy"></div>
+          <figcaption><b>Figure 6.</b> Final GDSII in Virtuoso: the routed core inside the SCL 180 nm pad ring.</figcaption>
+        </figure>
         <figure class="fig">
           <div class="diagram-frame">
             <svg class="diagram" viewBox="0 0 540 182" role="img" aria-label="Five pipeline stages with forwarding paths back into execute and a flush or stall path to fetch and decode">
@@ -749,8 +778,9 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
               <text class="d-lab acc" x="156" y="176" text-anchor="middle">redirect · flush · load-use stall</text>
             </svg>
           </div>
-          <figcaption><b>Figure 6.</b> Pipeline with EX/MEM and MEM/WB forwarding into execute.</figcaption>
+          <figcaption><b>Figure 7.</b> Pipeline with EX/MEM and MEM/WB forwarding into execute.</figcaption>
         </figure>
+        </div>
       </article>
 
       <article class="card" id="pcpi">
@@ -763,6 +793,18 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
           <li>120 of 120 tests pass (30 operands × 4 functions), including zero, sign-boundary and near-overflow inputs.</li>
         </ul>
         <div class="chain" aria-label="Instruction flow"><span>LUI/ADDI x1</span><i>→</i><span>custom-0</span><i>→</i><span>PCPI unit</span><i>→</i><span>x2</span><i>→</i><span>SW</span></div>
+      </article>
+
+      <article class="card" id="debris">
+        <div class="meta"><span>HackRush '26 · IIT Gandhinagar</span><span>C11 · Python</span></div>
+        <h3>Satellite debris collision-avoidance simulator</h3>
+        <p>A real-time C11 simulator that propagates a satellite and tracked debris, classifies each object's risk and plans avoidance manoeuvres within a CPU-cycle and energy budget.</p>
+        <ul>
+          <li>Size-scaled risk classes (high-risk, watch, safe) and a 2 × 2 manoeuvre search over tangential burns and radial offsets, with a 10 s lookahead.</li>
+          <li>Fixed-point arithmetic throughout, with energy accounting for active, sleep and radio states.</li>
+          <li>A Python RISC-V emulator with a GUI that steps through assembly and shows registers, memory and a performance and power summary.</li>
+        </ul>
+        <div class="links"><a href="https://github.com/Vignesh-GMAXX/HackRush26-Emulator" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
       </article>
 
       <article class="card" id="fifo">
@@ -788,11 +830,6 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
         <div class="links"><a href="https://github.com/Vignesh-G-max/Verilog-RISCV-Processor" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
       </article>
 
-      <article class="card" id="fpga">
-        <div class="meta"><span>IIT Gandhinagar</span><span>Feb 2025</span><span>Advisor: Prof. Joycee M. Mekie</span></div>
-        <h3>Arithmetic circuits on a Basys-3 FPGA</h3>
-        <p>A comparator, an adder-subtractor and a multiplier written in Verilog, synthesised in Vivado with XDC pin constraints, and tested on the board with switches and LEDs.</p>
-      </article>
     </div>
   </div>
 
@@ -809,6 +846,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
             <li>Four processors: an STM32 at the table, an ESP32 gateway on each side, and a Vega Aries V3 RISC-V board in the kitchen.</li>
             <li>Framed UART protocol with a 0xFF start byte, ESP-NOW between the two ESP32s on a fixed channel, and two separate I²C buses for the table displays.</li>
           </ul>
+          <div class="links"><a href="https://github.com/Vignesh-GMAXX/Embedded-Systems-Project" target="_blank" rel="noopener">Firmware for all four boards on GitHub ↗</a></div>
         </div>
         <figure class="fig">
           <div class="diagram-frame">
@@ -848,7 +886,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
               <path class="d-wire" d="M430 176 H478" marker-end="url(#ak2)"/><text class="d-lab" x="455" y="169" text-anchor="middle">I²C</text>
             </svg>
           </div>
-          <figcaption><b>Figure 7.</b> Order and status paths between the table and the kitchen.</figcaption>
+          <figcaption><b>Figure 8.</b> Order and status paths between the table and the kitchen.</figcaption>
         </figure>
       </article>
 
@@ -865,12 +903,13 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
 
       <article class="card" id="instruments">
         <div class="meta"><span>ESP32 · I²S · Autodesk Inventor</span><span>Summer 2026</span></div>
-        <h3>ESP32 instruments and lab devices</h3>
-        <p>Touch-sensor drums, piano, flute and a five-sensor guitar that synthesise notes on the ESP32 and stream them over I²S to a MAX98357A amplifier.</p>
+        <h3>14-key ESP32 synthesiser and lab devices</h3>
+        <p>A 14-key instrument with five voices (flute, piano, guitar, bell and drums). Every sample is synthesised on the fly at 44.1 kHz and streamed over I²S to a MAX98357A amplifier, with no stored audio.</p>
         <ul>
-          <li>A syringe pump with selectable rates, jog controls and an LCD, and a servo-driven pen plotter.</li>
-          <li>Laser-cut enclosures and 3D-printed parts designed in Autodesk Inventor.</li>
+          <li>A second ESP32 hosts a Wi-Fi song guide: pick a song on your phone and LEDs light the next key to press.</li>
+          <li>Also built a syringe pump with selectable rates and an LCD, a servo pen plotter, and laser-cut and 3D-printed parts designed in Autodesk Inventor.</li>
         </ul>
+        <div class="links"><a href="https://github.com/Vignesh-GMAXX/esp32-musical-instrument" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
       </article>
 
       <article class="card" id="parking">
@@ -904,6 +943,14 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
         <div class="meta"><span>E3-293 · IISc · 2026</span></div>
         <div><h4>Material–process compatibility reference</h4><p>A reference covering wet processing, diffusion, lithography, deposition, etch and CMP, and ion implantation, with process conditions, chemistries and trade-offs for each.</p></div>
       </div>
+      <div class="row">
+        <div class="meta"><span>Simulink · Oct 2025</span></div>
+        <div><h4>Encrypted voice messaging app</h4><p>A Simulink mobile app that records voice messages and encrypts them by frequency scrambling with a key-based permutation. The key is configurable, and without it the audio is unintelligible.</p></div>
+      </div>
+      <div class="row">
+        <div class="meta"><span>IITGN · Feb 2025 · Prof. Joycee M. Mekie</span></div>
+        <div><h4>Arithmetic circuits on a Basys-3 FPGA</h4><p>A comparator, an adder-subtractor and a multiplier in Verilog, synthesised in Vivado with XDC pin constraints and tested on the board with switches and LEDs.</p></div>
+      </div>
     </div>
   </div>
 </section>
@@ -921,11 +968,11 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
         <div class="pins left">
           <div class="pin"><span class="pname">VERILOG</span><span class="leg">1</span></div>
           <div class="pin"><span class="pname">VIVADO</span><span class="leg">2</span></div>
-          <div class="pin"><span class="pname">ICARUS</span><span class="leg">3</span></div>
-          <div class="pin"><span class="pname">VIRTUOSO</span><span class="leg">4</span></div>
-          <div class="pin"><span class="pname">SPECTRE</span><span class="leg">5</span></div>
-          <div class="pin"><span class="pname">DRC/LVS</span><span class="leg">6</span></div>
-          <div class="pin"><span class="pname">PEX</span><span class="leg">7</span></div>
+          <div class="pin"><span class="pname">GENUS</span><span class="leg">3</span></div>
+          <div class="pin"><span class="pname">INNOVUS</span><span class="leg">4</span></div>
+          <div class="pin"><span class="pname">VIRTUOSO</span><span class="leg">5</span></div>
+          <div class="pin"><span class="pname">SPECTRE</span><span class="leg">6</span></div>
+          <div class="pin"><span class="pname">ASSURA</span><span class="leg">7</span></div>
           <div class="pin pwr"><span class="pname">GND</span><span class="leg">8</span></div>
         </div>
         <div class="package"><div class="pkg-label"><b>GV-26</b><span>DIP-16 · TOP VIEW</span></div></div>
@@ -940,12 +987,12 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
           <div class="pin"><span class="leg">9</span><span class="pname">INVENTOR</span></div>
         </div>
       </div>
-      <figcaption class="pin-cap"><b>Figure 8.</b> Pin configuration, top view. Power on pins 8 and 16, as on a 74-series part.</figcaption>
+      <figcaption class="pin-cap"><b>Figure 9.</b> Pin configuration, top view. Power on pins 8 and 16, as on a 74-series part.</figcaption>
     </figure>
 
     <div class="skills">
-      <div class="skill"><h4><span class="sw metal"></span>Digital design</h4><p>Verilog HDL, Xilinx Vivado (synthesis, XDC constraints, Basys-3), Icarus Verilog, VCD waveform debug</p></div>
-      <div class="skill"><h4><span class="sw"></span>Custom IC</h4><p>Cadence Virtuoso schematic and layout, Spectre with corners and Monte Carlo, DRC, LVS and parasitic extraction <em>· gpdk045, gpdk180</em></p></div>
+      <div class="skill"><h4><span class="sw metal"></span>Digital design</h4><p>Verilog HDL, Icarus Verilog, Xilinx Vivado (Basys-3), Cadence Genus synthesis, Innovus place-and-route, gate-level simulation <em>· SCL 180 nm</em></p></div>
+      <div class="skill"><h4><span class="sw"></span>Custom IC</h4><p>Cadence Virtuoso schematic and layout, Spectre with corners and Monte Carlo, Assura DRC, LVS and RC extraction <em>· gpdk045, gpdk180</em></p></div>
       <div class="skill"><h4><span class="sw active"></span>Embedded</h4><p>STM32 with CubeMX, ESP32 (Wi-Fi, ESP-NOW, I²S), Arduino, Vega Aries V3, Raspberry Pi 5 <em>· UART, I²C</em></p></div>
       <div class="skill"><h4><span class="sw nwell"></span>Software</h4><p>Python (NumPy, Pandas, Matplotlib, OpenCV, MediaPipe), C, MATLAB and Simulink, LaTeX, Git</p></div>
       <div class="skill"><h4><span class="sw nwell"></span>Fabrication</h4><p>Process integration, FinFET flows, lithography, deposition, etch, CMP and implant chemistry</p></div>
@@ -965,7 +1012,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
     <div class="wave-wrap">
       <svg class="wave" id="wave" viewBox="0 0 760 224" role="img" aria-label="Waveform timeline: Class X until 2021, Class XII from 2021 to 2023, B.Tech at IIT Gandhinagar from July 2023, M.Tech at IISc from August 2026"></svg>
     </div>
-    <figcaption><b>Figure 9.</b> Education as a waveform. Dotted lines are high-impedance, when that bus is not driven; clk_sem rises at the start of each semester.</figcaption>
+    <figcaption><b>Figure 10.</b> Education as a waveform. Dotted lines are high-impedance, when that bus is not driven; clk_sem rises at the start of each semester.</figcaption>
   </figure>
 
   <div class="edu-grid">
@@ -1009,7 +1056,8 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
       </div>
       <ul class="out-links">
         <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b" target="_blank" rel="noopener">LinkedIn <span>↗</span></a></li>
-        <li><a href="https://github.com/Vignesh-G-max" target="_blank" rel="noopener">GitHub · Vignesh-G-max <span>↗</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX" target="_blank" rel="noopener">GitHub · Vignesh-GMAXX <span>2026 projects ↗</span></a></li>
+        <li><a href="https://github.com/Vignesh-G-max" target="_blank" rel="noopener">GitHub · Vignesh-G-max <span>2025 projects ↗</span></a></li>
         <li><a href="#top">Bengaluru, India <span>Back to top ↑</span></a></li>
       </ul>
     </div>
@@ -1093,7 +1141,7 @@ table.spec{width:100%;border-collapse:collapse;min-width:680px;font-size:14.5px}
     dvm: "DVM · supply-droop monitor, full-custom 45 nm layout",
     vref: "VREF · 754.8 mV subthreshold reference, 180 nm",
     finfet: "FinFET · 10 nm-class bulk process integration",
-    rv32i: "RV32I · five-stage pipeline with forwarding",
+    rv32i: "RV32I · five-stage pipeline, RTL to GDSII in 180 nm",
     pcpi: "PCPI · ML activation coprocessor, HackRush '26",
     fifo: "FIFO · sync and async, clock-domain crossing",
     soc: "I/O · STM32, ESP32, Vega Aries and Raspberry Pi builds"
