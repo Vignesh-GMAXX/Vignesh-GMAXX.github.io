@@ -1592,9 +1592,10 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
         <ul>
           <li>Leaky ReLU uses an arithmetic shift for α = 1/8; sigmoid and tanh use hardware-friendly approximations.</li>
           <li>A Python firmware generator encodes the LUI/ADDI operand loads, the custom instructions and the result stores.</li>
-          <li>120 of 120 tests pass (30 operands × 4 functions), including zero, sign-boundary and near-overflow inputs.</li>
+          <li>Running on PicoRV32, all 120 results (30 operands × 4 functions, including zero, sign-boundary and near-overflow inputs) match a bit-exact model; the unit testbench passes 124 of 124 checks.</li>
         </ul>
         <div class="chain" aria-label="Instruction flow"><span>LUI/ADDI x1</span><i>→</i><span>custom-0</span><i>→</i><span>PCPI unit</span><i>→</i><span>x2</span><i>→</i><span>SW</span></div>
+        <div class="links"><a href="https://github.com/Vignesh-GMAXX/AI_HW_Accelerator-forPICORV32" target="_blank" rel="noopener">Source and verified results on GitHub ↗</a></div>
         <div class="demo compact" id="pcpi-demo">
           <div class="demo-head"><span class="demo-tag">Try it</span><h4>The hardware's exact Q16.16 math</h4></div>
           <div class="chip-row" role="group" aria-label="Activation function">
@@ -1692,7 +1693,7 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Computer architecture</span></nav>
     <article class="card">
-        <div class="meta"><span>HackRush '26 · IIT Gandhinagar</span><span>C11 · Python</span></div>
+        <div class="meta"><span>HackRush '26 · IIT Gandhinagar</span><span>C11 · Python</span><span>Team project</span></div>
         <h3>Satellite debris collision-avoidance simulator</h3>
         <p>A real-time C11 simulator that propagates a satellite and tracked debris, classifies each object's risk and plans avoidance manoeuvres within a CPU-cycle and energy budget.</p>
         <ul>
