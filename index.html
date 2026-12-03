@@ -770,6 +770,48 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
   .portrait::after{display:none}
   .frame img,.frame:hover img{transition:none;transform:none}
 }
+
+/* ---------- RRAM tile and demo ---------- */
+.rr-ax{stroke:var(--ink-3);stroke-width:.8;stroke-dasharray:2 2;fill:none}
+.rr-h{stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round}
+.rr-l{stroke:var(--metal);stroke-width:2.6;fill:none;stroke-linecap:round}
+.rr-j{stroke:var(--accent);stroke-width:1.3;fill:none;stroke-dasharray:3 2.5}
+.rr-t{font-family:var(--f-mono);font-size:6.6px;fill:var(--ink-2)}
+.rr-t.big{font-size:7.6px;font-weight:600;fill:var(--ink)}
+.rr-t.acc{fill:var(--accent);font-weight:600}
+.rr-t.end{text-anchor:end}
+.nv-demo{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:22px;align-items:center}
+.nv-ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.nv-ops .mini-btn{padding:7px 8px}
+.mini-btn:disabled,.mini-btn:disabled:hover{opacity:.38;cursor:default;background:var(--sheet);color:var(--ink);border-color:var(--ink)}
+.mini-btn.primary:disabled,.mini-btn.primary:disabled:hover{background:var(--ink);color:var(--sheet)}
+.nv-w{fill:none;stroke:var(--ink-2);stroke-width:1.4;transition:stroke .3s}
+.nv-pl.hi{stroke:var(--accent);stroke-width:2.2}
+.nv-tg,.nv-n{fill:var(--sheet);stroke:var(--ink-2);stroke-width:1.2}
+.nv-cell{transition:opacity .4s}
+.nv-cell.off{opacity:.28}
+.nv-rbox{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}
+.nv-el{fill:var(--ink-3)}
+.nv-fil{fill:none;stroke:var(--ink-3);stroke-width:3;transition:stroke .4s}
+.nv-gap{fill:var(--paper);transition:opacity .45s}
+.nv-rr.lrs .nv-fil{stroke:var(--accent)}
+.nv-rr.lrs .nv-gap{opacity:0}
+.nv-dot{fill:var(--sheet);stroke:var(--ink-2);stroke-width:1.4;transition:fill .3s,stroke .3s}
+.nv-dot.hi{fill:var(--accent);stroke:var(--accent)}
+.code-details{margin-top:18px;border:1px solid var(--rule);border-radius:3px;background:var(--sheet)}
+.code-details summary{cursor:pointer;padding:10px 14px;font-family:var(--f-mono);font-size:12.5px;color:var(--ink-2)}
+.code-details summary:hover{color:var(--ink)}
+.code-details[open] summary{border-bottom:1px solid var(--rule)}
+pre.code{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--f-mono);font-size:12.5px;line-height:1.55;color:var(--ink)}
+pre.code .c{color:var(--ink-3)}
+pre.code .k{color:var(--metal)}
+@media (max-width:760px){
+  .hud-chip{left:auto;right:8px}
+  .nv-demo{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion: reduce){
+  .nv-w,.nv-cell,.nv-fil,.nv-gap,.nv-dot{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1022,6 +1064,31 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
           <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
+      <a class="tile" href="#rram">
+        <div class="tile-thumb t-pat anim"><svg class="thumb-svg" viewBox="0 0 160 90" aria-hidden="true">
+          <path class="rr-ax" d="M10 58 H152 M80 6 V86"/>
+          <path class="rr-h" d="M14 58.4 L126.2 57.7"/>
+          <path class="rr-l" d="M47 82 L146 10"/>
+          <path class="rr-j" d="M126.2 57.7 V24.4 M47 82 V58.2"/>
+          <path id="rr-loop" fill="none" stroke="none" d="M80 58 L126.2 57.7 L126.2 24.4 L146 10 L47 82 L47 58.2 L14 58.4 Z"/>
+          <circle class="p-dot" r="3.4"><animateMotion dur="6s" repeatCount="indefinite" rotate="0"><mpath href="#rr-loop"/></animateMotion></circle>
+          <text class="rr-t acc" x="130" y="43">SET</text>
+          <text class="rr-t acc end" x="43" y="73">RESET</text>
+          <text class="rr-t" x="87" y="36">LRS</text>
+          <text class="rr-t" x="96" y="68">HRS</text>
+          <text class="rr-t big" x="14" y="17">R = 13 kΩ<animate attributeName="opacity" values="1;0;1" keyTimes="0;0.132;0.648" calcMode="discrete" dur="6s" repeatCount="indefinite"/></text>
+          <text class="rr-t big acc" x="14" y="17" opacity="0">R = 100 Ω<animate attributeName="opacity" values="0;1;0" keyTimes="0;0.132;0.648" calcMode="discrete" dur="6s" repeatCount="indefinite"/></text>
+        </svg>
+          <div class="hud hud-stages hud-chip" aria-hidden="true"><i>STORE</i><i>POWER OFF</i><i>RESTORE</i></div>
+        </div>
+        <div class="tile-body">
+          <div class="tile-meta"><span class="sw"></span>Memory design · IITGN · 2026</div>
+          <h3>RRAM non-volatile SRAM</h3>
+          <p>A 6T2R SRAM cell that keeps its bit through a power cut: two RRAMs replace the pull-up PMOS. Verilog-A device model, store and restore in 180 nm, and a stability comparison of four cells.</p>
+          <div class="tile-tags"><span>Verilog-A</span><span>180 nm</span><span>power-off restore</span></div>
+          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
+        </div>
+      </a>
       <a class="tile" href="#finfet">
         <div class="tile-thumb t-white anim"><svg class="thumb-svg fin-build" viewBox="0 0 160 90" aria-hidden="true">
           <rect class="x-si" x="0" y="72" width="160" height="18"/>
@@ -1104,23 +1171,14 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
           <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
         </div>
       </a>
-      <a class="tile" href="#single-cycle">
-        <div class="tile-thumb t-pat anim"><svg class="thumb-svg sc" viewBox="0 0 160 90" aria-hidden="true"><rect class="mb st" x="12" y="34" width="24" height="20" style="--d:0"/><text class="ml" x="24" y="47">IF</text><rect class="mb st" x="40" y="34" width="24" height="20" style="--d:1"/><text class="ml" x="52" y="47">ID</text><rect class="mb st" x="68" y="34" width="24" height="20" style="--d:2"/><text class="ml" x="80" y="47">EX</text><rect class="mb st" x="96" y="34" width="24" height="20" style="--d:3"/><text class="ml" x="108" y="47">MEM</text><rect class="mb st" x="124" y="34" width="24" height="20" style="--d:4"/><text class="ml" x="136" y="47">WB</text>
-          <path class="clk" d="M12 70 H30 V62 H44 V70 H58 V62 H72 V70 H86 V62 H100 V70 H114 V62 H128 V70 H148"/>
-          <text class="ml acc" x="80" y="84">one instruction per clock</text>
-        </svg></div>
-        <div class="tile-body">
-          <div class="tile-meta"><span class="sw metal"></span>RTL · 2025</div>
-          <h3>Single-cycle RV32I</h3>
-          <p>My first CPU: 23 RV32I instructions, one per clock, shown sorting values in data memory.</p>
-          <div class="tile-tags"><span>23 instr</span><span>Verilog</span><span>Vivado</span></div>
-          <span class="tile-go">Open project <i aria-hidden="true">→</i></span>
-        </div>
-      </a>
   </div>
   <div class="also">
     <h3 class="also-title">Also built and studied</h3>
     <div class="rows">
+      <div class="row">
+        <div class="meta"><span>Personal · May 2025</span></div>
+        <div><h4>Single-cycle RV32I processor</h4><p>My first CPU, before the pipelined core: 23 RV32I instructions across the R, I, S and B formats, each completing in one clock, demonstrated sorting values in data memory. <a href="https://github.com/Vignesh-GMAXX/Verilog-RISCV-Processor" target="_blank" rel="noopener">Source ↗</a></p></div>
+      </div>
       <div class="row">
         <div class="meta"><span>EE 341 · IITGN · 2026</span></div>
         <div><h4>Communication systems in MATLAB</h4><p>Uniform quantizer design for 5G OFDM signals with granular and overload noise analysis, radar detection in colored noise using whitening and matched filtering, and raised-cosine pulse shaping.</p></div>
@@ -1180,12 +1238,12 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
     <figure class="fig pin-fig">
       <div class="pinout" aria-label="A 16-pin chip package whose pins are labelled with tools and languages. Hover or focus a pin to see where it was used.">
         <div class="pins left">
-          <div class="pin" tabindex="0" data-use="Both RISC-V cores, the FIFOs and the PicoRV32 coprocessor"><span class="pname">VERILOG</span><span class="leg">1</span></div>
+          <div class="pin" tabindex="0" data-use="Both RISC-V cores, the FIFOs, the PicoRV32 coprocessor and a Verilog-A RRAM model"><span class="pname">VERILOG</span><span class="leg">1</span></div>
           <div class="pin" tabindex="0" data-use="Basys-3 builds of the pipelined core and the FPGA arithmetic lab"><span class="pname">VIVADO</span><span class="leg">2</span></div>
           <div class="pin" tabindex="0" data-use="Synthesis of the RV32I core to 8,937 cells in SCL 180 nm"><span class="pname">GENUS</span><span class="leg">3</span></div>
           <div class="pin" tabindex="0" data-use="Floorplan, placement, clock-tree synthesis and routing of the RV32I core"><span class="pname">INNOVUS</span><span class="leg">4</span></div>
-          <div class="pin" tabindex="0" data-use="Full-custom DVM layout, the 11T SRAM cell and 8×8 array, the voltage reference and the RV32I GDS"><span class="pname">VIRTUOSO</span><span class="leg">5</span></div>
-          <div class="pin" tabindex="0" data-use="Corners and Monte Carlo for the DVM and the voltage reference"><span class="pname">SPECTRE</span><span class="leg">6</span></div>
+          <div class="pin" tabindex="0" data-use="Full-custom DVM layout, the 11T SRAM and 6T2R RRAM cells, the voltage reference and the RV32I GDS"><span class="pname">VIRTUOSO</span><span class="leg">5</span></div>
+          <div class="pin" tabindex="0" data-use="Corners and Monte Carlo for the DVM and the voltage reference, and store and restore of the RRAM cell"><span class="pname">SPECTRE</span><span class="leg">6</span></div>
           <div class="pin" tabindex="0" data-use="DRC, LVS and RC extraction of the DVM layout"><span class="pname">ASSURA</span><span class="leg">7</span></div>
           <div class="pin pwr" tabindex="0" data-use="Ground. Every chip needs one."><span class="pname">GND</span><span class="leg">8</span></div>
         </div>
@@ -1635,6 +1693,162 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
   </div>
 </section>
 
+<section class="pview" data-view="rram" data-title="RRAM non-volatile SRAM" hidden aria-label="RRAM non-volatile SRAM">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Memory design</span></nav>
+    <article class="card wide">
+      <div class="col">
+        <div class="meta"><span>EE 658 Memory Device Technology · IITGN</span><span>Apr 2026</span><span>3-person team</span><span>Cadence Virtuoso · 180 nm</span></div>
+        <h3>RRAM-based non-volatile SRAM</h3>
+        <p>An SRAM cell that keeps its bit with the power off. In the 6T2R cell from Bazzi et al., two resistive RAM devices replace the pull-up PMOS transistors, so the bit is also held as a pair of resistances and comes back when power returns.</p>
+        <ul>
+          <li>A bipolar RRAM model in Verilog-A, 100 Ω in LRS and 13 kΩ in HRS, with SET at +1.4 V and RESET at −1 V. A ±2 V sweep in Spectre traces the pinched hysteresis loop.</li>
+          <li>A 6T baseline and the 6T2R cell at 1.8 V, with transmission-gate access and a shared plate line. Through a full store, power-down and restore cycle, Q comes back at 1.8 V after every line has sat at 0 V.</li>
+          <li>Hold SNM from butterfly curves: 0.619 V for the 6T, 8T1R and 10T1R cells against 0.420 V for the 6T2R, whose resistive loads flatten the inverter curves.</li>
+        </ul>
+        <div class="metrics">
+          <div class="metric"><b>+1.4 V</b><span>SET to 100 Ω</span></div>
+          <div class="metric"><b>−1 V</b><span>RESET to 13 kΩ</span></div>
+          <div class="metric"><b>1.8 V</b><span>Q after restore</span></div>
+          <div class="metric"><b>0.42 V</b><span>6T2R hold SNM, 6T: 0.62 V</span></div>
+        </div>
+        <div class="links"><a href="https://github.com/Vignesh-GMAXX/RRAM-Based-Non-Volatile-SRAM" target="_blank" rel="noopener">Model, figures and results on GitHub ↗</a></div>
+      </div>
+      <div class="figs">
+        <figure class="fig" data-tabs>
+          <div class="ftab-bar" role="tablist" aria-label="RRAM NVSRAM figures">
+            <button type="button" role="tab" aria-selected="true">Store and restore</button>
+            <button type="button" role="tab" aria-selected="false">RRAM I–V</button>
+            <button type="button" role="tab" aria-selected="false">6T2R schematic</button>
+            <button type="button" role="tab" aria-selected="false">Butterfly curves</button>
+            <button type="button" role="tab" aria-selected="false">Switching</button>
+          </div>
+          <div class="ftab-panel" role="tabpanel">
+            <div class="frame pad8"><img src="assets/rram-store-restore.webp" width="1500" height="680" alt="Spectre waveforms of WL, PL, Q, QB, BL, BLB and WLB through store, read, power down and restore"></div>
+            <figcaption><b>Figure 11a.</b> Store a 1 (RESET R2, then SET R1), read, power everything down at 240 ns and restore at 340 ns: Q is back at 1.8 V and QB at 48.7 mV.</figcaption>
+          </div>
+          <div class="ftab-panel" role="tabpanel" hidden>
+            <div class="frame pad8"><img src="assets/rram-iv.webp" width="764" height="575" alt="RRAM I-V curve with the HRS and LRS branches, SET near 1.4 V and RESET near minus 1 V"></div>
+            <figcaption><b>Figure 11b.</b> The Verilog-A model's I–V loop: 106.6 µA at 1.386 V in HRS, 15.06 mA at 1.506 V once SET, and back to HRS past −1 V.</figcaption>
+          </div>
+          <div class="ftab-panel" role="tabpanel" hidden>
+            <div class="frame pad8"><img src="assets/rram-6t2r-schematic.webp" width="1494" height="879" alt="Cadence schematic of the 6T2R cell: two RRAMs from the plate line to Q and QB, cross-coupled pull-down NMOS and transmission-gate access"></div>
+            <figcaption><b>Figure 11c.</b> The 6T2R cell in Virtuoso: RRAMs from the plate line PL to Q and QB in place of the pull-up PMOS, and transmission gates to BL and BLB.</figcaption>
+          </div>
+          <div class="ftab-panel" role="tabpanel" hidden>
+            <div class="frame pad8"><img src="assets/rram-snm.webp" width="1380" height="1078" alt="Butterfly curves with the largest embedded squares for the 6T, 6T2R, 8T1R and 10T1R cells"></div>
+            <figcaption><b>Figure 11d.</b> Hold SNM: 0.619 V for the 6T, 8T1R and 10T1R cells, which keep the full CMOS latch, and 0.420 V for the 6T2R.</figcaption>
+          </div>
+          <div class="ftab-panel" role="tabpanel" hidden>
+            <div class="frame pad8"><img src="assets/rram-resistance.webp" width="999" height="576" alt="Voltage, current and resistance of the RRAM over a triangular sweep, switching between 13 kilohms and 100 ohms"></div>
+            <figcaption><b>Figure 11e.</b> The same sweep against time: the resistance steps from 13 kΩ to 100 Ω on SET and back on RESET.</figcaption>
+          </div>
+        </figure>
+      </div>
+
+      <div class="demo" id="nv-demo">
+        <div class="demo-head"><span class="demo-tag">Try it</span><h4>Pull the plug on the cell</h4></div>
+        <div class="nv-demo">
+          <div class="demo-ctrl">
+            <div class="nv-ops" role="group" aria-label="Cell operations">
+              <button type="button" class="mini-btn" data-op="w1">Write 1</button>
+              <button type="button" class="mini-btn" data-op="w0">Write 0</button>
+              <button type="button" class="mini-btn" data-op="store">Store</button>
+              <button type="button" class="mini-btn" data-op="off">Power off</button>
+              <button type="button" class="mini-btn" data-op="on">Restore</button>
+              <button type="button" class="mini-btn primary" data-op="seq">Play the sequence</button>
+            </div>
+            <dl class="readouts">
+              <div><dt>Latch</dt><dd id="nv-latch">Q = 0</dd></div>
+              <div><dt>In RRAMs</dt><dd id="nv-rr">none</dd></div>
+              <div><dt>Plain 6T</dt><dd id="nv-6t">Q = 0</dd></div>
+            </dl>
+          </div>
+          <svg class="viz" id="nv-cell" viewBox="0 0 360 192" role="img" aria-label="6T2R cell: plate line, the two RRAMs with their resistance, the storage nodes Q and QB, cross-coupled pull-downs and transmission gates to the bitlines"></svg>
+        </div>
+        <div class="io wrap" id="nv-log" aria-live="polite"></div>
+        <p class="demo-note">Uses the project's device model: an RRAM SETs to 100 Ω once V(TE,BE) reaches +1.4 V and RESETs to 13 kΩ below −1 V. Top electrodes sit on Q and QB and bottom electrodes on PL, so PL at 1.8 V resets the device on the 0 node and PL at 0 V sets the device on the 1 node. Node voltages are the simulated 1.8 V and 48.7 mV.</p>
+      </div>
+    </article>
+
+    <div class="view-specs">
+      <div class="minihead"><span class="n">§</span><h3>Model and results</h3></div>
+      <div class="table-scroll">
+        <table class="spec">
+          <thead><tr><th>Parameter</th><th>Test conditions</th><th class="r">Value</th><th>Unit</th></tr></thead>
+          <tbody>
+            <tr><td>LRS resistance</td><td class="cond">After SET, model state 1</td><td class="val">100</td><td class="unit">Ω</td></tr>
+            <tr><td>HRS resistance</td><td class="cond">After RESET, model state 0, the initial state</td><td class="val">13</td><td class="unit">kΩ</td></tr>
+            <tr><td>SET threshold</td><td class="cond">V(TE,BE) at or above</td><td class="val">+1.4</td><td class="unit">V</td></tr>
+            <tr><td>RESET threshold</td><td class="cond">V(TE,BE) below</td><td class="val">−1</td><td class="unit">V</td></tr>
+            <tr><td>6T sizing, W</td><td class="cond">Pull-down / pull-up / access, L = 180 nm</td><td class="val">1.4 / 1 / 1</td><td class="unit">µm</td></tr>
+            <tr><td>6T2R sizing, W</td><td class="cond">Pull-down / TG PMOS / TG NMOS, L = 180 nm</td><td class="val">1.4 / 2.5 / 1</td><td class="unit">µm</td></tr>
+            <tr><td>Q after power-down and restore</td><td class="cond">Stored 1, PL to 1.8 V with WL off</td><td class="val">1.8</td><td class="unit">V</td></tr>
+            <tr><td>QB after restore</td><td class="cond">Same cycle</td><td class="val">48.7</td><td class="unit">mV</td></tr>
+            <tr><td>Hold SNM, 6T</td><td class="cond">Butterfly curve, 1.8 V</td><td class="val">0.619</td><td class="unit">V</td></tr>
+            <tr><td>Hold SNM, 6T2R</td><td class="cond">Butterfly curve, 1.8 V</td><td class="val">0.420</td><td class="unit">V</td></tr>
+            <tr><td>Hold SNM, 8T1R and 10T1R</td><td class="cond">RRAM switched out of the latch in hold</td><td class="val">0.619</td><td class="unit">V</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Spectre simulation in 180 nm CMOS at 1.8 V. Cell architectures from Bazzi et al., Analog Integrated Circuits and Signal Processing, 2021; the implementation and analysis are the team's.</p>
+      <details class="code-details">
+        <summary>Verilog-A source of the RRAM model</summary>
+        <pre class="code"><code><span class="c">//==================================================</span>
+<span class="c">// RRAM Verilog-A Model</span>
+<span class="c">// State = 0 -&gt; HRS (RESET)</span>
+<span class="c">// State = 1 -&gt; LRS (SET)</span>
+<span class="c">//==================================================</span>
+
+<span class="k">`include</span> "constants.vams"
+<span class="k">`include</span> "disciplines.vams"
+
+<span class="k">module</span> RRAM_Cell(TE,BE);
+
+<span class="k">inout</span> TE, BE;
+<span class="k">electrical</span> TE, BE;
+
+<span class="c">// Resistance values</span>
+<span class="k">parameter</span> <span class="k">real</span> rl = 100;       <span class="c">// LRS resistance</span>
+<span class="k">parameter</span> <span class="k">real</span> rh = 13000;     <span class="c">// HRS resistance</span>
+
+<span class="c">// Switching voltages</span>
+<span class="k">parameter</span> <span class="k">real</span> vl = -1;        <span class="c">// RESET threshold</span>
+<span class="k">parameter</span> <span class="k">real</span> vh = 1.4;       <span class="c">// SET threshold</span>
+
+<span class="c">// Initial state: 0=HRS, 1=LRS</span>
+<span class="k">parameter</span> <span class="k">real</span> init_state = 0;
+
+<span class="k">real</span> state = init_state;
+
+<span class="c">//----------------------------------</span>
+<span class="c">// State switching logic</span>
+<span class="c">//----------------------------------</span>
+<span class="k">analog</span> <span class="k">begin</span>
+    <span class="k">if</span> (V(TE,BE) &lt; vl)
+        state = 0;          <span class="c">// RESET -&gt; HRS</span>
+    <span class="k">else</span> <span class="k">if</span> (V(TE,BE) &gt;= vh)
+        state = 1;          <span class="c">// SET -&gt; LRS</span>
+<span class="k">end</span>
+
+<span class="c">//----------------------------------</span>
+<span class="c">// Current conduction (Ohm's law)</span>
+<span class="c">//----------------------------------</span>
+<span class="k">analog</span> <span class="k">begin</span>
+    <span class="k">if</span>(state == 0)
+        I(TE,BE) &lt;+ V(TE,BE)/rh;    <span class="c">// HRS current</span>
+    <span class="k">else</span>
+        I(TE,BE) &lt;+ V(TE,BE)/rl;    <span class="c">// LRS current</span>
+<span class="k">end</span>
+
+<span class="k">endmodule</span></code></pre>
+      </details>
+    </div>
+    <nav class="pnav" aria-label="More projects"></nav>
+  </div>
+</section>
+
+
 
 <section class="pview" data-view="finfet" data-title="10 nm-class FinFET process" hidden aria-label="10 nm-class FinFET process">
   <div class="wrap">
@@ -1837,23 +2051,6 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
   </div>
 </section>
 
-<section class="pview" data-view="single-cycle" data-title="Single-cycle RV32I" hidden aria-label="Single-cycle RV32I">
-  <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>RTL</span></nav>
-    <article class="card">
-        <div class="meta"><span>Personal project</span><span>May 2025</span></div>
-        <h3>Single-cycle RV32I processor</h3>
-        <p>My first CPU: 23 RV32I instructions across the R, I, S and B formats, each completing in one clock cycle.</p>
-        <ul>
-          <li>Decoder and control logic with per-format immediate extraction and sign extension.</li>
-          <li>Demonstrated a three-value sort that loads from data memory, compares, conditionally swaps and stores back.</li>
-        </ul>
-        <div class="links"><a href="https://github.com/Vignesh-GMAXX/Verilog-RISCV-Processor" target="_blank" rel="noopener">Source on GitHub ↗</a></div>
-      </article>
-    
-    <nav class="pnav" aria-label="More projects"></nav>
-  </div>
-</section>
 
 <section class="pview" data-view="invengic" data-title="Invengic internship" hidden aria-label="Invengic internship">
   <div class="wrap">
@@ -2434,6 +2631,121 @@ table.pipe{border-collapse:collapse;width:100%;min-width:760px;font-family:var(-
     }); });
     slider.addEventListener("input", update);
     update();
+  })();
+
+  /* ---- 6T2R: pull the plug ---- */
+  (function(){
+    var svg = document.getElementById("nv-cell"); if (!svg) return;
+    var box = document.getElementById("nv-demo"), btn = {};
+    box.querySelectorAll("[data-op]").forEach(function(b){ btn[b.getAttribute("data-op")] = b; });
+    var outL = document.getElementById("nv-latch"), outR = document.getElementById("nv-rr"), out6 = document.getElementById("nv-6t"), log = document.getElementById("nv-log");
+
+    var cell = el("g", {"class": "nv-cell"}, svg);
+    el("path", {"class": "nv-w", d: "M40 30 V182 M320 30 V182"}, cell);
+    el("text", {x: 40, y: 22, "class": "v-lab", "text-anchor": "middle"}, cell, "BL");
+    el("text", {x: 320, y: 22, "class": "v-lab", "text-anchor": "middle"}, cell, "BLB");
+    el("path", {"class": "nv-w", d: "M40 108 H80 M100 108 H140 M220 108 H260 M280 108 H320"}, cell);
+    el("path", {"class": "nv-tg", d: "M80 100 L100 116 V100 L80 116 Z M260 100 L280 116 V100 L260 116 Z"}, cell);
+    el("text", {x: 90, y: 94, "class": "v-lab", "text-anchor": "middle"}, cell, "WL");
+    el("text", {x: 270, y: 94, "class": "v-lab", "text-anchor": "middle"}, cell, "WL");
+    el("path", {"class": "nv-w", d: "M140 84 V134 M220 84 V134 M140 158 V170 M220 158 V170 M128 170 H152 M132 175 H148 M136 180 H144 M208 170 H232 M212 175 H228 M216 180 H224"}, cell);
+    el("path", {"class": "nv-w", d: "M220 108 L152 146 M140 108 L208 146"}, cell);
+    el("rect", {x: 128, y: 134, width: 24, height: 24, "class": "nv-n"}, cell);
+    el("rect", {x: 208, y: 134, width: 24, height: 24, "class": "nv-n"}, cell);
+    el("text", {x: 140, y: 149, "class": "v-lab", "text-anchor": "middle"}, cell, "N1");
+    el("text", {x: 220, y: 149, "class": "v-lab", "text-anchor": "middle"}, cell, "N2");
+    var pl = el("path", {"class": "nv-w nv-pl", d: "M116 32 H244 M140 32 V44 M220 32 V44"}, cell);
+    el("text", {x: 110, y: 35, "class": "v-lab ink", "text-anchor": "end"}, cell, "PL");
+    var plv = el("text", {x: 250, y: 35, "class": "v-lab"}, cell, "1.8 V");
+    el("text", {x: 120, y: 102, "class": "v-lab ink", "text-anchor": "middle"}, cell, "Q");
+    el("text", {x: 240, y: 102, "class": "v-lab ink", "text-anchor": "middle"}, cell, "QB");
+    var vq = el("text", {x: 114, y: 126, "class": "v-lab", "text-anchor": "middle"}, cell, "");
+    var vqb = el("text", {x: 246, y: 126, "class": "v-lab", "text-anchor": "middle"}, cell, "");
+
+    function rram(cx, name, side){
+      var g = el("g", {"class": "nv-rr"}, svg);
+      el("rect", {x: cx - 14, y: 44, width: 28, height: 40, rx: 2, "class": "nv-rbox"}, g);
+      el("path", {d: "M" + cx + " 52 V76", "class": "nv-fil"}, g);
+      var gap = el("rect", {x: cx - 5, y: 59, width: 10, height: 9, "class": "nv-gap"}, g);
+      el("rect", {x: cx - 10, y: 48, width: 20, height: 4, "class": "nv-el"}, g);
+      el("rect", {x: cx - 10, y: 76, width: 20, height: 4, "class": "nv-el"}, g);
+      var tx = cx + side * 20, anc = side < 0 ? "end" : "start";
+      el("text", {x: tx, y: 60, "class": "v-lab ink", "text-anchor": anc}, g, name);
+      return {g: g, val: el("text", {x: tx, y: 73, "class": "v-lab", "text-anchor": anc}, g, "")};
+    }
+    var R1 = rram(140, "R1", -1), R2 = rram(220, "R2", 1);
+    var dq = el("circle", {cx: 140, cy: 108, r: 4.5, "class": "nv-dot"}, svg);
+    var dqb = el("circle", {cx: 220, cy: 108, r: 4.5, "class": "nv-dot"}, svg);
+
+    /* r1 and r2: 1 = LRS (100 ohm), 0 = HRS (13 kohm). The RRAMs start in HRS, as in the model. */
+    var s = {on: true, q: 0, r1: 0, r2: 0, pl: 1, six: 0}, busy = false;
+    function plHigh(){ if (s.q === 1) s.r2 = 0; else if (s.q === 0) s.r1 = 0; }
+    function render(){
+      cell.setAttribute("class", s.on ? "nv-cell" : "nv-cell off");
+      pl.setAttribute("class", s.pl ? "nv-w nv-pl hi" : "nv-w nv-pl");
+      plv.textContent = s.pl ? "1.8 V" : "0 V";
+      [[R1, s.r1], [R2, s.r2]].forEach(function(p){
+        p[0].g.setAttribute("class", p[1] ? "nv-rr lrs" : "nv-rr");
+        p[0].val.textContent = p[1] ? "100 Ω" : "13 kΩ";
+      });
+      dq.setAttribute("class", s.on && s.q === 1 ? "nv-dot hi" : "nv-dot");
+      dqb.setAttribute("class", s.on && s.q === 0 ? "nv-dot hi" : "nv-dot");
+      vq.textContent = !s.on ? "0 V" : (s.q ? "1.8 V" : "48.7 mV");
+      vqb.textContent = !s.on ? "0 V" : (s.q ? "48.7 mV" : "1.8 V");
+      outL.textContent = s.on ? "Q = " + s.q : "off";
+      outR.textContent = s.r1 && !s.r2 ? "1" : (!s.r1 && s.r2 ? "0" : "none");
+      out6.textContent = !s.on ? "off" : (s.six === null ? "lost" : "Q = " + s.six);
+      ["w1", "w0", "store", "off"].forEach(function(k){ btn[k].disabled = busy || !s.on; });
+      btn.on.disabled = busy || s.on;
+      btn.seq.disabled = busy;
+    }
+    function write(v){
+      return function(){
+        s.q = v; s.six = v; plHigh();
+        return "<b>Write " + v + "</b>: BL at " + (v ? "1.8" : "0") + " V and BLB at " + (v ? "0" : "1.8") + " V through the transmission gates, so Q = " + v + ". PL sits at 1.8 V, so " + (v ? "R2 on QB" : "R1 on Q") + " sees −1.8 V, past −1 V, and is RESET to 13 kΩ. " + (s.r1 !== s.r2 ? "The RRAMs already hold this bit from an earlier store." : "The RRAMs hold no bit yet: press Store.");
+      };
+    }
+    var ops = {
+      w1: [write(1)],
+      w0: [write(0)],
+      store: [
+        function(){ s.pl = 0; return "<b>Store</b>: PL pulled to 0 V while the bitlines hold the data. " + (s.q ? "R1 on Q" : "R2 on QB") + " now sees +1.8 V."; },
+        function(){ if (s.q) s.r1 = 1; else s.r2 = 1; return "<b>Store</b>: +1.8 V is past the +1.4 V threshold, so " + (s.q ? "R1" : "R2") + " is SET to 100 Ω."; },
+        function(){ s.pl = 1; return "<b>Stored</b>: PL back at 1.8 V. The bit is now held twice: in the latch, and as which RRAM is at 100 Ω."; }
+      ],
+      off: [function(){ s.on = false; s.pl = 0; s.q = null; s.six = null; return "<b>Power off</b>: PL, WL and both bitlines at 0 V. The latch forgets; the RRAMs keep their resistance with no power at all."; }],
+      on: [function(){
+        s.on = true; s.pl = 1; s.six = null;
+        if (s.r1 !== s.r2){
+          s.q = s.r1; plHigh();
+          return "<b>Restore</b>: PL rises to 1.8 V with WL off. " + (s.q ? "Q" : "QB") + " charges through 100 Ω and " + (s.q ? "QB" : "Q") + " through 13 kΩ, so the latch settles to <b>Q = " + s.q + "</b>. A plain 6T cell would come back random.";
+        }
+        s.q = Math.random() < 0.5 ? 1 : 0; plHigh();
+        return "<b>Restore</b>: both RRAMs are at 13 kΩ, so neither node gets ahead and the latch lands on a random value, Q = " + s.q + " this time. Store before powering off.";
+      }]
+    };
+    var STEP = 900;
+    function run(list){
+      busy = true; render();
+      var i = 0;
+      (function next(){
+        log.innerHTML = list[i]();
+        i++;
+        if (i < list.length){ render(); setTimeout(next, STEP); }
+        else { busy = false; render(); }
+      })();
+    }
+    Object.keys(ops).forEach(function(k){ btn[k].addEventListener("click", function(){ if (!busy) run(ops[k]); }); });
+    btn.seq.addEventListener("click", function(){
+      if (busy) return;
+      var list = [];
+      if (!s.on) list = list.concat(ops.on);
+      run(list.concat(ops.w1, ops.store, ops.off, ops.on));
+    });
+    log.innerHTML = "The cell holds Q = 0 and both RRAMs are fresh, in HRS. Power off now and the bit is lost; store first and it survives.";
+    render();
+    var auto = false;
+    onVisible(svg, function(){ if (!auto && !reduce && !busy){ auto = true; btn.seq.click(); } }, null, 0.5);
   })();
 
   /* ---- debris orbit illustration ---- */
