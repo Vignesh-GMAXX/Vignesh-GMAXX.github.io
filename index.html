@@ -1428,12 +1428,18 @@ pre.code .k{color:var(--metal)}
     <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Processors & RTL</span></nav>
     <article class="card wide">
         <div class="col">
-          <div class="meta"><span>Team project · IITGN</span><span>Spring 2026</span><span>Verilog · Genus · Innovus · Vivado</span></div>
+          <div class="meta"><span>IC Design Laboratory · IITGN</span><span>Jan–Apr 2026</span><span>11-member team</span><span>Verilog · Genus · Innovus · Vivado</span></div>
           <h3>Five-stage RV32I core, from RTL to GDSII</h3>
           <p>A classic IF, ID, EX, MEM, WB pipeline that implements all 37 RV32I base instructions. We took it through synthesis, place-and-route and signoff checks to a padded GDSII layout in the SCL 180 nm process, and ran C programs on it on a Basys-3 FPGA.</p>
+          <p class="how-title">My part</p>
+          <ul>
+            <li>Co-designed the hazard unit and the top-level modules, designed the write-back stage, ran the hazard simulations and brought the core up on the Basys-3 FPGA.</li>
+            <li>Adapted the RTL for synthesis and, with one teammate, ran the physical design: Genus synthesis, then Innovus floorplanning, power planning, placement, clock-tree synthesis, routing and signoff.</li>
+          </ul>
+          <p class="how-title">The core</p>
           <ul>
             <li>Forwarding unit for ALU operands, branch comparisons and store data. Load-use hazards stall fetch and insert a bubble; taken branches and jumps, resolved in execute, flush the front end.</li>
-            <li>Self-checking testbenches for every instruction type, plus focused hazard cases: adjacent and gapped RAW, store-data, load-use and a stress mix.</li>
+            <li>Self-checking testbenches pass for every instruction class, the full 37-instruction program, and the adjacent and gapped RAW, store-data and ALU-to-branch forwarding cases.</li>
             <li>Genus synthesis to 8,937 cells, then Innovus floorplan, placement, clock-tree synthesis and routing inside an SCL I/O pad ring. Timing met at 50 MHz with no DRC violations.</li>
             <li>Gate-level simulation, LVS in Virtuoso and VCD-annotated power analysis of the routed design.</li>
           </ul>
@@ -1507,7 +1513,7 @@ pre.code .k{color:var(--metal)}
 
         <div class="demo" id="pipe-demo">
           <div class="demo-head">
-            <span class="demo-tag">Try it</span><h4>Watch the core handle hazards, cycle by cycle</h4>
+            <span class="demo-tag">Try it</span><h4>How the pipeline handles hazards, cycle by cycle</h4>
             <div class="demo-btns">
               <button class="mini-btn primary" id="pipe-play" type="button">Play</button>
               <button class="mini-btn" id="pipe-step" type="button">Step</button>
@@ -1515,7 +1521,7 @@ pre.code .k{color:var(--metal)}
             </div>
           </div>
           <div class="pipe-scroll"><table class="pipe" id="pipe-table" aria-describedby="pipe-narr"></table></div>
-          <p class="narr" id="pipe-narr" aria-live="polite">Seven instructions with a load-use hazard, two forwarded results and a taken branch. Press <b>Play</b> to step through all 12 cycles.</p>
+          <p class="narr" id="pipe-narr" aria-live="polite">An illustration of the pipeline's hazard rules: seven instructions with a load-use hazard, two forwarded results and a taken branch. Press <b>Play</b> to step through all 12 cycles.</p>
           <div class="legend">
             <span><i style="background:var(--rule-soft)"></i>normal</span>
             <span><i style="outline:1.5px solid var(--metal)"></i>forwarded operand</span>
@@ -1536,7 +1542,7 @@ pre.code .k{color:var(--metal)}
         <tr><td>Synthesised cells</td><td class="cond">2,692 of them sequential</td><td class="val">8,937</td><td class="unit">cells</td></tr>
         <tr><td>Core power</td><td class="cond">VCD-annotated activity</td><td class="val">≈ 24.2</td><td class="unit">mW</td></tr>
         <tr><td>DRC violations</td><td class="cond">Final Innovus DRC report</td><td class="val">0</td><td class="unit">—</td></tr>
-        <tr><td>Instructions verified</td><td class="cond">All RV32I base instructions, self-checking testbenches</td><td class="val">37</td><td class="unit">instr</td></tr>
+        <tr><td>Instructions verified</td><td class="cond">All RV32I base instructions, self-checking per-class and full-program testbenches</td><td class="val">37</td><td class="unit">instr</td></tr>
           </tbody>
         </table>
       </div>
@@ -1550,13 +1556,19 @@ pre.code .k{color:var(--metal)}
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a class="back" href="#projects">← All projects</a><span>Custom IC</span></nav>
     <article class="card">
-        <div class="meta"><span>Analog IC Design · IISc</span><span>Mid-review, Nov 2026</span><span>3-person team</span></div>
+        <div class="meta"><span>Analog IC Design · IISc</span><span>Oct–Nov 2026</span><span>3-person team</span><span>gpdk180 · Virtuoso · Spectre</span></div>
         <h3>300 nW CMOS voltage reference built from subthreshold MOSFETs</h3>
         <p>An implementation of the resistor-less reference by Ueno et al. (JSSC 2009) in 180 nm CMOS, with our own device sizing. All but one transistor run in weak inversion, and the output equals the NMOS threshold voltage extrapolated to 0 K.</p>
+        <p class="how-title">My part</p>
+        <ul>
+          <li>Hand-calculated the sizing of the current-source and bias-voltage subcircuits from the paper's equations, and verified each subcircuit on its own before the team combined them into the full circuit.</li>
+        </ul>
+        <p class="how-title">How it works and team results</p>
         <ul>
           <li>One transistor, MR1, sits in deep triode and acts as the bias resistor. Two transistors at different current densities produce the PTAT term that cancels the threshold voltage's temperature slope.</li>
-          <li>A cascoded current mirror with an error amplifier makes the currents independent of the supply, and a start-up circuit keeps the loop out of its zero-current state. Start-up is verified at 1.2, 1.8 and 2.5 V from −20 to 80 °C.</li>
-          <li>Met all four course targets. I traded about 100 nW of start-up standby current for a reliable start at 1.2 V.</li>
+          <li>A cascoded current mirror with an error amplifier makes the currents independent of the supply, and a start-up circuit keeps the loop out of its zero-current state. Start-up settles in 0.5–1.2 ms at 1.2, 1.8 and 2.5 V from −20 to 80 °C.</li>
+          <li>Met all four course targets at the typical corner. The team accepted about 100 nW of start-up standby current at 2.5 V in exchange for a reliable start at 1.2 V.</li>
+          <li>PSRR of −49.6 dB at 100 Hz and a line sensitivity of −9 ppm/V. Over 200 Monte Carlo runs σ(VREF) is 1.16 % and 83 % meet 15 ppm/°C untrimmed; 11 of 15 corner cases meet the TC and power targets, all five at 1.8 V.</li>
         </ul>
         <div class="metrics">
           <div class="metric"><b>754.8</b><span>mV output</span></div>
@@ -1597,10 +1609,17 @@ pre.code .k{color:var(--metal)}
         <tr><td>Power</td><td class="cond">VDD 1.2 V, −20 to 80 °C</td><td class="val">77 – 81</td><td class="unit">nW</td></tr>
         <tr><td>Power</td><td class="cond">VDD 2.5 V, −20 to 80 °C</td><td class="val">179 – 263</td><td class="unit">nW</td></tr>
         <tr><td>Supply range</td><td class="cond">Start-up verified at 1.2, 1.8 and 2.5 V</td><td class="val">1.2 – 2.5</td><td class="unit">V</td></tr>
+        <tr><td>Start-up time</td><td class="cond">To within 1 mV, VDD 1.2–2.5 V, −20 to 80 °C</td><td class="val">0.5 – 1.2</td><td class="unit">ms</td></tr>
+        <tr><td>Bias current</td><td class="cond">Per branch, −20 to 80 °C</td><td class="val">10.7 – 11.3</td><td class="unit">nA</td></tr>
+        <tr><td>PSRR</td><td class="cond">100 Hz, VDD 2 V, 1 pF on VREF</td><td class="val">−49.6</td><td class="unit">dB</td></tr>
+        <tr><td>Line sensitivity</td><td class="cond">VDD 1.4–2.5 V, 27 °C</td><td class="val">−9</td><td class="unit">ppm/V</td></tr>
+        <tr><td>Output noise</td><td class="cond">0.1–10 Hz, VDD 1.8 V, 1 pF on VREF</td><td class="val">0.81</td><td class="unit">mV rms</td></tr>
+        <tr><td>Spread of VREF</td><td class="cond">Monte Carlo, process and mismatch, 200 runs</td><td class="val">σ = 1.16</td><td class="unit">%</td></tr>
+        <tr><td>Process corners passing</td><td class="cond">5 corners × 1.2, 1.8, 2.5 V, TC and power targets</td><td class="val">11 of 15</td><td class="unit">cases</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">Spectre simulation at the nominal corner in gpdk180.</p>
+      <p class="note">Spectre simulation in gpdk180, typical corner unless noted, from the team's final report. The PDK appears not to model mismatch of the thick-oxide devices, so the Monte Carlo spread is mostly die-to-die.</p>
     </div>
     <nav class="pnav" aria-label="More projects"></nav>
   </div>
