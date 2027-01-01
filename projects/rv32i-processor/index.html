@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five-stage RV32I processor: Govindu Vignesh</title>
+<meta name="description" content="A pipelined RISC-V core in Verilog with forwarding, load-use stalls and branch flushing, run on a Basys-3 FPGA and laid out in SCL 180 nm. Waveforms, test results, area and layout.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/rv32i-processor/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Five-stage RV32I processor: Govindu Vignesh">
+<meta property="og:description" content="A pipelined RISC-V core in Verilog with forwarding, load-use stalls and branch flushing, run on a Basys-3 FPGA and laid out in SCL 180 nm. Waveforms, test results, area and layout.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/rv32i-processor/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"Five-stage RV32I processor","description":"A pipelined RISC-V core in Verilog with forwarding, load-use stalls and branch flushing, run on a Basys-3 FPGA and laid out in SCL 180 nm. Waveforms, test results, area and layout.","url":"https://vignesh-gmaxx.github.io/projects/rv32i-processor/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"Five-stage RV32I processor","item":"https://vignesh-gmaxx.github.io/projects/rv32i-processor/"}]}]}</script>
+</head>
+<body class="proj k-rtl">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>Five-stage RV32I processor</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">A pipelined 32-bit <span class="nb">RISC-V</span> core in Verilog that runs on a <span class="nb">Basys-3</span> FPGA and has a padded layout in SCL 180 nm.</p>
+      <p class="acts"><a class="btn btn-1" href="https://github.com/Vignesh-GMAXX/RISCV_RTL2GDS"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2"/></svg>Reports and RTL</a><a class="btn" href="https://github.com/Vignesh-GMAXX/RISCV-synth"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2"/></svg>Synthesis RTL</a></p>
+    </div>
+    <dl class="facts">
+      <dt>Where</dt><dd>IC Design Laboratory, IIT Gandhinagar</dd>
+      <dt>When</dt><dd>January to April 2026</dd>
+      <dt>Team</dt><dd>11 people. <a href="#my-part">My part</a></dd>
+      <dt>Tools</dt><dd>Verilog, Vivado, Icarus Verilog, Cadence Genus and Innovus</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap">
+  <div class="trace trace-panel" data-trace="hazard" data-at="4"><div class=""><div class="trace-port"></div></div><div class="trace-ctl"><button type="button" class="t-btn play" data-act="play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span>Play</span></button><button type="button" class="t-btn" data-act="prev" aria-label="Back one cycle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></button><button type="button" class="t-btn" data-act="next" aria-label="Forward one cycle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button><div class="t-range"><input type="range" min="0" value="4" step="1" aria-label="Clock cycle of the hazard program"></div></div><dl class="trace-read"><div><dt>Cycle</dt><dd data-out="cycle"></dd></div><div><dt>Forwarded into EX</dt><dd data-out="fwd"></dd></div><div><dt>Written back</dt><dd data-out="wb"></dd></div><div><dt>Hazard</dt><dd data-out="hazard"></dd></div></dl><noscript><p>The waveform viewer needs JavaScript. The same signals are described in a table further down.</p></noscript></div><script type="application/json" id="trace-hazard">{"cycles":12,"ins":["li x2, 5","li x3, 26","li x4, 21","sw x4, 0(x1)","lw x5, 0(x1)","add x6, x5, x2","sub x7, x6, x3","beq x7, x0, +12","or x8, x1, x2","and x9, x1, x3","sw x7, 4(x1)","j +0","j +0"],"stages":{"IF":[4,5,6,6,7,8,9,10,11,-1,-1,12],"ID":[3,4,5,5,6,7,8,-1,10,11,-1,-1],"EX":[2,3,4,-1,5,6,7,-1,-1,10,11,-1],"MEM":[1,2,3,4,-1,5,6,7,-1,-1,10,11],"WB":[0,1,2,3,4,-1,5,6,7,-1,-1,10]},"stall":[2],"flush":[6,10],"taken":[6],"fwd":[0,[[4,"MEM"]],0,0,[[5,"WB"]],[[6,"MEM"]],[[7,"MEM"]],0,0,0,0,0],"wb":[[2,5],[3,26],[4,21],0,[5,21],0,[6,26],[7,0],0,0,0,0],"led":["0000","0050","0a50","5a50","5a50","5a50","5a50","5a50","5a50","5a50","5a50","5a50"],"phases":[]}</script>
+  <p class="src">RTL simulation of the core: a load whose result is needed at once, a chain of dependent instructions and a taken branch. Step through it, or pick an instruction to follow it.</p>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#my-part">My part</a><a href="#design">Design</a><a href="#hazards">Hazards</a><a href="#verification">Verification</a><a href="#fpga">FPGA</a><a href="#asic">Layout</a><a href="#limits">Limits and next steps</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>A single-cycle processor runs only as fast as its slowest instruction. Splitting the work into five stages shortens the clock, but now five instructions overlap. One may need a value that has not been written back yet, and a taken branch means the two behind it should never have been fetched.</p>
+      <p>We set out to build a core that handles both correctly, prove it on a board, and then take the same design through to a layout.</p>
+    </section>
+
+    <section id="my-part">
+      <h2>My part</h2>
+      <ul class="dots">
+        <li>Wrote the write-back stage.</li>
+        <li>Designed the hazard logic, the forwarding unit and the top-level modules with one teammate.</li>
+        <li>Ran the hazard simulations and brought the core up on the Basys-3 board.</li>
+        <li>Adapted the RTL for synthesis and, with the same teammate, ran Genus and Innovus from floorplan to final checks.</li>
+      </ul>
+    </section>
+
+    <section id="design">
+      <h2>Design</h2>
+      <p>The core implements 37 RV32I instructions, everything except <code>FENCE</code>, <code>ECALL</code> and <code>EBREAK</code>. Branches compare in their own unit in the execute stage, so the ALU is free to compute the target.</p>
+      <figure>
+        <div class="only-l"><svg class="dwg" viewBox="0 0 1000 452" role="img" aria-label="Pipeline diagram. Fetch, decode, execute, memory and write back are separated by four pipeline registers. The hazard logic holds fetch and decode for a load-use hazard and flushes two instructions when execute takes a branch. The forwarding unit feeds results from the memory and write-back stages into execute. The write-back stage is my own work; the hazard logic, the forwarding unit and the top level were designed with one teammate.">
+<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 1l9 4-9 4z"/></marker><marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ahb" d="M0 1l9 4-9 4z"/></marker></defs>
+<rect class="mine" x="190" y="6" width="436" height="40"/><text class="h onb" x="206" y="31">Hazard logic</text><text class="s onb end" x="612" y="31">holds on load-use, flushes on a taken branch</text>
+<text class="h" x="72" y="88">Fetch</text><text class="h" x="206" y="88">Decode</text><text class="h" x="432" y="88">Execute</text><text class="h" x="676" y="88">Memory</text><text class="h" x="862" y="88">Write back</text>
+<g class="regbar"><rect class="reg" x="180" y="100" width="12" height="212"/><rect class="reg" x="406" y="100" width="12" height="212"/><rect class="reg" x="648" y="100" width="12" height="212"/><rect class="reg" x="836" y="100" width="12" height="212"/></g>
+<text class="m mid" x="186" y="330">IF/ID</text><text class="m mid" x="412" y="330">ID/EX</text><text class="m mid" x="654" y="330">EX/MEM</text><text class="m mid" x="842" y="330">MEM/WB</text>
+<rect class="box" x="2" y="170" width="46" height="84"/><text class="m mid" x="25" y="216">PC</text>
+<rect class="box" x="72" y="156" width="92" height="112"/><text class="mid" x="118" y="206">Instruction</text><text class="mid" x="118" y="225">memory</text>
+<path class="wire" d="M48 212H70" marker-end="url(#pa)"/><path class="wire" d="M164 212H178" marker-end="url(#pa)"/>
+<rect class="box" x="208" y="112" width="180" height="70"/><text class="mid" x="298" y="143">Control and</text><text class="mid" x="298" y="162">immediates</text>
+<rect class="box" x="208" y="206" width="180" height="92"/><text class="mid" x="298" y="243">Register file</text><text class="m mid" x="298" y="264">32 × 32 bits</text>
+<path class="wire" d="M192 147H206" marker-end="url(#pa)"/><path class="wire" d="M192 252H206" marker-end="url(#pa)"/><path class="wire" d="M388 147H404" marker-end="url(#pa)"/><path class="wire" d="M388 252H404" marker-end="url(#pa)"/>
+<rect class="box" x="520" y="112" width="112" height="52"/><text class="mid" x="576" y="143">Branch unit</text>
+<path class="box" d="M444 186l22 14v80l-22 14z"/><path class="box" d="M520 184h60l52 30v52l-52 30h-60v-40l16-16-16-16z"/><text class="mid" x="586" y="245">ALU</text>
+<path class="wire" d="M418 240H442" marker-end="url(#pa)"/><path class="wire" d="M466 222H518" marker-end="url(#pa)"/><path class="wire" d="M466 262H518" marker-end="url(#pa)"/><path class="wire" d="M492 222V138H518" marker-end="url(#pa)"/><path class="wire" d="M632 240H646" marker-end="url(#pa)"/>
+<rect class="box" x="678" y="184" width="142" height="112"/><text class="mid" x="749" y="236">Data</text><text class="mid" x="749" y="255">memory</text>
+<path class="wire" d="M660 240H676" marker-end="url(#pa)"/><path class="wire" d="M820 240H834" marker-end="url(#pa)"/>
+<rect class="mine" x="864" y="198" width="132" height="84"/><text class="mid onb" x="930" y="236">Result</text><text class="mid onb" x="930" y="255">select</text><path class="wire" d="M848 240H862" marker-end="url(#pa)"/>
+<path class="wire" d="M576 112V62H25V168" marker-end="url(#pa)"/><text class="s" x="34" y="55">branch or jump target</text>
+<path class="hotw" d="M186 46V98" marker-end="url(#pb)" transform="translate(10 0)"/><path class="hotw" d="M412 46V98" marker-end="url(#pb)"/>
+<rect class="mine" x="492" y="346" width="140" height="42"/><text class="mid onb" x="562" y="372">Forwarding unit</text>
+<path class="hotw" d="M654 338V356H636" marker-end="url(#pb)"/><path class="hotw" d="M842 338V377H636" marker-end="url(#pb)"/><path class="hotw" d="M492 367H455V290" marker-end="url(#pb)"/>
+<text class="m b" x="668" y="354">from MEM</text><text class="m b" x="756" y="370">from WB</text>
+<path class="wire" d="M930 282V424H298V300" marker-end="url(#pa)"/><text class="s" x="308" y="416">write back to the register file</text>
+</svg>
+</div><div class="only-s"><svg class="dwg" viewBox="0 0 340 584" role="img" aria-label="Pipeline diagram. Fetch, decode, execute, memory and write back are separated by four pipeline registers. The hazard logic holds fetch and decode for a load-use hazard and flushes two instructions when execute takes a branch. The forwarding unit feeds results from the memory and write-back stages into execute. The write-back stage is my own work; the hazard logic, the forwarding unit and the top level were designed with one teammate.">
+<defs><marker id="pc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 1l9 4-9 4z"/></marker><marker id="pd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ahb" d="M0 1l9 4-9 4z"/></marker></defs>
+<rect class="mine" x="44" y="2" width="294" height="48"/><text class="h onb" x="58" y="22">Hazard logic</text><text class="s onb" x="58" y="40">holds on load-use, flushes on a branch</text>
+<path class="hotw" d="M322 50V157H304" marker-end="url(#pd)"/><path class="hotw" d="M322 156V279H304" marker-end="url(#pd)"/>
+<text class="h" x="44" y="78">Fetch</text><text class="h" x="44" y="191">Decode</text><text class="h" x="44" y="317">Execute</text><text class="h" x="44" y="466">Memory</text><text class="h" x="44" y="557">Write back</text>
+<rect class="reg" x="44" y="149" width="256" height="16"/><rect class="reg" x="44" y="271" width="256" height="16"/><rect class="reg" x="44" y="403" width="256" height="16"/><rect class="reg" x="44" y="500" width="256" height="16"/>
+<text class="m inv" x="52" y="161">IF/ID</text><text class="m inv" x="52" y="283">ID/EX</text><text class="m inv" x="52" y="415">EX/MEM</text><text class="m inv" x="52" y="512">MEM/WB</text>
+<rect class="box" x="44" y="88" width="52" height="42"/><text class="m mid" x="70" y="113">PC</text>
+<rect class="box" x="124" y="88" width="172" height="42"/><text class="mid" x="210" y="114">Instruction memory</text>
+<path class="wire" d="M96 109H120" marker-end="url(#pc)"/><path class="wire" d="M210 130V146" marker-end="url(#pc)"/>
+<rect class="box" x="44" y="202" width="120" height="48"/><text class="mid" x="104" y="222">Register file</text><text class="m mid" x="104" y="240">32 × 32 bits</text>
+<rect class="box" x="180" y="202" width="116" height="48"/><text class="mid" x="238" y="222">Control and</text><text class="mid" x="238" y="240">immediates</text>
+<path class="wire" d="M124 165V198" marker-end="url(#pc)"/><path class="wire" d="M238 165V198" marker-end="url(#pc)"/><path class="wire" d="M104 250V268" marker-end="url(#pc)"/><path class="wire" d="M238 250V268" marker-end="url(#pc)"/>
+<path class="box" d="M172 305H300L288 321H184Z"/><path class="box" d="M176 345H226L236 356L246 345H296L278 385H194Z"/><text class="mid" x="236" y="376">ALU</text>
+<rect class="box" x="44" y="345" width="104" height="40"/><text class="mid" x="96" y="370">Branch unit</text>
+<path class="wire" d="M236 287V302" marker-end="url(#pc)"/><path class="wire" d="M206 321V342" marker-end="url(#pc)"/><path class="wire" d="M266 321V342" marker-end="url(#pc)"/><path class="wire" d="M206 330H96V342" marker-end="url(#pc)"/><path class="wire" d="M236 385V400" marker-end="url(#pc)"/>
+<rect class="box" x="140" y="440" width="156" height="42"/><text class="mid" x="218" y="466">Data memory</text>
+<path class="wire" d="M236 419V436" marker-end="url(#pc)"/><path class="wire" d="M236 482V497" marker-end="url(#pc)"/>
+<rect class="mine" x="140" y="537" width="156" height="42"/><text class="mid onb" x="218" y="563">Result select</text><path class="wire" d="M236 516V533" marker-end="url(#pc)"/>
+<path class="wire" d="M44 365H21V109H40" marker-end="url(#pc)"/><text class="s mid" transform="translate(14 237) rotate(-90)">branch or jump target</text>
+<path class="wire" d="M140 570H32V226H40" marker-end="url(#pc)"/>
+<rect class="mine" x="312" y="334" width="26" height="184"/><text class="mid onb" transform="translate(330 426) rotate(-90)">Forwarding unit</text>
+<path class="hotw" d="M300 411H309" marker-end="url(#pd)"/><path class="hotw" d="M300 508H309" marker-end="url(#pd)"/><path class="hotw" d="M325 334V313H298" marker-end="url(#pd)"/>
+</svg>
+</div>
+        <figcaption>Blue blocks are the ones I worked on: write-back alone, the hazard logic and forwarding unit with a teammate.</figcaption>
+      </figure>
+    </section>
+
+    <section id="hazards">
+      <h2>Hazards</h2>
+      <p>Most dependencies cost nothing, because results are forwarded from later stages to the ALU inputs, the branch comparison and the store data. Two cases still cost time.</p>
+      <div class="t-wrap"><table class="tbl mid">
+        <thead><tr><th scope="col">Situation</th><th scope="col" class="c">What the core does</th><th scope="col" class="n">Cycles lost</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Result used by the next instruction</th><td class="c">Forwards it from the memory stage</td><td class="n">0</td></tr>
+          <tr><th scope="row">Result used two instructions later</th><td class="c">Forwards it from write-back</td><td class="n">0</td></tr>
+          <tr><th scope="row">Result used three instructions later</th><td class="c">Register file passes the new value straight to the read port</td><td class="n">0</td></tr>
+          <tr><th scope="row">Load followed at once by its user</th><td class="c">Holds fetch and decode, sends a bubble into execute</td><td class="n">1</td></tr>
+          <tr><th scope="row">Taken branch, JAL or JALR</th><td class="c">Resolves in execute, flushes the two younger instructions</td><td class="n">2</td></tr>
+        </tbody>
+      </table></div>
+      <figure>
+        <div class="only-l"><svg class="dwg hzc" viewBox="0 0 990 342" role="img" aria-label="Eight instructions against twelve clock cycles. The add waits one cycle for the load, three operands are forwarded into execute, and the two instructions after the taken branch are flushed"><defs><marker id="hz" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><path class="ahb" d="M0 1l9 4-9 4z"/></marker></defs><text class="s" x="0" y="16">Instruction</text><text class="m mid" x="229.0" y="16">0</text><text class="m mid" x="295.0" y="16">1</text><text class="m mid" x="361.0" y="16">2</text><text class="m mid" x="427.0" y="16">3</text><text class="m mid" x="493.0" y="16">4</text><text class="m mid" x="559.0" y="16">5</text><text class="m mid" x="625.0" y="16">6</text><text class="m mid" x="691.0" y="16">7</text><text class="m mid" x="757.0" y="16">8</text><text class="m mid" x="823.0" y="16">9</text><text class="m mid" x="889.0" y="16">10</text><text class="m mid" x="955.0" y="16">11</text><text class="m" x="0" y="58">lw x5, 0(x1)</text><line class="thin" x1="0" x2="990" y1="72" y2="72" style="stroke:var(--line)"/><text class="m" x="0" y="96">add x6, x5, x2</text><line class="thin" x1="0" x2="990" y1="110" y2="110" style="stroke:var(--line)"/><text class="m" x="0" y="134">sub x7, x6, x3</text><line class="thin" x1="0" x2="990" y1="148" y2="148" style="stroke:var(--line)"/><text class="m" x="0" y="172">beq x7, x0, +12</text><line class="thin" x1="0" x2="990" y1="186" y2="186" style="stroke:var(--line)"/><text class="m" x="0" y="210" style="fill:var(--ink-3)">or x8, x1, x2</text><line class="thin" x1="0" x2="990" y1="224" y2="224" style="stroke:var(--line)"/><text class="m" x="0" y="248" style="fill:var(--ink-3)">and x9, x1, x3</text><line class="thin" x1="0" x2="990" y1="262" y2="262" style="stroke:var(--line)"/><text class="m" x="0" y="286">sw x7, 4(x1)</text><line class="thin" x1="0" x2="990" y1="300" y2="300" style="stroke:var(--line)"/><text class="m" x="0" y="324">j +0</text><line class="thin" x1="0" x2="990" y1="338" y2="338" style="stroke:var(--line)"/><rect class="hz" x="199" y="39" width="60" height="28"/><text class="m mid hz-t" x="229.0" y="58">IF</text><rect class="hz" x="265" y="39" width="60" height="28"/><text class="m mid hz-t" x="295.0" y="58">ID</text><rect class="hz" x="331" y="39" width="60" height="28"/><text class="m mid hz-t" x="361.0" y="58">EX</text><rect class="hz" x="397" y="39" width="60" height="28"/><text class="m mid hz-t" x="427.0" y="58">MEM</text><rect class="hz-fwd" x="463" y="39" width="60" height="28"/><text class="m mid hz-fwd-t" x="493.0" y="58">WB</text><rect class="hz" x="265" y="77" width="60" height="28"/><text class="m mid hz-t" x="295.0" y="96">IF</text><rect class="hz" x="331" y="77" width="60" height="28"/><text class="m mid hz-t" x="361.0" y="96">ID</text><rect class="hz-held" x="397" y="77" width="60" height="28"/><text class="m mid hz-held-t" x="427.0" y="96">ID</text><rect class="hz-fwd" x="463" y="77" width="60" height="28"/><text class="m mid hz-fwd-t" x="493.0" y="96">EX</text><rect class="hz-fwd" x="529" y="77" width="60" height="28"/><text class="m mid hz-fwd-t" x="559.0" y="96">MEM</text><rect class="hz" x="595" y="77" width="60" height="28"/><text class="m mid hz-t" x="625.0" y="96">WB</text><rect class="hz" x="331" y="115" width="60" height="28"/><text class="m mid hz-t" x="361.0" y="134">IF</text><rect class="hz-held" x="397" y="115" width="60" height="28"/><text class="m mid hz-held-t" x="427.0" y="134">IF</text><rect class="hz" x="463" y="115" width="60" height="28"/><text class="m mid hz-t" x="493.0" y="134">ID</text><rect class="hz-fwd" x="529" y="115" width="60" height="28"/><text class="m mid hz-fwd-t" x="559.0" y="134">EX</text><rect class="hz-fwd" x="595" y="115" width="60" height="28"/><text class="m mid hz-fwd-t" x="625.0" y="134">MEM</text><rect class="hz" x="661" y="115" width="60" height="28"/><text class="m mid hz-t" x="691.0" y="134">WB</text><rect class="hz" x="463" y="153" width="60" height="28"/><text class="m mid hz-t" x="493.0" y="172">IF</text><rect class="hz" x="529" y="153" width="60" height="28"/><text class="m mid hz-t" x="559.0" y="172">ID</text><rect class="hz-fwd" x="595" y="153" width="60" height="28"/><text class="m mid hz-fwd-t" x="625.0" y="172">EX</text><rect class="hz" x="661" y="153" width="60" height="28"/><text class="m mid hz-t" x="691.0" y="172">MEM</text><rect class="hz" x="727" y="153" width="60" height="28"/><text class="m mid hz-t" x="757.0" y="172">WB</text><rect class="hz-dead" x="529" y="191" width="60" height="28"/><text class="m mid hz-dead-t" x="559.0" y="210">IF</text><rect class="hz-dead" x="595" y="191" width="60" height="28"/><text class="m mid hz-dead-t" x="625.0" y="210">ID</text><text class="s" x="666" y="210">flushed</text><rect class="hz-dead" x="595" y="229" width="60" height="28"/><text class="m mid hz-dead-t" x="625.0" y="248">IF</text><text class="s" x="666" y="248">flushed</text><rect class="hz" x="661" y="267" width="60" height="28"/><text class="m mid hz-t" x="691.0" y="286">IF</text><rect class="hz" x="727" y="267" width="60" height="28"/><text class="m mid hz-t" x="757.0" y="286">ID</text><rect class="hz" x="793" y="267" width="60" height="28"/><text class="m mid hz-t" x="823.0" y="286">EX</text><rect class="hz" x="859" y="267" width="60" height="28"/><text class="m mid hz-t" x="889.0" y="286">MEM</text><rect class="hz" x="925" y="267" width="60" height="28"/><text class="m mid hz-t" x="955.0" y="286">WB</text><rect class="hz" x="727" y="305" width="60" height="28"/><text class="m mid hz-t" x="757.0" y="324">IF</text><rect class="hz" x="793" y="305" width="60" height="28"/><text class="m mid hz-t" x="823.0" y="324">ID</text><rect class="hz" x="859" y="305" width="60" height="28"/><text class="m mid hz-t" x="889.0" y="324">EX</text><rect class="hz" x="925" y="305" width="60" height="28"/><text class="m mid hz-t" x="955.0" y="324">MEM</text><path class="hotw" d="M493.0 69V73" marker-end="url(#hz)"/><path class="hotw" d="M559.0 107V111" marker-end="url(#hz)"/><path class="hotw" d="M625.0 145V149" marker-end="url(#hz)"/></svg></div><div class="only-s"><svg class="dwg hzc hzs" viewBox="0 0 342.0 286" role="img" aria-label="Eight instructions against twelve clock cycles. The add waits one cycle for the load, three operands are forwarded into execute, and the two instructions after the taken branch are flushed"><defs><marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 1l9 4-9 4z"/></marker></defs><text class="s" x="0" y="16">Instruction</text><text class="m mid" x="104.25" y="16">0</text><text class="m mid" x="124.75" y="16">1</text><text class="m mid" x="145.25" y="16">2</text><text class="m mid" x="165.75" y="16">3</text><text class="m mid" x="186.25" y="16">4</text><text class="m mid" x="206.75" y="16">5</text><text class="m mid" x="227.25" y="16">6</text><text class="m mid" x="247.75" y="16">7</text><text class="m mid" x="268.25" y="16">8</text><text class="m mid" x="288.75" y="16">9</text><text class="m mid" x="309.25" y="16">10</text><text class="m mid" x="329.75" y="16">11</text><text class="m" x="0" y="47">lw x5, 0(x1)</text><line class="thin" x1="0" x2="342.0" y1="58" y2="58" style="stroke:var(--line)"/><text class="m" x="0" y="79">add x6, x5, x2</text><line class="thin" x1="0" x2="342.0" y1="90" y2="90" style="stroke:var(--line)"/><text class="m" x="0" y="111">sub x7, x6, x3</text><line class="thin" x1="0" x2="342.0" y1="122" y2="122" style="stroke:var(--line)"/><text class="m" x="0" y="143">beq x7, x0, +12</text><line class="thin" x1="0" x2="342.0" y1="154" y2="154" style="stroke:var(--line)"/><text class="m" x="0" y="175" style="fill:var(--ink-3)">or x8, x1, x2</text><line class="thin" x1="0" x2="342.0" y1="186" y2="186" style="stroke:var(--line)"/><text class="m" x="0" y="207" style="fill:var(--ink-3)">and x9, x1, x3</text><line class="thin" x1="0" x2="342.0" y1="218" y2="218" style="stroke:var(--line)"/><text class="m" x="0" y="239">sw x7, 4(x1)</text><line class="thin" x1="0" x2="342.0" y1="250" y2="250" style="stroke:var(--line)"/><text class="m" x="0" y="271">j +0</text><line class="thin" x1="0" x2="342.0" y1="282" y2="282" style="stroke:var(--line)"/><rect class="hz" x="94.75" y="31" width="19.0" height="22"/><text class="m mid hz-t" x="104.25" y="47">IF</text><rect class="hz" x="115.25" y="31" width="19.0" height="22"/><text class="m mid hz-t" x="124.75" y="47">ID</text><rect class="hz" x="135.75" y="31" width="19.0" height="22"/><text class="m mid hz-t" x="145.25" y="47">EX</text><rect class="hz" x="156.25" y="31" width="19.0" height="22"/><text class="m mid hz-t" x="165.75" y="47">MEM</text><rect class="hz-fwd" x="176.75" y="31" width="19.0" height="22"/><text class="m mid hz-fwd-t" x="186.25" y="47">WB</text><rect class="hz" x="115.25" y="63" width="19.0" height="22"/><text class="m mid hz-t" x="124.75" y="79">IF</text><rect class="hz" x="135.75" y="63" width="19.0" height="22"/><text class="m mid hz-t" x="145.25" y="79">ID</text><rect class="hz-held" x="156.25" y="63" width="19.0" height="22"/><text class="m mid hz-held-t" x="165.75" y="79">ID</text><rect class="hz-fwd" x="176.75" y="63" width="19.0" height="22"/><text class="m mid hz-fwd-t" x="186.25" y="79">EX</text><rect class="hz-fwd" x="197.25" y="63" width="19.0" height="22"/><text class="m mid hz-fwd-t" x="206.75" y="79">MEM</text><rect class="hz" x="217.75" y="63" width="19.0" height="22"/><text class="m mid hz-t" x="227.25" y="79">WB</text><rect class="hz" x="135.75" y="95" width="19.0" height="22"/><text class="m mid hz-t" x="145.25" y="111">IF</text><rect class="hz-held" x="156.25" y="95" width="19.0" height="22"/><text class="m mid hz-held-t" x="165.75" y="111">IF</text><rect class="hz" x="176.75" y="95" width="19.0" height="22"/><text class="m mid hz-t" x="186.25" y="111">ID</text><rect class="hz-fwd" x="197.25" y="95" width="19.0" height="22"/><text class="m mid hz-fwd-t" x="206.75" y="111">EX</text><rect class="hz-fwd" x="217.75" y="95" width="19.0" height="22"/><text class="m mid hz-fwd-t" x="227.25" y="111">MEM</text><rect class="hz" x="238.25" y="95" width="19.0" height="22"/><text class="m mid hz-t" x="247.75" y="111">WB</text><rect class="hz" x="176.75" y="127" width="19.0" height="22"/><text class="m mid hz-t" x="186.25" y="143">IF</text><rect class="hz" x="197.25" y="127" width="19.0" height="22"/><text class="m mid hz-t" x="206.75" y="143">ID</text><rect class="hz-fwd" x="217.75" y="127" width="19.0" height="22"/><text class="m mid hz-fwd-t" x="227.25" y="143">EX</text><rect class="hz" x="238.25" y="127" width="19.0" height="22"/><text class="m mid hz-t" x="247.75" y="143">MEM</text><rect class="hz" x="258.75" y="127" width="19.0" height="22"/><text class="m mid hz-t" x="268.25" y="143">WB</text><rect class="hz-dead" x="197.25" y="159" width="19.0" height="22"/><text class="m mid hz-dead-t" x="206.75" y="175">IF</text><rect class="hz-dead" x="217.75" y="159" width="19.0" height="22"/><text class="m mid hz-dead-t" x="227.25" y="175">ID</text><text class="s" x="245.5" y="175">flushed</text><rect class="hz-dead" x="217.75" y="191" width="19.0" height="22"/><text class="m mid hz-dead-t" x="227.25" y="207">IF</text><text class="s" x="245.5" y="207">flushed</text><rect class="hz" x="238.25" y="223" width="19.0" height="22"/><text class="m mid hz-t" x="247.75" y="239">IF</text><rect class="hz" x="258.75" y="223" width="19.0" height="22"/><text class="m mid hz-t" x="268.25" y="239">ID</text><rect class="hz" x="279.25" y="223" width="19.0" height="22"/><text class="m mid hz-t" x="288.75" y="239">EX</text><rect class="hz" x="299.75" y="223" width="19.0" height="22"/><text class="m mid hz-t" x="309.25" y="239">MEM</text><rect class="hz" x="320.25" y="223" width="19.0" height="22"/><text class="m mid hz-t" x="329.75" y="239">WB</text><rect class="hz" x="258.75" y="255" width="19.0" height="22"/><text class="m mid hz-t" x="268.25" y="271">IF</text><rect class="hz" x="279.25" y="255" width="19.0" height="22"/><text class="m mid hz-t" x="288.75" y="271">ID</text><rect class="hz" x="299.75" y="255" width="19.0" height="22"/><text class="m mid hz-t" x="309.25" y="271">EX</text><rect class="hz" x="320.25" y="255" width="19.0" height="22"/><text class="m mid hz-t" x="329.75" y="271">MEM</text><path class="hotw" d="M186.25 53V63" marker-end="url(#hy)"/><path class="hotw" d="M206.75 85V95" marker-end="url(#hy)"/><path class="hotw" d="M227.25 117V127" marker-end="url(#hy)"/></svg></div>
+        <figcaption>
+          <span class="key" style="margin-bottom:8px"><span><i class="fwd"></i>Operand forwarded</span><span><i class="held"></i>Held for the load</span><span><i class="dead"></i>Flushed</span></span>
+          The program from the waveform above, one row per instruction. The branch is taken because <code>x7</code> has just been computed as 0.
+        </figcaption>
+      </figure>
+      <h3>The two conditions</h3>
+      <pre class="code" tabindex="0"><span class="c">// The instruction in execute is a load,
+// and decode wants its result.</span>
+<span class="k">assign</span> load_use_hazard =
+  load_execute &amp;&amp; (rd_execute != 5'd0) &amp;&amp;
+  ((rd_execute == rs1_decode) ||
+   (rd_execute == rs2_decode));
+
+<span class="c">// JAL, a taken branch or JALR in execute.</span>
+<span class="k">assign</span> hazard_flush = next_sel_execute |
+  branch_result_execute | jalr_execute;</pre>
+    </section>
+
+    <section id="verification">
+      <h2>Verification</h2>
+      <p>Every bench loads a short program, runs it and compares registers and memory with the expected values. These are the results of running all of them again in December 2026 with Icarus Verilog, on the RTL that went onto the FPGA.</p>
+      <div class="t-wrap"><table class="tbl mid">
+        <thead><tr><th scope="col">Test</th><th scope="col" class="c">What it checks</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">All 37 instructions</th><td class="c">Result or target address of each one</td><td class="pass">Pass</td></tr>
+          <tr><th scope="row">One program per instruction class</th><td class="c">R, I, load, store, branch, JAL, JALR and U types</td><td class="pass">8 of 8 pass</td></tr>
+          <tr><th scope="row">Combined hazard program</th><td class="c">Forwarding, load-use, store data, wrong-path stores, flushes</td><td class="pass">25 of 25 checks</td></tr>
+          <tr><th scope="row">Directed hazard programs</th><td class="c">One hazard at a time</td><td class="pass">19 of 19 pass</td></tr>
+          <tr><th scope="row">Fibonacci, GCD, maximum, sort, sum</th><td class="c">Final registers and memory</td><td class="pass">5 of 5 pass</td></tr>
+          <tr><th scope="row">FPGA wrapper with the five-number sort</th><td class="c">Registers, memory and the LED value</td><td class="pass">11 of 11 checks</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">Two of the directed hazard programs have no ending and run on into the default program left in the instruction memory. They pass once a closing <code>jal x0, 0</code> is added.</p>
+      <details>
+        <summary>The waveform at the top of this page as a table</summary>
+        <div class="t-wrap"><table class="tbl"><thead><tr><th scope="col">Cycle</th><th scope="col">IF</th><th scope="col">ID</th><th scope="col">EX</th><th scope="col">MEM</th><th scope="col">WB</th><th scope="col">Forwarded</th><th scope="col">Written</th><th scope="col">Hazard</th></tr></thead><tbody><tr><th scope="row">0</th><td>lw x5, 0(x1)</td><td>sw x4, 0(x1)</td><td>li x4, 21</td><td>li x3, 26</td><td>li x2, 5</td><td></td><td>x2 = 5</td><td></td></tr><tr><th scope="row">1</th><td>add x6, x5, x2</td><td>lw x5, 0(x1)</td><td>sw x4, 0(x1)</td><td>li x4, 21</td><td>li x3, 26</td><td>x4 from MEM</td><td>x3 = 26</td><td></td></tr><tr><th scope="row">2</th><td>sub x7, x6, x3</td><td>add x6, x5, x2</td><td>lw x5, 0(x1)</td><td>sw x4, 0(x1)</td><td>li x4, 21</td><td></td><td>x4 = 21</td><td>stall</td></tr><tr><th scope="row">3</th><td>sub x7, x6, x3</td><td>add x6, x5, x2</td><td>bubble</td><td>lw x5, 0(x1)</td><td>sw x4, 0(x1)</td><td></td><td></td><td></td></tr><tr><th scope="row">4</th><td>beq x7, x0, +12</td><td>sub x7, x6, x3</td><td>add x6, x5, x2</td><td>bubble</td><td>lw x5, 0(x1)</td><td>x5 from WB</td><td>x5 = 21</td><td></td></tr><tr><th scope="row">5</th><td>or x8, x1, x2</td><td>beq x7, x0, +12</td><td>sub x7, x6, x3</td><td>add x6, x5, x2</td><td>bubble</td><td>x6 from MEM</td><td></td><td></td></tr><tr><th scope="row">6</th><td>and x9, x1, x3</td><td>or x8, x1, x2</td><td>beq x7, x0, +12</td><td>sub x7, x6, x3</td><td>add x6, x5, x2</td><td>x7 from MEM</td><td>x6 = 26</td><td>flush</td></tr><tr><th scope="row">7</th><td>sw x7, 4(x1)</td><td>bubble</td><td>bubble</td><td>beq x7, x0, +12</td><td>sub x7, x6, x3</td><td></td><td>x7 = 0</td><td></td></tr><tr><th scope="row">8</th><td>j +0</td><td>sw x7, 4(x1)</td><td>bubble</td><td>bubble</td><td>beq x7, x0, +12</td><td></td><td></td><td></td></tr><tr><th scope="row">9</th><td>bubble</td><td>j +0</td><td>sw x7, 4(x1)</td><td>bubble</td><td>bubble</td><td></td><td></td><td></td></tr><tr><th scope="row">10</th><td>bubble</td><td>bubble</td><td>j +0</td><td>sw x7, 4(x1)</td><td>bubble</td><td></td><td></td><td>flush</td></tr><tr><th scope="row">11</th><td>j +0</td><td>bubble</td><td>bubble</td><td>j +0</td><td>sw x7, 4(x1)</td><td></td><td></td><td></td></tr></tbody></table></div>
+      </details>
+    </section>
+
+    <section id="fpga">
+      <h2>FPGA</h2>
+      <p>On the Basys-3 the core runs a four-instruction program at 1 Hz, slow enough to watch each result arrive. The LEDs show the low four bits of <code>x1</code> to <code>x4</code>.</p>
+      <figure class="board">
+        <button type="button" class="zoom" aria-label="Enlarge: Basys-3 board running the core"><img src="../../assets/rv32i-board.webp" width="870" height="548" alt="Basys-3 board running the core. The sixteen LEDs read 1001 1110 1001 0101." loading="lazy" decoding="async"></button>
+        <div class="leds"><div><span class="mono">1001</span>x4 = 9</div><div><span class="mono">1110</span>x3 = 14</div><div><span class="mono">1001</span>x2 = 9</div><div><span class="mono">0101</span>x1 = 5</div></div>
+        <figcaption><code>x1 = 5</code> and <code>x2 = 9</code> are loaded, <code>x3</code> is their sum, and <code>x4 = x3 − x1</code>. The add and the subtract each use a result that has not been written back yet, so both depend on forwarding.</figcaption>
+      </figure>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">Artix-7 xc7a35t, after implementation</th><th scope="col" class="n">Used</th><th scope="col" class="n">Of the device</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Look-up tables, 128 of them as memory</th><td class="n">1,656</td><td class="n">7.96 %</td></tr>
+          <tr><th scope="row">Flip-flops</th><td class="n">1,534</td><td class="n">3.69 %</td></tr>
+          <tr><th scope="row">Block RAMs</th><td class="n">0</td><td class="n">0 %</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">Vivado 2024.2 utilisation report.</p>
+    </section>
+
+    <section id="asic">
+      <h2>Layout</h2>
+      <p>For the chip version we replaced the program memory with four hard-wired banks of 32 instructions, cut the data memory to 32 words, and wrapped the core in SCL <span class="nb">I/O</span> pads.</p>
+      <div class="figs-2">
+        <figure><button type="button" class="zoom dark-shot" aria-label="Enlarge: The placed and routed processor in Innovus, core in the middle and pads around it"><img src="../../assets/rv32i-innovus.webp" width="778" height="778" alt="The placed and routed processor in Innovus, core in the middle and pads around it" loading="lazy" decoding="async"></button><figcaption>Placed and routed in Innovus.</figcaption></figure>
+        <figure><button type="button" class="zoom dark-shot" aria-label="Enlarge: The final GDSII layout in Virtuoso with the pad ring"><img src="../../assets/rv32i-gds.webp" width="772" height="772" alt="The final GDSII layout in Virtuoso with the pad ring" loading="lazy" decoding="async"></button><figcaption>The GDSII opened in Virtuoso.</figcaption></figure>
+      </div>
+      <div class="t-wrap"><table class="tbl mid">
+        <thead><tr><th scope="col">SCL 180 nm, six metal layers</th><th scope="col" class="c">From</th><th scope="col" class="n">Value</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Standard cells</th><td class="c">Genus</td><td class="n">8,937</td></tr>
+          <tr><th scope="row">Flip-flops among them</th><td class="c">Genus</td><td class="n">2,692</td></tr>
+          <tr><th scope="row">Clock</th><td class="c">Genus constraint</td><td class="n">50 MHz</td></tr>
+          <tr><th scope="row">Worst setup slack at synthesis</th><td class="c">Genus, slow corner, with 1.5 ns of extra margin</td><td class="n">+1.2 ps</td></tr>
+          <tr><th scope="row">Worst setup slack after routing</th><td class="c">Innovus, slow corner</td><td class="n">+0.15 ns</td></tr>
+          <tr><th scope="row">Die</th><td class="c">Innovus</td><td class="n">1.94 × 1.94 mm</td></tr>
+          <tr><th scope="row">Design-rule violations</th><td class="c">Innovus, final check</td><td class="n">0</td></tr>
+          <tr><th scope="row">Power, by teammates</th><td class="c">Simulated switching activity</td><td class="n">about 24.2 mW</td></tr>
+        </tbody>
+      </table></div>
+      <figure>
+        <h3 style="margin-top:0">Where the area goes</h3>
+        <svg class="dwg ch fit" viewBox="0 0 620 276" role="img" aria-label="Share of synthesised area by block. The register file takes 31.5 percent, the data memory 28.0 percent and the pipeline registers 12.7 percent"><g class="r" data-tip="Register file: 119,732 of 379,586 area units"><rect class="hitb" x="0" y="4" width="620" height="30"/><text x="0" y="23" class="lab">Register file</text><path class="bar" d="M190 10h343.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-343.0z"/><text x="544.0" y="23" class="val">31.5 %</text></g><g class="r" data-tip="Data memory: 106,153 of 379,586 area units"><rect class="hitb" x="0" y="34" width="620" height="30"/><text x="0" y="53" class="lab">Data memory</text><path class="bar" d="M190 40h304.6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-304.6z"/><text x="505.6" y="53" class="val">28.0 %</text></g><g class="r" data-tip="I/O pads: 50,546 of 379,586 area units"><rect class="hitb" x="0" y="64" width="620" height="30"/><text x="0" y="83" class="lab">I/O pads</text><path class="bar" d="M190 70h143.1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-143.1z"/><text x="344.1" y="83" class="val">13.3 %</text></g><g class="r" data-tip="Pipeline registers: 48,379 of 379,586 area units"><rect class="hitb" x="0" y="94" width="620" height="30"/><text x="0" y="113" class="lab">Pipeline registers</text><path class="bar" d="M190 100h136.5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-136.5z"/><text x="337.5" y="113" class="val">12.7 %</text></g><g class="r" data-tip="ALU and execute: 18,859 of 379,586 area units"><rect class="hitb" x="0" y="124" width="620" height="30"/><text x="0" y="143" class="lab">ALU and execute</text><path class="bar" d="M190 130h51.9a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-51.9z"/><text x="252.9" y="143" class="val">5.0 %</text></g><g class="r" data-tip="Other stage logic: 15,259 of 379,586 area units"><rect class="hitb" x="0" y="154" width="620" height="30"/><text x="0" y="173" class="lab">Other stage logic</text><path class="bar" d="M190 160h40.9a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-40.9z"/><text x="241.9" y="173" class="val">4.0 %</text></g><g class="r" data-tip="Forwarding unit: 7,660 of 379,586 area units"><rect class="hitb" x="0" y="184" width="620" height="30"/><text x="0" y="203" class="lab">Forwarding unit</text><path class="bar" d="M190 190h19.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-19.0z"/><text x="220.0" y="203" class="val">2.0 %</text></g><g class="r" data-tip="Top-level logic: 7,505 of 379,586 area units"><rect class="hitb" x="0" y="214" width="620" height="30"/><text x="0" y="233" class="lab">Top-level logic</text><path class="bar" d="M190 220h19.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-19.0z"/><text x="220.0" y="233" class="val">2.0 %</text></g><g class="r" data-tip="Instruction memory: 5,492 of 379,586 area units"><rect class="hitb" x="0" y="244" width="620" height="30"/><text x="0" y="263" class="lab">Instruction memory</text><path class="bar" d="M190 250h12.4a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-12.4z"/><text x="213.4" y="263" class="val">1.4 %</text></g><line class="axis" x1="190" x2="190" y1="4" y2="274"/></svg>
+        <figcaption>Share of the synthesised area. The register file and the data memory are both built from flip-flops and take 59.5 % between them, which is the case for using SRAM macros next time.</figcaption>
+      </figure>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and next steps</h2>
+      <ul class="dots">
+        <li>The layout is not ready for fabrication. It passes the design-rule check built into Innovus. The foundry’s own rules were run once, in Calibre on a layout three days older, and listed 121 results in our part and at least 2,000 in the library’s pad cells. Layout-versus-schematic never completed, because the ground pins are named differently in the two netlists.</li>
+        <li>The layout was made from RTL with two faults that were found later. An instruction waiting out a load stall was lost, so only 23 of the 25 combined hazard checks passed, and a byte stored to the third byte of a word came out wrong. The <a href="https://github.com/Vignesh-GMAXX/RISCV-synth">corrected RTL</a> passes all 25 and still has to go back through the flow.</li>
+        <li>Directed tests only find what they look for. The byte-store fault turned up in random programs compared with a Python model in December 2026. So did a fault in the FPGA version, where a store or a branch right after a load also overwrites a register. The FPGA version still has both, and each takes one line to fix. The official <span class="nb">RISC-V</span> architectural tests would come next.</li>
+        <li>There are no interrupts, CSRs, caches or branch prediction. A predictor would recover most of the two cycles lost on each taken branch.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-emb" href="../../projects/debris-avoidance/"><span>Previous project</span><b>Debris-avoidance simulator</b></a><a class="k-rtl" href="../../projects/async-fifo/"><span>Next project</span><b>Asynchronous FIFO</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script><script src="../../assets/trace.js?v=bf7409a8" defer></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanowatt CMOS voltage reference in 180 nm: Govindu Vignesh</title>
+<meta name="description" content="A 754.8 mV voltage reference made only of MOSFETs, with 3.9 ppm/°C drift at 77 to 263 nW. Sizing by hand, four problems the 180 nm process caused, Monte Carlo and corners.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/voltage-reference/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nanowatt CMOS voltage reference in 180 nm: Govindu Vignesh">
+<meta property="og:description" content="A 754.8 mV voltage reference made only of MOSFETs, with 3.9 ppm/°C drift at 77 to 263 nW. Sizing by hand, four problems the 180 nm process caused, Monte Carlo and corners.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/voltage-reference/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"Nanowatt voltage reference","description":"A 754.8 mV voltage reference made only of MOSFETs, with 3.9 ppm/°C drift at 77 to 263 nW. Sizing by hand, four problems the 180 nm process caused, Monte Carlo and corners.","url":"https://vignesh-gmaxx.github.io/projects/voltage-reference/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"Nanowatt voltage reference","item":"https://vignesh-gmaxx.github.io/projects/voltage-reference/"}]}]}</script>
+</head>
+<body class="proj k-cir">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>Nanowatt voltage reference</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">A 755 mV reference with no resistors and no bipolar transistors. It drifts by 3.9 ppm/°C from −20 to 80 °C and draws <span class="nb">77 to 263 nW.</span></p>
+    </div>
+    <dl class="facts">
+      <dt>Where</dt><dd>Analog IC Design, IISc Bangalore</dd>
+      <dt>When</dt><dd>October to November 2026</dd>
+      <dt>Team</dt><dd>3 people. <a href="#mine">My part</a></dd>
+      <dt>Tools</dt><dd>Cadence Virtuoso and Spectre, gpdk180</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap">
+  <figure class="fig" style="margin-top:0">
+    <div class="panel"><div class="dwg-scroll wide" tabindex="0" role="group" aria-label="Circuit drawing, wider than a phone screen"><svg class="dwg ch" viewBox="4 -4 1106 530" role="img" aria-label="Schematic of the reference: a start-up circuit, a current source with an error amplifier and transistor MR1 as its resistor, and an output stage that stacks the gate-source voltages of M3 to M7"><path class="wire" d="M150 26H990M50 456H770M600 26V14M584 14H616M600 456V466M588 466H612M593 471H607M597 476H603"/><path class="hotw" d="M440 50H956"/><path class="wire" d="M50 220V50H440"/><path class="wire" d="M150 26V95M150 155V175M150 235V255M150 315V360M150 420V456M184 125H196V165H150M184 205H196V245H150M184 285H206V390H184M206 390H214M150 340H104V250H84M50 280V456"/><path class="wire" d="M150 95V114H159V136H150V155M164 114V136M172 125H184"/><circle class="wire" cx="168" cy="125" r="3.6"/><path class="wire" d="M150 175V194H159V216H150V235M164 194V216M172 205H184"/><circle class="wire" cx="168" cy="205" r="3.6"/><path class="wire" d="M150 255V274H159V296H150V315M164 274V296M172 285H184"/><circle class="wire" cx="168" cy="285" r="3.6"/><path class="wire" d="M150 360V379H159V401H150V420M164 379V401M164 390H184"/><path class="wire" d="M50 220V239H59V261H50V280M64 239V261M64 250H84"/><circle class="reg" cx="150" cy="165" r="3.4"/><circle class="reg" cx="150" cy="245" r="3.4"/><circle class="reg" cx="150" cy="340" r="3.4"/><circle class="reg" cx="206" cy="390" r="3.4"/><text class="m" x="219" y="394">VREF</text><text class="m end" x="138" y="129">M15</text><text class="m end" x="138" y="209">M16</text><text class="m end" x="138" y="289">M17</text><text class="m end" x="138" y="394">M18</text><text class="m end" x="38" y="254">M19</text><path class="hotw" d="M270 26V85M390 26V85M304 115H356M330 115V170H270M270 145V210M390 145V210M390 170H440V50M270 270V285H390V270M330 285V315M330 375V456M364 345H478V268H520M424 240H482V166H520M640 142H460V195H225V240H236"/><path class="hotw" d="M270 85V104H279V126H270V145M284 104V126M292 115H304"/><circle class="hotw" cx="288" cy="115" r="3.6"/><path class="hotw" d="M390 85V104H381V126H390V145M376 104V126M368 115H356"/><circle class="hotw" cx="372" cy="115" r="3.6"/><path class="hotw" d="M270 210V229H261V251H270V270M256 229V251M256 240H236"/><path class="hotw" d="M390 210V229H399V251H390V270M404 229V251M404 240H424"/><path class="hotw" d="M330 315V334H339V356H330V375M344 334V356M344 345H364"/><circle class="ahb" cx="330" cy="115" r="3.4"/><circle class="ahb" cx="270" cy="170" r="3.4"/><circle class="ahb" cx="390" cy="170" r="3.4"/><circle class="ahb" cx="440" cy="50" r="3.4"/><circle class="ahb" cx="330" cy="285" r="3.4"/><text class="m end" x="258" y="119">M10</text><text class="m" x="402" y="119">M11</text><text class="m" x="282" y="244">M12</text><text class="m end" x="378" y="244">M13</text><text class="m end" x="318" y="349">M14</text><path class="hotw" d="M520 26V70M640 26V70M520 130V190M640 130V190M520 250V290M640 250V290M520 350V456M640 350V370M640 430V456M520 166H580V220M554 220H606M520 268H580V320M554 320H606"/><path class="hotw" d="M520 70V89H511V111H520V130M506 89V111M498 100H486"/><circle class="hotw" cx="502" cy="100" r="3.6"/><path class="hotw" d="M640 70V89H631V111H640V130M626 89V111M618 100H606"/><circle class="hotw" cx="622" cy="100" r="3.6"/><path class="hotw" d="M770 70V89H761V111H770V130M756 89V111M748 100H736"/><circle class="hotw" cx="752" cy="100" r="3.6"/><path class="hotw" d="M880 70V89H871V111H880V130M866 89V111M858 100H846"/><circle class="hotw" cx="862" cy="100" r="3.6"/><path class="hotw" d="M990 70V89H981V111H990V130M976 89V111M968 100H956"/><circle class="hotw" cx="972" cy="100" r="3.6"/><path class="hotw" d="M486 100V50"/><circle class="ahb" cx="486" cy="50" r="3.4"/><path class="hotw" d="M606 100V50"/><circle class="ahb" cx="606" cy="50" r="3.4"/><path class="hotw" d="M736 100V50"/><circle class="ahb" cx="736" cy="50" r="3.4"/><path class="hotw" d="M846 100V50"/><circle class="ahb" cx="846" cy="50" r="3.4"/><path class="hotw" d="M956 100V50"/><path class="hotw" d="M520 190V209H529V231H520V250M534 209V231M534 220H554"/><path class="hotw" d="M640 190V209H631V231H640V250M626 209V231M626 220H606"/><path class="hotw" d="M520 290V309H529V331H520V350M534 309V331M534 320H554"/><path class="hotw" d="M640 290V309H631V331H640V350M626 309V331M626 320H606"/><path class="hotw" d="M640 370V389H649V411H640V430M654 389V411M654 400H674"/><circle class="ahb" cx="520" cy="166" r="3.4"/><circle class="ahb" cx="640" cy="142" r="3.4"/><circle class="ahb" cx="520" cy="268" r="3.4"/><circle class="ahb" cx="580" cy="220" r="3.4"/><circle class="ahb" cx="580" cy="320" r="3.4"/><text class="m end" x="508" y="224">M8</text><text class="m" x="652" y="224">M9</text><text class="m end" x="508" y="324">M1</text><text class="m" x="652" y="324">M2</text><text class="m end" x="628" y="404">MR1</text><path class="hotw" d="M770 26V70M880 26V70M990 26V70M770 130V190M880 130V190M990 130V290M770 250V290M880 250V290M770 350V456M770 160H725V320H736M725 220H736M880 160H835V320H846M835 220H846M990 160H945V320H956M770 270H820V372H880V350M880 270H930V372H990V350M990 250H1064M1040 250V400H674"/><path class="hotw" d="M770 190V209H761V231H770V250M756 209V231M756 220H736"/><path class="hotw" d="M770 290V309H761V331H770V350M756 309V331M756 320H736"/><path class="hotw" d="M880 190V209H871V231H880V250M866 209V231M866 220H846"/><path class="hotw" d="M880 290V309H871V331H880V350M866 309V331M866 320H846"/><path class="hotw" d="M990 290V309H981V331H990V350M976 309V331M976 320H956"/><circle class="ahb" cx="770" cy="160" r="3.4"/><circle class="ahb" cx="880" cy="160" r="3.4"/><circle class="ahb" cx="990" cy="160" r="3.4"/><circle class="ahb" cx="725" cy="220" r="3.4"/><circle class="ahb" cx="835" cy="220" r="3.4"/><circle class="ahb" cx="770" cy="270" r="3.4"/><circle class="ahb" cx="880" cy="270" r="3.4"/><circle class="ahb" cx="990" cy="250" r="3.4"/><circle class="ahb" cx="1040" cy="250" r="3.4"/><text class="m" x="782" y="224">M3</text><text class="m" x="782" y="324">M4</text><text class="m" x="892" y="224">M5</text><text class="m" x="892" y="324">M6</text><text class="m" x="1002" y="324">M7</text><text class="m b" x="1070" y="254">VREF</text><text class="m" x="624" y="18">VDD</text><text class="s" x="780" y="146">11 nA</text><text class="s" x="890" y="146">11 nA</text><text class="s" x="1000" y="146">11 nA</text><path class="thin" d="M34 500H214M226 500H690M712 500H1064"/><text class="s mid" x="124" y="520">Start-up</text><text class="s mid b" x="458" y="520">Current source and its error amplifier</text><text class="s mid b" x="888" y="520">Output stage</text></svg></div></div>
+    <figcaption>The two subcircuits I sized, in blue, and the start-up circuit. The topology is from Ueno, Hirose, Asai and Amemiya. Compensation capacitors are left out. <span class="only-s">Swipe sideways to see the rest of the drawing.</span></figcaption>
+  </figure>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#how">How it works</a><a href="#mine">My part</a><a href="#process">What 180 nm changed</a><a href="#results">Results</a><a href="#spread">Spread and corners</a><a href="#limits">Limits and next steps</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>Analog and mixed-signal blocks need a voltage that stays put when the temperature or the supply moves. The usual bandgap circuit relies on bipolar transistors and resistors, and at a few nanoamperes those resistors would have to be enormous.</p>
+      <p>In 2009 Ueno and others showed that MOSFETs below threshold can do the job alone. We took their circuit to a 180 nm process and chose every device type and size again, for 0.75 V, 15 ppm/°C and 300 nW over supplies from 1.2 to 2.5 V.</p>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>M1 and M2 carry the same current, but M2 is 100 times wider and needs less gate voltage. The difference grows in proportion to absolute temperature, and it drops across MR1.</li>
+        <li>MR1 is a transistor used as a resistor. It sets the current in every branch, about 11 nA.</li>
+        <li>M3 to M7 add and subtract five gate-source voltages. One threshold voltage survives, which falls with temperature, and so does a term set by the size ratios, which rises.</li>
+        <li>With the right ratio the two slopes cancel. What is left is the threshold voltage as it would be at absolute zero.</li>
+      </ol>
+    </section>
+
+    <section id="mine">
+      <h2>My part</h2>
+      <p>I sized the current source and the output stage by hand from the paper’s equations, and simulated each subcircuit alone until it did what the equations said. One teammate sized the start-up circuit. Another put the three together, adjusted the sizes where the full circuit needed it and ran the simulations below.</p>
+    </section>
+
+    <section id="process">
+      <h2>What 180 nm changed</h2>
+      <p>The paper’s ratios did not carry over, and fixing the first problem caused the other three.</p>
+      <div class="t-wrap"><table class="tbl stack">
+        <thead><tr><th scope="col">Problem</th><th scope="col">Cause</th><th scope="col">Fix</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><b>The output bends by 6.5 mV</b> and no ratio removes it: 91.6 ppm/°C</th><td class="c" data-l="Cause">The 1.8 V transistors themselves bend in weak inversion</td><td data-l="Fix">Thick-oxide transistors nearly everywhere. The bend drops to 0.3 mV.</td></tr>
+          <tr><th scope="row"><b>0.897 V</b> instead of 0.75 V</th><td class="c" data-l="Cause">Thick-oxide transistors have a higher threshold, and the output follows it</td><td data-l="Fix">M3 and M5 shortened to 1.5 µm, which raises their threshold and lowers the output to 0.755 V.</td></tr>
+          <tr><th scope="row"><b>No regulation below 1.34 V</b> at −20 °C</th><td class="c" data-l="Cause">Thick-oxide cascodes need too much gate voltage</td><td data-l="Fix">1.8 V transistors for M8 and M9 only, which never see more than 0.9 V. It now regulates from 1.09 V.</td></tr>
+          <tr><th scope="row"><b>No start at 1.2 V</b></th><td class="c" data-l="Cause">Two diode drops leave too little to turn on M19. With one diode removed, the circuit oscillates at 2.5 V</td><td data-l="Fix">A sweep of the diode width found a window that starts at both ends, in 0.5 to 1.2 ms.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="figs-2">
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Deviation of the output from a straight line over temperature, for four versions of the circuit"><img src="../../assets/vref-bow-fig.webp" width="946" height="742" alt="Deviation of the output from a straight line over temperature, for four versions of the circuit" loading="lazy" decoding="async"></button><figcaption>The bend, before and after. An ideal resistor in place of MR1 removes only a third of it, so the transistors had to change.</figcaption></figure>
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Settling time against the width of the start-up diodes at 1.2 and 2.5 V"><img src="../../assets/vref-startup-fig.webp" width="946" height="742" alt="Settling time against the width of the start-up diodes at 1.2 and 2.5 V" loading="lazy" decoding="async"></button><figcaption>Wider start-up diodes help at 1.2 V and hurt at 2.5 V. At 10 µm the circuit never settles.</figcaption></figure>
+      </div>
+      <h3>Trimming the slope</h3>
+      <p>M3 and M5 are built from many transistors in parallel, and their number sets the slope over temperature. Every ten more add about 1.7 mV and tilt the curve, and 420 gives the flattest one.</p>
+      <figure style="margin-top:20px;max-width:460px"><svg class="dwg ch" viewBox="0 0 420 156" role="img" aria-label="Temperature coefficient against the number of parallel transistors in M3 and M5. The lowest is 7.3 ppm/°C at 420"><g class="r" data-tip="400 in parallel: 18.5 ppm/°C, 751.45 mV at 27 °C"><rect class="hitb" x="0" y="4" width="420" height="30"/><text x="0" y="23" class="lab">400</text><path class="bar" d="M48 10h307.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-307.0z"/><text x="366.0" y="23" class="val">18.5</text></g><g class="r" data-tip="410 in parallel: 12.2 ppm/°C, 753.3 mV at 27 °C"><rect class="hitb" x="0" y="34" width="420" height="30"/><text x="0" y="53" class="lab">410</text><path class="bar" d="M48 40h201.4a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-201.4z"/><text x="260.4" y="53" class="val">12.2</text></g><g class="r" data-tip="420 in parallel: 7.3 ppm/°C, 755.11 mV at 27 °C"><rect class="hitb" x="0" y="64" width="420" height="30"/><text x="0" y="83" class="lab">420</text><path class="bar" d="M48 70h119.3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-119.3z"/><text x="178.3" y="83" class="val">7.3</text></g><g class="r" data-tip="430 in parallel: 9.1 ppm/°C, 756.86 mV at 27 °C"><rect class="hitb" x="0" y="94" width="420" height="30"/><text x="0" y="113" class="lab">430</text><path class="bar" d="M48 100h149.5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-149.5z"/><text x="208.5" y="113" class="val">9.1</text></g><g class="r" data-tip="440 in parallel: 16.1 ppm/°C, 758.57 mV at 27 °C"><rect class="hitb" x="0" y="124" width="420" height="30"/><text x="0" y="143" class="lab">440</text><path class="bar" d="M48 130h266.8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-266.8z"/><text x="325.8" y="143" class="val">16.1</text></g><line class="axis" x1="48" x2="48" y1="4" y2="154"/></svg><figcaption>Drift in ppm/°C against that number, at 1.8 V and before M8 and M9 were changed.</figcaption></figure>
+    </section>
+
+    <section id="results">
+      <h2>Results</h2>
+      <p>Simulated in Spectre at the typical process, over −20 to 80 °C unless a row says otherwise.</p>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">Quantity</th><th scope="col">Condition</th><th scope="col" class="n">Value</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Output</th><td class="c">27 °C</td><td class="n">754.8 mV</td></tr>
+          <tr><th scope="row">Drift</th><td class="c">1.5 to 2.5 V</td><td class="n">3.9 ppm/°C</td></tr>
+          <tr><th scope="row">Drift</th><td class="c">1.2 V</td><td class="n">8.0 ppm/°C</td></tr>
+          <tr><th scope="row">Power</th><td class="c">1.2 V</td><td class="n">77 to 81 nW</td></tr>
+          <tr><th scope="row">Power</th><td class="c">2.5 V</td><td class="n">179 to 263 nW</td></tr>
+          <tr><th scope="row">Line sensitivity</th><td class="c">1.4 to 2.5 V, 27 °C</td><td class="n">−9 ppm/V</td></tr>
+          <tr><th scope="row">Supply rejection</th><td class="c">100 Hz, 2 V, 1 pF load</td><td class="n">−49.6 dB</td></tr>
+          <tr><th scope="row">Start-up</th><td class="c">1.2 to 2.5 V, to within 1 mV</td><td class="n">0.5 to 1.2 ms</td></tr>
+          <tr><th scope="row">Noise</th><td class="c">0.1 to 10 Hz, 1 pF load</td><td class="n">0.81 mV rms</td></tr>
+        </tbody>
+      </table></div>
+      <div class="figs-2">
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Output voltage against temperature at five supplies"><img src="../../assets/vref-temp-fig.webp" width="946" height="742" alt="Output voltage against temperature at five supplies" loading="lazy" decoding="async"></button><figcaption>From 1.5 V up, the curves lie on top of each other. At 1.2 V the cold end runs out of headroom.</figcaption></figure>
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Power against temperature at five supplies with the 300 nW target"><img src="../../assets/vref-power-fig.webp" width="946" height="741" alt="Power against temperature at five supplies with the 300 nW target" loading="lazy" decoding="async"></button><figcaption>Power stays below 300 nW everywhere. At 2.5 V about 100 nW of it is standby current in the start-up branch.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="spread">
+      <h2>Spread and corners</h2>
+      <p>Over 200 Monte Carlo runs the output varies by 1.16 %, and 166 runs meet the drift target without any trimming.</p>
+      <figure><svg class="dwg ch fit wide" viewBox="0 0 620 246" role="img" aria-label="Histogram of the temperature coefficient over 200 Monte Carlo runs. 166 of them meet the target of 15 ppm/°C, and the worst is 31.3"><line class="axis" x1="34" x2="620" y1="218.0" y2="218.0"/><text x="26" y="222.0" text-anchor="end">0</text><line class="grid" x1="34" x2="620" y1="178.4" y2="178.4"/><text x="26" y="182.4" text-anchor="end">10</text><line class="grid" x1="34" x2="620" y1="138.8" y2="138.8"/><text x="26" y="142.8" text-anchor="end">20</text><line class="grid" x1="34" x2="620" y1="99.2" y2="99.2"/><text x="26" y="103.2" text-anchor="end">30</text><line class="grid" x1="34" x2="620" y1="59.6" y2="59.6"/><text x="26" y="63.6" text-anchor="end">40</text><line class="grid" x1="34" x2="620" y1="20.0" y2="20.0"/><text x="26" y="24.0" text-anchor="end">50</text><text x="34.0" y="237" text-anchor="middle">0</text><text x="115.4" y="237" text-anchor="middle">5</text><text x="196.9" y="237" text-anchor="middle">10</text><text x="278.3" y="237" text-anchor="middle">15</text><text x="359.7" y="237" text-anchor="middle">20</text><text x="441.1" y="237" text-anchor="middle">25</text><text x="522.6" y="237" text-anchor="middle">30</text><text x="604.0" y="237" text-anchor="middle">35</text><g class="r" data-tip="2.5 to 5 ppm/°C: 38 runs"><rect class="hitb" x="74.7" y="20" width="40.7" height="198"/><rect class="bar" x="75.7" y="67.5" width="38.7" height="150.5"/></g><g class="r" data-tip="5 to 7.5 ppm/°C: 44 runs"><rect class="hitb" x="115.4" y="20" width="40.7" height="198"/><rect class="bar" x="116.4" y="43.8" width="38.7" height="174.2"/></g><g class="r" data-tip="7.5 to 10 ppm/°C: 32 runs"><rect class="hitb" x="156.1" y="20" width="40.7" height="198"/><rect class="bar" x="157.1" y="91.3" width="38.7" height="126.7"/></g><g class="r" data-tip="10 to 12.5 ppm/°C: 21 runs"><rect class="hitb" x="196.9" y="20" width="40.7" height="198"/><rect class="bar" x="197.9" y="134.8" width="38.7" height="83.2"/></g><g class="r" data-tip="12.5 to 15 ppm/°C: 31 runs"><rect class="hitb" x="237.6" y="20" width="40.7" height="198"/><rect class="bar" x="238.6" y="95.2" width="38.7" height="122.8"/></g><g class="r" data-tip="15 to 17.5 ppm/°C: 10 runs"><rect class="hitb" x="278.3" y="20" width="40.7" height="198"/><rect class="bar off" x="279.3" y="178.4" width="38.7" height="39.6"/></g><g class="r" data-tip="17.5 to 20 ppm/°C: 9 runs"><rect class="hitb" x="319.0" y="20" width="40.7" height="198"/><rect class="bar off" x="320.0" y="182.4" width="38.7" height="35.6"/></g><g class="r" data-tip="20 to 22.5 ppm/°C: 8 runs"><rect class="hitb" x="359.7" y="20" width="40.7" height="198"/><rect class="bar off" x="360.7" y="186.3" width="38.7" height="31.7"/></g><g class="r" data-tip="22.5 to 25 ppm/°C: 4 runs"><rect class="hitb" x="400.4" y="20" width="40.7" height="198"/><rect class="bar off" x="401.4" y="202.2" width="38.7" height="15.8"/></g><g class="r" data-tip="25 to 27.5 ppm/°C: 1 run"><rect class="hitb" x="441.1" y="20" width="40.7" height="198"/><rect class="bar off" x="442.1" y="214.0" width="38.7" height="4.0"/></g><g class="r" data-tip="27.5 to 30 ppm/°C: 1 run"><rect class="hitb" x="481.9" y="20" width="40.7" height="198"/><rect class="bar off" x="482.9" y="214.0" width="38.7" height="4.0"/></g><g class="r" data-tip="30 to 32.5 ppm/°C: 1 run"><rect class="hitb" x="522.6" y="20" width="40.7" height="198"/><rect class="bar off" x="523.6" y="214.0" width="38.7" height="4.0"/></g><line class="goal" x1="278.3" x2="278.3" y1="4" y2="218.0"/><text class="lab" x="286.3" y="17">Target, 15 ppm/°C</text></svg><figcaption>Number of runs against the temperature coefficient in ppm/°C, with process and mismatch variation at 1.5 V.</figcaption></figure>
+      <p style="margin-top:28px">Eleven of 15 corner cases meet both the drift and the power target, including all five at 1.8 V.</p>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">NMOS and PMOS corner</th><th scope="col" class="n">1.2 V</th><th scope="col" class="n">1.8 V</th><th scope="col" class="n">2.5 V</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Typical</th><td class="n">8.0</td><td class="n">3.8</td><td class="n">3.8</td></tr>
+          <tr><th scope="row">Fast, fast</th><td class="n">10.9</td><td class="n">8.7</td><td class="n fail">55.8</td></tr>
+          <tr><th scope="row">Slow, slow</th><td class="n fail">199.8</td><td class="n">7.1</td><td class="n">7.3</td></tr>
+          <tr><th scope="row">Fast, slow</th><td class="n">9.1</td><td class="n">9.8</td><td class="n">9.9</td></tr>
+          <tr><th scope="row">Slow, fast</th><td class="n fail">118.6</td><td class="n">10.5</td><td class="n fail">15.7</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">Drift in ppm/°C. The four in colour miss a target. The two at 2.5 V also exceed 300 nW. The output itself follows the NMOS threshold, from 692 mV at the fast corners to 815 mV at the slow ones, as it does in the paper.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and next steps</h2>
+      <ul class="dots">
+        <li>With a slow NMOS the circuit runs out of headroom at 1.2 V and −20 °C. That corner needs a higher minimum supply.</li>
+        <li>With a fast PMOS at 2.5 V the start-up branch probably keeps pushing current into the loop. A stronger M18 or a weaker M17 should cure it, but we have not yet confirmed the cause.</li>
+        <li>With only 11 nA of bias, supply rejection falls to −16.5 dB at 10 kHz.</li>
+        <li>The process kit does not seem to model mismatch between thick-oxide transistors, so the real spread would be wider.</li>
+        <li>There is no loop-gain analysis and no layout yet.</li>
+      </ul>
+      <p class="src" style="margin-top:22px">Original circuit: K. Ueno, T. Hirose, T. Asai and Y. Amemiya, <a href="https://doi.org/10.1109/JSSC.2009.2021922">A 300 nW, 15 ppm/°C, 20 ppm/V CMOS voltage reference circuit consisting of subthreshold MOSFETs</a>, IEEE Journal of Solid-State Circuits 44, 2009.</p>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-cir" href="../../projects/rram-nvsram/"><span>Previous project</span><b>RRAM non-volatile SRAM</b></a><a class="k-cir" href="../../projects/finfet-process/"><span>Next project</span><b>FinFET process flow</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supply-droop monitor in 45 nm: Govindu Vignesh</title>
+<meta name="description" content="An all-digital monitor that flags 5, 10 and 15 % dips on a 1 V supply within 4.5 ns. Full-custom 45 nm layout, simulated after extraction, with a calibration block that removes false alarms.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/droop-monitor/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Supply-droop monitor in 45 nm: Govindu Vignesh">
+<meta property="og:description" content="An all-digital monitor that flags 5, 10 and 15 % dips on a 1 V supply within 4.5 ns. Full-custom 45 nm layout, simulated after extraction, with a calibration block that removes false alarms.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/droop-monitor/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"Supply-droop monitor","description":"An all-digital monitor that flags 5, 10 and 15 % dips on a 1 V supply within 4.5 ns. Full-custom 45 nm layout, simulated after extraction, with a calibration block that removes false alarms.","url":"https://vignesh-gmaxx.github.io/projects/droop-monitor/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"Supply-droop monitor","item":"https://vignesh-gmaxx.github.io/projects/droop-monitor/"}]}]}</script>
+</head>
+<body class="proj k-cir">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>Supply-droop monitor</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">An all-digital sensor that flags 5, 10 and 15 % dips on a 1 V supply within 4.5 ns, drawn transistor by transistor in a generic 45 nm process.</p>
+      <p class="acts"><a class="btn btn-1" href="https://github.com/Vignesh-GMAXX/DVM-Supply-Droop-Detector"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2"/></svg>Report, data and scripts</a></p>
+    </div>
+    <dl class="facts">
+      <dt>Where</dt><dd>Digital VLSI, IISc Bangalore</dd>
+      <dt>When</dt><dd>August to November 2026</dd>
+      <dt>Team</dt><dd>2 people, with Krish Patel</dd>
+      <dt>Tools</dt><dd>Cadence Virtuoso, Spectre and Assura, gpdk045, <span class="nb">Verilog-A</span>, Python</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap" data-tabs>
+  <div role="tablist" aria-label="Droop depth">
+    <button type="button" role="tab" id="t-15" aria-controls="p-15">15 % droop</button>
+    <button type="button" role="tab" id="t-10" aria-controls="p-10">10 % droop</button>
+    <button type="button" role="tab" id="t-5" aria-controls="p-5">5 % droop</button>
+  </div>
+  <div role="tabpanel" id="p-15" aria-labelledby="t-15"><div class="trace trace-panel" data-trace="droop15" data-at="87"><div class=""><div class="trace-port"></div></div><div class="trace-ctl"><button type="button" class="t-btn" data-act="prev" aria-label="Previous event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></button><button type="button" class="t-btn" data-act="next" aria-label="Next event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button><div class="t-range"><input type="range" min="0" value="87" step="1" aria-label="Time in the 15 % droop"></div></div><p class="trace-note"><b data-out="when"></b><span data-out="note"></span></p><noscript><p>The waveform viewer needs JavaScript. The same signals are described in a table further down.</p></noscript></div><script type="application/json" id="trace-droop15">{"unit":"ns","t0":6.0,"t1":34.0,"step":0.1,"tick":4,"rows":[{"g":"Supply","n":"VDD, volts","k":"ana","lo":0.84,"hi":1.004,"ref":[0.95,0.9,0.85],"w":[[6.0,1.0],[6.1,1.0],[6.2,1.0],[6.3,1.0],[6.4,1.0],[6.5,1.0],[6.6,1.0],[6.7,1.0],[6.8,1.0],[6.9,1.0],[7.0,1.0],[7.1,1.0],[7.2,1.0],[7.3,1.0],[7.4,1.0],[7.5,1.0],[7.6,1.0],[7.7,1.0],[7.8,1.0],[7.9,1.0],[8.0,1.0],[8.1,1.0],[8.2,1.0],[8.3,1.0],[8.4,1.0],[8.5,1.0],[8.6,1.0],[8.7,1.0],[8.8,1.0],[8.9,1.0],[9.0,1.0],[9.1,1.0],[9.2,1.0],[9.3,1.0],[9.4,1.0],[9.5,1.0],[9.6,1.0],[9.7,1.0],[9.8,1.0],[9.9,1.0],[10.0,0.9991],[10.1,0.9963],[10.2,0.9918],[10.3,0.9857],[10.4,0.978],[10.5,0.9691],[10.6,0.959],[10.7,0.9482],[10.8,0.9367],[10.9,0.925],[11.0,0.9133],[11.1,0.9018],[11.2,0.891],[11.3,0.8809],[11.4,0.872],[11.5,0.8643],[11.6,0.8582],[11.7,0.8537],[11.8,0.8509],[11.9,0.85],[12.0,0.85],[12.1,0.85],[12.2,0.85],[12.3,0.85],[12.4,0.85],[12.5,0.85],[12.6,0.85],[12.7,0.85],[12.8,0.85],[12.9,0.85],[13.0,0.85],[13.1,0.85],[13.2,0.85],[13.3,0.85],[13.4,0.85],[13.5,0.85],[13.6,0.85],[13.7,0.85],[13.8,0.85],[13.9,0.85],[14.0,0.85],[14.1,0.85],[14.2,0.85],[14.3,0.85],[14.4,0.85],[14.5,0.85],[14.6,0.85],[14.7,0.85],[14.8,0.85],[14.9,0.85],[15.0,0.85],[15.1,0.85],[15.2,0.85],[15.3,0.85],[15.4,0.85],[15.5,0.85],[15.6,0.85],[15.7,0.85],[15.8,0.85],[15.9,0.85],[16.0,0.85],[16.1,0.85],[16.2,0.85],[16.3,0.85],[16.4,0.85],[16.5,0.85],[16.6,0.85],[16.7,0.85],[16.8,0.85],[16.9,0.85],[17.0,0.85],[17.1,0.85],[17.2,0.85],[17.3,0.85],[17.4,0.85],[17.5,0.85],[17.6,0.85],[17.7,0.85],[17.8,0.85],[17.9,0.85],[18.0,0.85],[18.1,0.85],[18.2,0.85],[18.3,0.85],[18.4,0.85],[18.5,0.85],[18.6,0.85],[18.7,0.85],[18.8,0.85],[18.9,0.85],[19.0,0.85],[19.1,0.85],[19.2,0.85],[19.3,0.85],[19.4,0.85],[19.5,0.85],[19.6,0.85],[19.7,0.85],[19.8,0.85],[19.9,0.85],[20.0,0.85],[20.1,0.85],[20.2,0.85],[20.3,0.85],[20.4,0.85],[20.5,0.85],[20.6,0.85],[20.7,0.85],[20.8,0.85],[20.9,0.85],[21.0,0.85],[21.1,0.85],[21.2,0.85],[21.3,0.85],[21.4,0.85],[21.5,0.85],[21.6,0.85],[21.7,0.85],[21.8,0.85],[21.9,0.85],[22.0,0.8501],[22.1,0.8506],[22.2,0.8513],[22.3,0.8524],[22.4,0.8537],[22.5,0.8553],[22.6,0.8571],[22.7,0.8593],[22.8,0.8617],[22.9,0.8643],[23.0,0.8672],[23.1,0.8703],[23.2,0.8737],[23.3,0.8772],[23.4,0.8809],[23.5,0.8848],[23.6,0.8889],[23.7,0.8931],[23.8,0.8974],[23.9,0.9018],[24.0,0.9063],[24.1,0.9109],[24.2,0.9156],[24.3,0.9203],[24.4,0.925],[24.5,0.9297],[24.6,0.9344],[24.7,0.9391],[24.8,0.9437],[24.9,0.9482],[25.0,0.9526],[25.1,0.9569],[25.2,0.9611],[25.3,0.9652],[25.4,0.9691],[25.5,0.9728],[25.6,0.9763],[25.7,0.9797],[25.8,0.9828],[25.9,0.9857],[26.0,0.9883],[26.1,0.9907],[26.2,0.9929],[26.3,0.9947],[26.4,0.9963],[26.5,0.9976],[26.6,0.9987],[26.7,0.9994],[26.8,0.9999],[26.9,1.0],[27.0,1.0],[27.1,1.0],[27.2,1.0],[27.3,1.0],[27.4,1.0],[27.5,1.0],[27.6,1.0],[27.7,1.0],[27.8,1.0],[27.9,1.0],[28.0,1.0],[28.1,1.0],[28.2,1.0],[28.3,1.0],[28.4,1.0],[28.5,1.0],[28.6,1.0],[28.7,1.0],[28.8,1.0],[28.9,1.0],[29.0,1.0],[29.1,1.0],[29.2,1.0],[29.3,1.0],[29.4,1.0],[29.5,1.0],[29.6,1.0],[29.7,1.0],[29.8,1.0],[29.9,1.0],[30.0,1.0],[30.1,1.0],[30.2,1.0],[30.3,1.0],[30.4,1.0],[30.5,1.0],[30.6,1.0],[30.7,1.0],[30.8,1.0],[30.9,1.0],[31.0,1.0],[31.1,1.0],[31.2,1.0],[31.3,1.0],[31.4,1.0],[31.5,1.0],[31.6,1.0],[31.7,1.0],[31.8,1.0],[31.9,1.0],[32.0,1.0],[32.1,1.0],[32.2,1.0],[32.3,1.0],[32.4,1.0],[32.5,1.0],[32.6,1.0],[32.7,1.0],[32.8,1.0],[32.9,1.0],[33.0,1.0],[33.1,1.0],[33.2,1.0],[33.3,1.0],[33.4,1.0],[33.5,1.0],[33.6,1.0],[33.7,1.0],[33.8,1.0],[33.9,1.0],[34.0,1.0]]},{"g":"Measurement","n":"CLK","k":"bit","w":[[6.0,0],[6.26,1],[6.88,0],[7.51,1],[8.13,0],[8.76,1],[9.38,0],[10.0,1],[10.63,0],[11.25,1],[11.88,0],[12.5,1],[13.13,0],[13.75,1],[14.38,0],[15.0,1],[15.64,0],[16.25,1],[16.88,0],[17.5,1],[18.14,0],[18.75,1],[19.38,0],[20.0,1],[20.63,0],[21.25,1],[21.88,0],[22.5,1],[23.13,0],[23.75,1],[24.38,0],[25.0,1],[25.63,0],[26.25,1],[26.88,0],[27.51,1],[28.13,0],[28.75,1],[29.38,0],[30.01,1],[30.63,0],[31.26,1],[31.88,0],[32.51,1],[33.13,0],[33.76,1]]},{"g":"Measurement","n":"latches open","k":"bit","w":[[6.0,1],[6.6,0],[7.82,1],[9.1,0],[10.33,1],[11.78,0],[13.0,1],[14.3,0],[15.5,1],[16.8,0],[18.0,1],[19.3,0],[20.5,1],[21.8,0],[22.98,1],[24.2,0],[25.35,1],[26.6,0],[27.82,1],[29.1,0],[30.32,1],[31.6,0],[32.82,1]]},{"g":"Measurement","n":"stages reached","k":"bus","w":[[6.0,"20"],[11.78,"16"],[14.3,"9"],[24.2,"10"],[26.6,"18"],[29.1,"20"]]},{"g":"Flags","n":"5 % droop","k":"bit","w":[[6.0,0],[12.18,1],[27.09,0]]},{"g":"Flags","n":"10 % droop","k":"bit","w":[[6.0,0],[14.67,1],[27.09,0]]},{"g":"Flags","n":"15 % droop","k":"bit","w":[[6.0,0],[14.67,1],[24.64,0]]}],"notes":[[6.0,"The supply is at 1.00 V. Every 2.5 ns the latches open, an edge runs down the chain, and it passes 20 stages before they close."],[10.0,"The supply starts to fall and is 15 % down after 2 ns."],[11.8,"The first window already catches part of the droop: 16 stages."],[12.2,"The 5 % flag rises 1.95 ns after the droop began."],[14.3,"The next window sees the full droop: 9 stages."],[14.7,"The 10 % and 15 % flags rise, 4.45 ns after the droop began."],[22.0,"The supply starts to recover."],[24.7,"The 15 % flag clears."],[27.1,"The other two clear."]],"phases":[]}</script></div>
+  <div role="tabpanel" id="p-10" aria-labelledby="t-10"><div class="trace trace-panel" data-trace="droop10" data-at="87"><div class=""><div class="trace-port"></div></div><div class="trace-ctl"><button type="button" class="t-btn" data-act="prev" aria-label="Previous event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></button><button type="button" class="t-btn" data-act="next" aria-label="Next event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button><div class="t-range"><input type="range" min="0" value="87" step="1" aria-label="Time in the 10 % droop"></div></div><p class="trace-note"><b data-out="when"></b><span data-out="note"></span></p><noscript><p>The waveform viewer needs JavaScript. The same signals are described in a table further down.</p></noscript></div><script type="application/json" id="trace-droop10">{"unit":"ns","t0":6.0,"t1":34.0,"step":0.1,"tick":4,"rows":[{"g":"Supply","n":"VDD, volts","k":"ana","lo":0.84,"hi":1.004,"ref":[0.95,0.9,0.85],"w":[[6.0,1.0],[6.1,1.0],[6.2,1.0],[6.3,1.0],[6.4,1.0],[6.5,1.0],[6.6,1.0],[6.7,1.0],[6.8,1.0],[6.9,1.0],[7.0,1.0],[7.1,1.0],[7.2,1.0],[7.3,1.0],[7.4,1.0],[7.5,1.0],[7.6,1.0],[7.7,1.0],[7.8,1.0],[7.9,1.0],[8.0,1.0],[8.1,1.0],[8.2,1.0],[8.3,1.0],[8.4,1.0],[8.5,1.0],[8.6,1.0],[8.7,1.0],[8.8,1.0],[8.9,1.0],[9.0,1.0],[9.1,1.0],[9.2,1.0],[9.3,1.0],[9.4,1.0],[9.5,1.0],[9.6,1.0],[9.7,1.0],[9.8,1.0],[9.9,1.0],[10.0,0.9994],[10.1,0.9976],[10.2,0.9946],[10.3,0.9905],[10.4,0.9854],[10.5,0.9794],[10.6,0.9727],[10.7,0.9655],[10.8,0.9578],[10.9,0.95],[11.0,0.9422],[11.1,0.9345],[11.2,0.9273],[11.3,0.9206],[11.4,0.9146],[11.5,0.9095],[11.6,0.9054],[11.7,0.9024],[11.8,0.9006],[11.9,0.9],[12.0,0.9],[12.1,0.9],[12.2,0.9],[12.3,0.9],[12.4,0.9],[12.5,0.9],[12.6,0.9],[12.7,0.9],[12.8,0.9],[12.9,0.9],[13.0,0.9],[13.1,0.9],[13.2,0.9],[13.3,0.9],[13.4,0.9],[13.5,0.9],[13.6,0.9],[13.7,0.9],[13.8,0.9],[13.9,0.9],[14.0,0.9],[14.1,0.9],[14.2,0.9],[14.3,0.9],[14.4,0.9],[14.5,0.9],[14.6,0.9],[14.7,0.9],[14.8,0.9],[14.9,0.9],[15.0,0.9],[15.1,0.9],[15.2,0.9],[15.3,0.9],[15.4,0.9],[15.5,0.9],[15.6,0.9],[15.7,0.9],[15.8,0.9],[15.9,0.9],[16.0,0.9],[16.1,0.9],[16.2,0.9],[16.3,0.9],[16.4,0.9],[16.5,0.9],[16.6,0.9],[16.7,0.9],[16.8,0.9],[16.9,0.9],[17.0,0.9],[17.1,0.9],[17.2,0.9],[17.3,0.9],[17.4,0.9],[17.5,0.9],[17.6,0.9],[17.7,0.9],[17.8,0.9],[17.9,0.9],[18.0,0.9],[18.1,0.9],[18.2,0.9],[18.3,0.9],[18.4,0.9],[18.5,0.9],[18.6,0.9],[18.7,0.9],[18.8,0.9],[18.9,0.9],[19.0,0.9],[19.1,0.9],[19.2,0.9],[19.3,0.9],[19.4,0.9],[19.5,0.9],[19.6,0.9],[19.7,0.9],[19.8,0.9],[19.9,0.9],[20.0,0.9],[20.1,0.9],[20.2,0.9],[20.3,0.9],[20.4,0.9],[20.5,0.9],[20.6,0.9],[20.7,0.9],[20.8,0.9],[20.9,0.9],[21.0,0.9],[21.1,0.9],[21.2,0.9],[21.3,0.9],[21.4,0.9],[21.5,0.9],[21.6,0.9],[21.7,0.9],[21.8,0.9],[21.9,0.9],[22.0,0.9001],[22.1,0.9004],[22.2,0.9009],[22.3,0.9016],[22.4,0.9024],[22.5,0.9035],[22.6,0.9048],[22.7,0.9062],[22.8,0.9078],[22.9,0.9095],[23.0,0.9115],[23.1,0.9136],[23.2,0.9158],[23.3,0.9181],[23.4,0.9206],[23.5,0.9232],[23.6,0.9259],[23.7,0.9287],[23.8,0.9316],[23.9,0.9345],[24.0,0.9376],[24.1,0.9406],[24.2,0.9437],[24.3,0.9469],[24.4,0.95],[24.5,0.9531],[24.6,0.9563],[24.7,0.9594],[24.8,0.9624],[24.9,0.9655],[25.0,0.9684],[25.1,0.9713],[25.2,0.9741],[25.3,0.9768],[25.4,0.9794],[25.5,0.9819],[25.6,0.9842],[25.7,0.9864],[25.8,0.9885],[25.9,0.9905],[26.0,0.9922],[26.1,0.9938],[26.2,0.9952],[26.3,0.9965],[26.4,0.9976],[26.5,0.9984],[26.6,0.9991],[26.7,0.9996],[26.8,0.9999],[26.9,1.0],[27.0,1.0],[27.1,1.0],[27.2,1.0],[27.3,1.0],[27.4,1.0],[27.5,1.0],[27.6,1.0],[27.7,1.0],[27.8,1.0],[27.9,1.0],[28.0,1.0],[28.1,1.0],[28.2,1.0],[28.3,1.0],[28.4,1.0],[28.5,1.0],[28.6,1.0],[28.7,1.0],[28.8,1.0],[28.9,1.0],[29.0,1.0],[29.1,1.0],[29.2,1.0],[29.3,1.0],[29.4,1.0],[29.5,1.0],[29.6,1.0],[29.7,1.0],[29.8,1.0],[29.9,1.0],[30.0,1.0],[30.1,1.0],[30.2,1.0],[30.3,1.0],[30.4,1.0],[30.5,1.0],[30.6,1.0],[30.7,1.0],[30.8,1.0],[30.9,1.0],[31.0,1.0],[31.1,1.0],[31.2,1.0],[31.3,1.0],[31.4,1.0],[31.5,1.0],[31.6,1.0],[31.7,1.0],[31.8,1.0],[31.9,1.0],[32.0,1.0],[32.1,1.0],[32.2,1.0],[32.3,1.0],[32.4,1.0],[32.5,1.0],[32.6,1.0],[32.7,1.0],[32.8,1.0],[32.9,1.0],[33.0,1.0],[33.1,1.0],[33.2,1.0],[33.3,1.0],[33.4,1.0],[33.5,1.0],[33.6,1.0],[33.7,1.0],[33.8,1.0],[33.9,1.0],[34.0,1.0]]},{"g":"Measurement","n":"CLK","k":"bit","w":[[6.0,0],[6.26,1],[6.88,0],[7.51,1],[8.13,0],[8.76,1],[9.38,0],[10.0,1],[10.63,0],[11.25,1],[11.88,0],[12.5,1],[13.13,0],[13.75,1],[14.38,0],[15.0,1],[15.64,0],[16.25,1],[16.88,0],[17.5,1],[18.14,0],[18.75,1],[19.38,0],[20.0,1],[20.63,0],[21.25,1],[21.88,0],[22.5,1],[23.13,0],[23.75,1],[24.38,0],[25.0,1],[25.63,0],[26.25,1],[26.88,0],[27.51,1],[28.13,0],[28.75,1],[29.38,0],[30.01,1],[30.63,0],[31.26,1],[31.88,0],[32.51,1],[33.13,0],[33.76,1]]},{"g":"Measurement","n":"latches open","k":"bit","w":[[6.0,1],[6.6,0],[7.82,1],[9.1,0],[10.33,1],[11.7,0],[12.92,1],[14.21,0],[15.42,1],[16.71,0],[17.92,1],[19.21,0],[20.42,1],[21.71,0],[22.91,1],[24.16,0],[25.34,1],[26.6,0],[27.82,1],[29.1,0],[30.32,1],[31.6,0],[32.82,1]]},{"g":"Measurement","n":"stages reached","k":"bus","w":[[6.0,"20"],[11.7,"18"],[14.21,"12"],[24.16,"14"],[26.6,"19"],[29.1,"20"]]},{"g":"Flags","n":"5 % droop","k":"bit","w":[[6.0,0],[14.62,1],[27.09,0]]},{"g":"Flags","n":"10 % droop","k":"bit","w":[[6.0,0],[14.62,1],[24.62,0]]},{"g":"Flags","n":"15 % droop","k":"bit","w":[[6.0,0]]}],"notes":[[6.0,"The supply is at 1.00 V. Every 2.5 ns the latches open, an edge runs down the chain, and it passes 20 stages before they close."],[10.0,"The supply starts to fall and is 10 % down after 2 ns."],[11.7,"The first reading after the droop began: 18 stages, not yet low enough for a flag."],[14.3,"The next window sees the full droop: 12 stages."],[14.7,"The 5 % and 10 % flags rise together, 4.3 ns after the droop began."],[22.0,"The supply starts to recover."],[24.7,"The reading has climbed to 14 and the 10 % flag clears."],[27.1,"The 5 % flag clears."]],"phases":[]}</script></div>
+  <div role="tabpanel" id="p-5" aria-labelledby="t-5"><div class="trace trace-panel" data-trace="droop5" data-at="86"><div class=""><div class="trace-port"></div></div><div class="trace-ctl"><button type="button" class="t-btn" data-act="prev" aria-label="Previous event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></button><button type="button" class="t-btn" data-act="next" aria-label="Next event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button><div class="t-range"><input type="range" min="0" value="86" step="1" aria-label="Time in the 5 % droop"></div></div><p class="trace-note"><b data-out="when"></b><span data-out="note"></span></p><noscript><p>The waveform viewer needs JavaScript. The same signals are described in a table further down.</p></noscript></div><script type="application/json" id="trace-droop5">{"unit":"ns","t0":6.0,"t1":34.0,"step":0.1,"tick":4,"rows":[{"g":"Supply","n":"VDD, volts","k":"ana","lo":0.84,"hi":1.004,"ref":[0.95,0.9,0.85],"w":[[6.0,1.0],[6.1,1.0],[6.2,1.0],[6.3,1.0],[6.4,1.0],[6.5,1.0],[6.6,1.0],[6.7,1.0],[6.8,1.0],[6.9,1.0],[7.0,1.0],[7.1,1.0],[7.2,1.0],[7.3,1.0],[7.4,1.0],[7.5,1.0],[7.6,1.0],[7.7,1.0],[7.8,1.0],[7.9,1.0],[8.0,1.0],[8.1,1.0],[8.2,1.0],[8.3,1.0],[8.4,1.0],[8.5,1.0],[8.6,1.0],[8.7,1.0],[8.8,1.0],[8.9,1.0],[9.0,1.0],[9.1,1.0],[9.2,1.0],[9.3,1.0],[9.4,1.0],[9.5,1.0],[9.6,1.0],[9.7,1.0],[9.8,1.0],[9.9,1.0],[10.0,0.9997],[10.1,0.9988],[10.2,0.9973],[10.3,0.9952],[10.4,0.9927],[10.5,0.9897],[10.6,0.9863],[10.7,0.9827],[10.8,0.9789],[10.9,0.975],[11.0,0.9711],[11.1,0.9673],[11.2,0.9637],[11.3,0.9603],[11.4,0.9573],[11.5,0.9548],[11.6,0.9527],[11.7,0.9512],[11.8,0.9503],[11.9,0.95],[12.0,0.95],[12.1,0.95],[12.2,0.95],[12.3,0.95],[12.4,0.95],[12.5,0.95],[12.6,0.95],[12.7,0.95],[12.8,0.95],[12.9,0.95],[13.0,0.95],[13.1,0.95],[13.2,0.95],[13.3,0.95],[13.4,0.95],[13.5,0.95],[13.6,0.95],[13.7,0.95],[13.8,0.95],[13.9,0.95],[14.0,0.95],[14.1,0.95],[14.2,0.95],[14.3,0.95],[14.4,0.95],[14.5,0.95],[14.6,0.95],[14.7,0.95],[14.8,0.95],[14.9,0.95],[15.0,0.95],[15.1,0.95],[15.2,0.95],[15.3,0.95],[15.4,0.95],[15.5,0.95],[15.6,0.95],[15.7,0.95],[15.8,0.95],[15.9,0.95],[16.0,0.95],[16.1,0.95],[16.2,0.95],[16.3,0.95],[16.4,0.95],[16.5,0.95],[16.6,0.95],[16.7,0.95],[16.8,0.95],[16.9,0.95],[17.0,0.95],[17.1,0.95],[17.2,0.95],[17.3,0.95],[17.4,0.95],[17.5,0.95],[17.6,0.95],[17.7,0.95],[17.8,0.95],[17.9,0.95],[18.0,0.95],[18.1,0.95],[18.2,0.95],[18.3,0.95],[18.4,0.95],[18.5,0.95],[18.6,0.95],[18.7,0.95],[18.8,0.95],[18.9,0.95],[19.0,0.95],[19.1,0.95],[19.2,0.95],[19.3,0.95],[19.4,0.95],[19.5,0.95],[19.6,0.95],[19.7,0.95],[19.8,0.95],[19.9,0.95],[20.0,0.95],[20.1,0.95],[20.2,0.95],[20.3,0.95],[20.4,0.95],[20.5,0.95],[20.6,0.95],[20.7,0.95],[20.8,0.95],[20.9,0.95],[21.0,0.95],[21.1,0.95],[21.2,0.95],[21.3,0.95],[21.4,0.95],[21.5,0.95],[21.6,0.95],[21.7,0.95],[21.8,0.95],[21.9,0.95],[22.0,0.95],[22.1,0.9502],[22.2,0.9504],[22.3,0.9508],[22.4,0.9512],[22.5,0.9518],[22.6,0.9524],[22.7,0.9531],[22.8,0.9539],[22.9,0.9548],[23.0,0.9557],[23.1,0.9568],[23.2,0.9579],[23.3,0.9591],[23.4,0.9603],[23.5,0.9616],[23.6,0.963],[23.7,0.9644],[23.8,0.9658],[23.9,0.9673],[24.0,0.9688],[24.1,0.9703],[24.2,0.9719],[24.3,0.9734],[24.4,0.975],[24.5,0.9766],[24.6,0.9781],[24.7,0.9797],[24.8,0.9812],[24.9,0.9827],[25.0,0.9842],[25.1,0.9856],[25.2,0.987],[25.3,0.9884],[25.4,0.9897],[25.5,0.9909],[25.6,0.9921],[25.7,0.9932],[25.8,0.9943],[25.9,0.9952],[26.0,0.9961],[26.1,0.9969],[26.2,0.9976],[26.3,0.9982],[26.4,0.9988],[26.5,0.9992],[26.6,0.9996],[26.7,0.9998],[26.8,1.0],[26.9,1.0],[27.0,1.0],[27.1,1.0],[27.2,1.0],[27.3,1.0],[27.4,1.0],[27.5,1.0],[27.6,1.0],[27.7,1.0],[27.8,1.0],[27.9,1.0],[28.0,1.0],[28.1,1.0],[28.2,1.0],[28.3,1.0],[28.4,1.0],[28.5,1.0],[28.6,1.0],[28.7,1.0],[28.8,1.0],[28.9,1.0],[29.0,1.0],[29.1,1.0],[29.2,1.0],[29.3,1.0],[29.4,1.0],[29.5,1.0],[29.6,1.0],[29.7,1.0],[29.8,1.0],[29.9,1.0],[30.0,1.0],[30.1,1.0],[30.2,1.0],[30.3,1.0],[30.4,1.0],[30.5,1.0],[30.6,1.0],[30.7,1.0],[30.8,1.0],[30.9,1.0],[31.0,1.0],[31.1,1.0],[31.2,1.0],[31.3,1.0],[31.4,1.0],[31.5,1.0],[31.6,1.0],[31.7,1.0],[31.8,1.0],[31.9,1.0],[32.0,1.0],[32.1,1.0],[32.2,1.0],[32.3,1.0],[32.4,1.0],[32.5,1.0],[32.6,1.0],[32.7,1.0],[32.8,1.0],[32.9,1.0],[33.0,1.0],[33.1,1.0],[33.2,1.0],[33.3,1.0],[33.4,1.0],[33.5,1.0],[33.6,1.0],[33.7,1.0],[33.8,1.0],[33.9,1.0],[34.0,1.0]]},{"g":"Measurement","n":"CLK","k":"bit","w":[[6.0,0],[6.26,1],[6.88,0],[7.51,1],[8.13,0],[8.76,1],[9.38,0],[10.0,1],[10.63,0],[11.25,1],[11.88,0],[12.5,1],[13.13,0],[13.75,1],[14.38,0],[15.0,1],[15.64,0],[16.25,1],[16.88,0],[17.5,1],[18.14,0],[18.75,1],[19.38,0],[20.0,1],[20.63,0],[21.25,1],[21.88,0],[22.5,1],[23.13,0],[23.75,1],[24.38,0],[25.0,1],[25.63,0],[26.25,1],[26.88,0],[27.51,1],[28.13,0],[28.76,1],[29.38,0],[30.01,1],[30.63,0],[31.26,1],[31.88,0],[32.51,1],[33.13,0],[33.76,1]]},{"g":"Measurement","n":"latches open","k":"bit","w":[[6.0,1],[6.6,0],[7.82,1],[9.1,0],[10.32,1],[11.64,0],[12.87,1],[14.15,0],[15.36,1],[16.64,0],[17.86,1],[19.14,0],[20.36,1],[21.64,0],[22.86,1],[24.12,0],[25.33,1],[26.6,0],[27.82,1],[29.1,0],[30.32,1],[31.6,0],[32.82,1]]},{"g":"Measurement","n":"stages reached","k":"bus","w":[[6.0,"20"],[11.64,"18"],[14.15,"16"],[26.6,"20"]]},{"g":"Flags","n":"5 % droop","k":"bit","w":[[6.0,0],[14.58,1],[27.09,0]]},{"g":"Flags","n":"10 % droop","k":"bit","w":[[6.0,0]]},{"g":"Flags","n":"15 % droop","k":"bit","w":[[6.0,0]]}],"notes":[[6.0,"The supply is at 1.00 V. Every 2.5 ns the latches open, an edge runs down the chain, and it passes 20 stages before they close."],[10.0,"The supply starts to fall and is 5 % down after 2 ns."],[11.7,"The first reading after the droop began: 18 stages."],[14.2,"The next window sees the full droop and the edge passes only 16 stages."],[14.6,"The 5 % flag rises, 4.1 ns after the droop began."],[22.0,"The supply starts to recover."],[26.6,"The reading is back at 20."],[27.1,"The flag clears."]],"phases":[]}</script></div>
+  <p class="src">Transistor-level simulation after layout extraction, typical process, 27 °C. The arrows jump between events.</p>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#how">How it works</a><a href="#layout">Layout</a><a href="#results">Results</a><a href="#corners">Corners and calibration</a><a href="#short">Short droops</a><a href="#limits">Limits and next steps</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>When a processor suddenly draws more current, its supply dips for a few to tens of nanoseconds and every logic path slows down. The usual protection is a permanent margin: a slower clock or a higher voltage, all the time.</p>
+      <p>A monitor that reports the dip within a few nanoseconds lets the clock slow down only when it has to. It has to share the supply it is watching, and to be practical it should need no reference voltage or analog bias.</p>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <p>Logic slows down when the supply drops, so the circuit times an edge through logic. We followed the monitor published by Bowman and others, and added the block in blue.</p>
+      <figure>
+        <div class="only-l"><svg class="dwg" viewBox="0 0 960 268" role="img" aria-label="Block diagram. The clock is divided and buffered into a latch enable. An edge passes a replica circuit of 16 buffers and then a chain of 32 inverters with a latch on each. Three decision stages read fixed taps of the chain and raise the 5, 10 and 15 percent flags. A second block, TAP_CAL, reads taps chosen for each die.">
+<defs><marker id="da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 1l9 4-9 4z"/></marker><marker id="db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ahb" d="M0 1l9 4-9 4z"/></marker></defs>
+<text class="m" x="0" y="66">CLK</text><text class="s" x="0" y="84">800 MHz</text><path class="wire" d="M34 62H86" marker-end="url(#da)"/>
+<rect class="box" x="90" y="30" width="146" height="64"/><text class="h mid" x="163" y="58">Divide by 2</text><text class="s mid" x="163" y="77">and buffer</text>
+<path class="wire" d="M236 62H290" marker-end="url(#da)"/><text class="s mid" x="262" y="52">edge</text>
+<rect class="box" x="294" y="30" width="156" height="64"/><text class="h mid" x="372" y="58">Replica circuit</text><text class="s mid" x="372" y="77">16 buffers, 2-bit trim</text>
+<path class="wire" d="M450 62H480" marker-end="url(#da)"/>
+<rect class="box" x="484" y="30" width="224" height="64"/><text class="h mid" x="596" y="58">Time-to-digital converter</text><text class="s mid" x="596" y="77">32 inverters, a latch on each</text>
+<path class="wire" d="M262 62V138H596V98" marker-end="url(#da)"/><circle class="reg" cx="262" cy="62" r="3.6"/><text class="s" x="276" y="130">opens and closes all 32 latches</text>
+<path class="wire" d="M708 62H752" marker-end="url(#da)"/><text class="s mid" x="729" y="52">taps</text>
+<rect class="box" x="756" y="30" width="132" height="64"/><text class="h mid" x="822" y="58">Decision</text><text class="s mid" x="822" y="77">3 fixed taps</text>
+<path class="wire" d="M888 62H922" marker-end="url(#da)"/><text class="s" x="926" y="48">5 %</text><text class="s" x="926" y="66">10 %</text><text class="s" x="926" y="84">15 %</text>
+<rect class="mine" x="756" y="178" width="132" height="64"/><text class="h mid onb" x="822" y="206">TAP_CAL</text><text class="s mid onb" x="822" y="225">taps set per die</text>
+<path class="hotw" d="M729 62V210H752" marker-end="url(#db)"/><circle class="ahb" cx="729" cy="62" r="3.6"/>
+<path class="hotw" d="M888 210H922" marker-end="url(#db)"/><text class="s" x="926" y="196">5 %</text><text class="s" x="926" y="214">10 %</text><text class="s" x="926" y="232">15 %</text>
+</svg>
+</div><div class="only-s"><svg class="dwg" viewBox="0 0 326 416" role="img" aria-label="Block diagram. The clock is divided and buffered into a latch enable. An edge passes a replica circuit of 16 buffers and then a chain of 32 inverters with a latch on each. Three decision stages read fixed taps of the chain and raise the 5, 10 and 15 percent flags. A second block, TAP_CAL, reads taps chosen for each die.">
+<defs><marker id="dc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 1l9 4-9 4z"/></marker><marker id="dd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ahb" d="M0 1l9 4-9 4z"/></marker></defs>
+<path class="wire" d="M110 0V30" marker-end="url(#dc)"/><text class="m end" x="100" y="16">CLK</text><text class="s" x="120" y="16">800 MHz</text>
+<rect class="box" x="24" y="34" width="172" height="54"/><text class="h mid" x="110" y="57">Divide by 2</text><text class="s mid" x="110" y="76">and buffer</text>
+<path class="wire" d="M110 88V120" marker-end="url(#dc)"/><text class="s end" x="101" y="108">edge</text>
+<rect class="box" x="24" y="124" width="172" height="54"/><text class="h mid" x="110" y="147">Replica circuit</text><text class="s mid" x="110" y="166">16 buffers, 2-bit trim</text>
+<path class="wire" d="M110 178V210" marker-end="url(#dc)"/>
+<rect class="box" x="2" y="214" width="216" height="54"/><text class="h mid" x="110" y="237">Time-to-digital converter</text><text class="s mid" x="110" y="256">32 inverters, a latch on each</text>
+<path class="wire" d="M110 101H242V241H222" marker-end="url(#dc)"/><circle class="reg" cx="110" cy="101" r="3.6"/><text class="s" x="252" y="158">opens and</text><text class="s" x="252" y="174">closes all</text><text class="s" x="252" y="190">32 latches</text>
+<path class="wire" d="M110 268V290H72V312" marker-end="url(#dc)"/><path class="hotw" d="M110 290H252V312" marker-end="url(#dd)"/><circle class="ahb" cx="110" cy="290" r="3.6"/><text class="s" x="119" y="283">taps</text>
+<rect class="box" x="2" y="316" width="140" height="54"/><text class="h mid" x="72" y="339">Decision</text><text class="s mid" x="72" y="358">3 fixed taps</text>
+<rect class="mine" x="182" y="316" width="140" height="54"/><text class="h mid onb" x="252" y="339">TAP_CAL</text><text class="s mid onb" x="252" y="358">taps set per die</text>
+<path class="wire" d="M72 370V394" marker-end="url(#dc)"/><text class="s mid" x="72" y="410">5, 10, 15 %</text>
+<path class="hotw" d="M252 370V394" marker-end="url(#dd)"/><text class="s mid" x="252" y="410">5, 10, 15 %</text>
+</svg>
+</div>
+      </figure>
+      <ol class="steps" style="margin-top:26px">
+        <li>A divided clock opens a 1.25 ns window every 2.5 ns.</li>
+        <li>An edge crosses the replica circuit, whose delay follows the supply as a real path would, and then runs down a chain of 32 inverters.</li>
+        <li>When the window closes, latches freeze how far the edge got. It passes 20 stages at 1.00 V and fewer when the supply is low.</li>
+        <li>Three decision stages each watch one tap of the chain and raise the 5, 10 and 15 % flags.</li>
+      </ol>
+      <div class="demo" data-demo="droop">
+        <div class="demo-fig"></div>
+        <input class="along" style="--l:24px;--r:2px" type="range" min="0" max="60" step="1" value="34" aria-label="Supply voltage">
+        <dl class="read"><div><dt>Supply</dt><dd data-o="vdd"></dd></div><div><dt>Stages passed</dt><dd data-o="code"></dd></div><div><dt>Flags</dt><dd data-o="flags"></dd></div></dl>
+        <p class="src">Lower the supply with the slider. This is the simulated transfer curve after extraction, in steps of 2.5 mV.</p>
+        <script type="application/json" id="droop_static">{"vdd":[1.0,0.9975,0.995,0.9925,0.99,0.9875,0.985,0.9825,0.98,0.9775,0.975,0.9725,0.97,0.9675,0.965,0.9625,0.96,0.9575,0.955,0.9525,0.95,0.9475,0.945,0.9425,0.94,0.9375,0.935,0.9325,0.93,0.9275,0.925,0.9225,0.92,0.9175,0.915,0.9125,0.91,0.9075,0.905,0.9025,0.9,0.8975,0.895,0.8925,0.89,0.8875,0.885,0.8825,0.88,0.8775,0.875,0.8725,0.87,0.8675,0.865,0.8625,0.86,0.8575,0.855,0.8525,0.85],"code":[20,20,20,20,20,19,19,18,18,18,18,18,18,18,18,18,17,16,16,16,16,16,16,16,16,16,15,15,14,14,14,14,14,14,14,14,14,13,12,12,12,12,12,12,12,12,12,11,10,10,10,10,10,10,10,10,10,10,9,8,9],"flags":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3]}</script>
+      </div>
+    </section>
+
+    <section id="layout">
+      <h2>Layout</h2>
+      <p>Every cell is full custom, from the inverter up, and the whole monitor measures <span class="nb">36.17 × 18.21 µm</span>. It passes DRC, and the layout matches the schematic.</p>
+      <figure><button type="button" class="zoom paper" aria-label="Enlarge: Layout of the monitor with its blocks marked: clock buffer, divider, three decision stages, the converter with 32 inverters and latches, and the replica circuit"><img src="../../assets/dvm-layout-labelled.webp" width="1460" height="748" alt="Layout of the monitor with its blocks marked: clock buffer, divider, three decision stages, the converter with 32 inverters and latches, and the replica circuit" loading="lazy" decoding="async"></button><figcaption>TDC is the converter, which takes most of the area. TRC is the replica circuit, with the multiplexer that trims it, MX4X1, beside it.</figcaption></figure>
+      <h3>What extraction broke</h3>
+      <p>The schematic worked at 1 GHz. With extracted wiring each stage of the chain became 1.75 times slower, the signal clocking all 32 latches turned into a triangle, and two flags came up with no droop at all. We added a clock buffer, lowered the clock to 800 MHz and chose the taps again.</p>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">After extraction</th><th scope="col" class="n">1 GHz, no buffer</th><th scope="col" class="n">800 MHz, buffered</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">False flags with no droop</th><td class="n">2 of 3</td><td class="n">0 of 3</td></tr>
+          <tr><th scope="row">Droop levels flagged</th><td class="n">0 of 3</td><td class="n">3 of 3</td></tr>
+          <tr><th scope="row">Latch clock edge</th><td class="n">triangular</td><td class="n">65 ps rise</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="results">
+      <h2>Results</h2>
+      <div class="t-wrap" style="margin-top:0"><table class="tbl">
+        <thead><tr><th scope="col">After extraction, typical process, 27 °C, 1.0 V, 800 MHz</th><th scope="col" class="n">Value</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">From droop to flag</th><td class="n">1.9 to 4.5 ns</td></tr>
+          <tr><th scope="row">Average step per stage</th><td class="n">13.3 mV</td></tr>
+          <tr><th scope="row">Differential nonlinearity</th><td class="n">−0.81 to +0.89 LSB</td></tr>
+          <tr><th scope="row">Active power</th><td class="n">138 µW</td></tr>
+          <tr><th scope="row">Energy per clock cycle</th><td class="n">173 fJ</td></tr>
+          <tr><th scope="row">Leakage with the clock stopped</th><td class="n">5.7 nW</td></tr>
+          <tr><th scope="row">Area</th><td class="n">659 µm²</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">In 100 Monte Carlo samples of the schematic, none raised a flag without a droop. Global process variation caused 94 % of the spread in the replica's delay, which is why calibrating each die helps more than larger transistors would.</p>
+      <details><summary>The 15 % droop, event by event</summary><div class="t-wrap"><table class="tbl"><thead><tr><th scope="col">Time</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row" class="mono">6.0 ns</th><td>The supply is at 1.00 V. Every 2.5 ns the latches open, an edge runs down the chain, and it passes 20 stages before they close.</td></tr><tr><th scope="row" class="mono">10.0 ns</th><td>The supply starts to fall and is 15 % down after 2 ns.</td></tr><tr><th scope="row" class="mono">11.8 ns</th><td>The first window already catches part of the droop: 16 stages.</td></tr><tr><th scope="row" class="mono">12.2 ns</th><td>The 5 % flag rises 1.95 ns after the droop began.</td></tr><tr><th scope="row" class="mono">14.3 ns</th><td>The next window sees the full droop: 9 stages.</td></tr><tr><th scope="row" class="mono">14.7 ns</th><td>The 10 % and 15 % flags rise, 4.45 ns after the droop began.</td></tr><tr><th scope="row" class="mono">22.0 ns</th><td>The supply starts to recover.</td></tr><tr><th scope="row" class="mono">24.7 ns</th><td>The 15 % flag clears.</td></tr><tr><th scope="row" class="mono">27.1 ns</th><td>The other two clear.</td></tr></tbody></table></div></details>
+      <details><summary>The 10 % droop, event by event</summary><div class="t-wrap"><table class="tbl"><thead><tr><th scope="col">Time</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row" class="mono">6.0 ns</th><td>The supply is at 1.00 V. Every 2.5 ns the latches open, an edge runs down the chain, and it passes 20 stages before they close.</td></tr><tr><th scope="row" class="mono">10.0 ns</th><td>The supply starts to fall and is 10 % down after 2 ns.</td></tr><tr><th scope="row" class="mono">11.7 ns</th><td>The first reading after the droop began: 18 stages, not yet low enough for a flag.</td></tr><tr><th scope="row" class="mono">14.3 ns</th><td>The next window sees the full droop: 12 stages.</td></tr><tr><th scope="row" class="mono">14.7 ns</th><td>The 5 % and 10 % flags rise together, 4.3 ns after the droop began.</td></tr><tr><th scope="row" class="mono">22.0 ns</th><td>The supply starts to recover.</td></tr><tr><th scope="row" class="mono">24.7 ns</th><td>The reading has climbed to 14 and the 10 % flag clears.</td></tr><tr><th scope="row" class="mono">27.1 ns</th><td>The 5 % flag clears.</td></tr></tbody></table></div></details>
+      <details><summary>The 5 % droop, event by event</summary><div class="t-wrap"><table class="tbl"><thead><tr><th scope="col">Time</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row" class="mono">6.0 ns</th><td>The supply is at 1.00 V. Every 2.5 ns the latches open, an edge runs down the chain, and it passes 20 stages before they close.</td></tr><tr><th scope="row" class="mono">10.0 ns</th><td>The supply starts to fall and is 5 % down after 2 ns.</td></tr><tr><th scope="row" class="mono">11.7 ns</th><td>The first reading after the droop began: 18 stages.</td></tr><tr><th scope="row" class="mono">14.2 ns</th><td>The next window sees the full droop and the edge passes only 16 stages.</td></tr><tr><th scope="row" class="mono">14.6 ns</th><td>The 5 % flag rises, 4.1 ns after the droop began.</td></tr><tr><th scope="row" class="mono">22.0 ns</th><td>The supply starts to recover.</td></tr><tr><th scope="row" class="mono">26.6 ns</th><td>The reading is back at 20.</td></tr><tr><th scope="row" class="mono">27.1 ns</th><td>The flag clears.</td></tr></tbody></table></div></details>
+    </section>
+
+    <section id="corners">
+      <h2>Corners and calibration</h2>
+      <p>A delay sensor cannot tell a low supply from a slow die. Over 15 combinations of process and temperature, the reading with no droop at all runs from 9 to 28 stages, while a 15 % droop moves it by only 11. With fixed taps, six of those corners raise a flag on a perfectly quiet supply.</p>
+      <p>TAP_CAL, the block we added, chooses the three taps for each die from one reading taken with the supply quiet, and samples later so that the slowest corner has time to settle.</p>
+      <div class="t-wrap"><table class="tbl tight">
+        <thead><tr><th scope="col">Temperature</th><th scope="col" class="n">TT</th><th scope="col" class="n">FS</th><th scope="col" class="n">SF</th><th scope="col" class="n">FF</th><th scope="col" class="n">SS</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">−40 °C</th><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">1</td><td class="n">4</td></tr>
+          <tr><th scope="row">27 °C</th><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n up">1 → 3</td></tr>
+          <tr><th scope="row">125 °C</th><td class="n up">1 → 3</td><td class="n up">1 → 3</td><td class="n up">1 → 3</td><td class="n up">3 → 4</td><td class="n">1</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">How many of the four levels, 0, 5, 10 and 15 %, are graded correctly. Where two numbers are shown, the first is with fixed taps and the second with calibrated ones.</p>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">Over all 60 cases</th><th scope="col" class="n">Fixed taps</th><th scope="col" class="n">TAP_CAL</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Graded correctly</th><td class="n">41</td><td class="n">50</td></tr>
+          <tr><th scope="row">Warnings above the real droop</th><td class="n">16</td><td class="n">4</td></tr>
+          <tr><th scope="row">Corners that flag a quiet supply</th><td class="n">6 of 15</td><td class="n">0 of 15</td></tr>
+          <tr><th scope="row">Extra power and delay</th><td class="n">–</td><td class="n">11 µW, 0.5 ns</td></tr>
+        </tbody>
+      </table></div>
+      <figure><button type="button" class="zoom paper" aria-label="Enlarge: One measurement in extracted waveforms, with no droop on the left and at the bottom of a 15 % droop on the right"><img src="../../assets/dvm-timing.webp" width="1600" height="1060" alt="One measurement in extracted waveforms, with no droop on the left and at the bottom of a 15 % droop on the right" loading="lazy" decoding="async"></button><figcaption>One measurement, tap by tap. Under a 15 % droop every delay grows, fewer taps fall before the latches close, and the time left before the decision shrinks from 281 to 91 ps. TAP_CAL decides at the later edge.</figcaption></figure>
+    </section>
+
+    <section id="short">
+      <h2>Short droops</h2>
+      <p>The monitor takes a reading every 2.5 ns, so very short dips are its hardest case. From 8 ns on, every droop is graded correctly. Between those and the shortest ones, a droop is caught but read one level too low, because its full depth has to last a whole measurement.</p>
+      <figure>
+        <table class="map"><caption class="vh">Flag level reached by droops of different depth and width</caption><thead><tr><th scope="col">Depth, %</th><th scope="col">Should be</th><th scope="col">1 ns</th><th scope="col">2 ns</th><th scope="col">4 ns</th><th scope="col">8 ns</th><th scope="col">12 ns</th></tr></thead><tbody><tr><th scope="row">15</th><td class="want">3</td><td class="held">1</td><td class="held">2</td><td class="held">2</td><td class="fwd">3</td><td class="fwd">3</td></tr><tr><th scope="row">12.5</th><td class="want">2</td><td class="dead">0</td><td class="fwd">2</td><td class="fwd">2</td><td class="fwd">2</td><td class="fwd">2</td></tr><tr><th scope="row">11.25</th><td class="want">2</td><td class="dead">0</td><td class="held">1</td><td class="fwd">2</td><td class="fwd">2</td><td class="fwd">2</td></tr><tr><th scope="row">10</th><td class="want">2</td><td class="held">1</td><td class="held">1</td><td class="held">1</td><td class="fwd">2</td><td class="fwd">2</td></tr><tr><th scope="row">7.5</th><td class="want">1</td><td class="fwd">1</td><td class="fwd">1</td><td class="fwd">1</td><td class="fwd">1</td><td class="fwd">1</td></tr><tr><th scope="row">6.25</th><td class="want">1</td><td class="dead">0</td><td class="fwd">1</td><td class="fwd">1</td><td class="fwd">1</td><td class="fwd">1</td></tr><tr><th scope="row">5</th><td class="want">1</td><td class="dead">0</td><td class="dead">0</td><td class="fwd">1</td><td class="fwd">1</td><td class="fwd">1</td></tr><tr><th scope="row">2.5</th><td class="want">0</td><td class="fwd">0</td><td class="fwd">0</td><td class="fwd">0</td><td class="fwd">0</td><td class="fwd">0</td></tr></tbody></table>
+        <figcaption>
+          <span class="key" style="margin-bottom:8px"><span><i class="fwd"></i>Graded correctly</span><span><i class="held"></i>Caught, a level or more too low</span><span><i class="dead"></i>Missed</span></span>
+          Flags raised by 40 bell-shaped droops, without TAP_CAL, against the number their depth calls for. Columns are the width at half depth.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and next steps</h2>
+      <ul class="dots">
+        <li>At the coldest fast corner (FF, −40 °C) the edge travels so far that 5 and 10 % droops go unseen, even with the longest replica. It needs more trim range.</li>
+        <li>At hot and slow corners the edge of one window is still in the chain when the next one opens. Readings wrap around, and a 10 % droop is reported as 15 %. At the slowest corner TAP_CAL turns the flags off.</li>
+        <li>Temperature moves the reading as much as process does, so a real chip would have to repeat the calibration as it heats up. We did not design that loop.</li>
+        <li>Everything here is simulation in a generic 45 nm kit.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-cir" href="../../projects/11t-sram/"><span>Previous project</span><b>11T SRAM cell</b></a><a class="k-rtl" href="../../projects/activation-coprocessor/"><span>Next project</span><b>Activation coprocessor</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script><script src="../../assets/trace.js?v=bf7409a8" defer></script><script src="../../assets/demos.js?v=9405d04d" defer></script>
+</body>
+</html>

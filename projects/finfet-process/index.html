@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinFET process flow: Govindu Vignesh</title>
+<meta name="description" content="A paper process flow for a 10 nm-class bulk n-channel FinFET, drawn to scale and built up step by step: fifteen modules, eight masks, an air spacer, and a source for every dimension.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/finfet-process/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FinFET process flow: Govindu Vignesh">
+<meta property="og:description" content="A paper process flow for a 10 nm-class bulk n-channel FinFET, drawn to scale and built up step by step: fifteen modules, eight masks, an air spacer, and a source for every dimension.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/finfet-process/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"FinFET process flow","description":"A paper process flow for a 10 nm-class bulk n-channel FinFET, drawn to scale and built up step by step: fifteen modules, eight masks, an air spacer, and a source for every dimension.","url":"https://vignesh-gmaxx.github.io/projects/finfet-process/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"FinFET process flow","item":"https://vignesh-gmaxx.github.io/projects/finfet-process/"}]}]}</script>
+</head>
+<body class="proj k-cir">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>FinFET process flow</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">How to build a 10 nm-class FinFET with an air spacer, worked out on paper: fifteen process modules in order, eight masks, and dimensions that have to fit each other.</p>
+    </div>
+    <dl class="facts">
+      <dt>Where</dt><dd>Semiconductor Fabrication, IISc Bangalore</dd>
+      <dt>When</dt><dd>September 2026</dd>
+      <dt>Team</dt><dd>Individual, for the course exam</dd>
+      <dt>Based on</dt><dd>Eight published papers, with my own values where they give none</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap">
+  <div class="flow" data-demo="process">
+    <div>
+      <div class="flow-ctl">
+        <button type="button" class="t-btn play" data-act="play">Build it</button>
+        <button type="button" class="t-btn" data-act="prev" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.500 3 5.500 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <button type="button" class="t-btn" data-act="next" aria-label="Next step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <input type="range" min="1" max="15" value="15" step="1" aria-label="Process step">
+      </div>
+      <div class="seg view" role="group" aria-label="Cross-section shown">
+        <button type="button" data-cut="a" aria-pressed="true">Along the fin</button><button type="button" data-cut="b" aria-pressed="false">Across the fin</button>
+      </div>
+      <div class="cuts" data-cut="a"><svg class="fx cut-a" viewBox="0 0 336 668" role="img" aria-label="Cross-section along the fin through one gate, to scale"><defs><pattern id="hx-cut-a" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" class="hx"/></pattern></defs><text class="ttl" x="0" y="15">Along the fin</text><g data-s="1-7" class="gone"><rect class="si" x="0.0" y="307.2" width="336.0" height="361.2"/></g><g data-s="8-15"><polygon class="si" points="0.0,668.4 336.0,668.4 336.0,424.8 233.1,424.8 233.1,307.2 102.9,307.2 102.9,424.8 0.0,424.8"/></g><g data-s="1-15"><rect fill="url(#hx-cut-a)" x="0" y="538.2" width="336.0" height="84.0"/></g><g data-s="2-3" class="gone"><rect class="nit" x="0.0" y="265.2" width="336.0" height="42.0"/></g><g data-s="5-10" class="gone"><rect class="poly" x="126.0" y="202.2" width="84.0" height="105.0"/></g><g data-s="5-10" class="gone"><rect class="nit" x="126.0" y="34.2" width="84.0" height="168.0"/></g><g data-s="12-15"><rect class="hk" x="126.0" y="265.2" width="84.0" height="42.0"/></g><g data-s="12-15"><rect class="wfm" x="135.7" y="265.2" width="64.7" height="32.3"/></g><g data-s="12-15"><rect class="w" x="142.0" y="265.2" width="52.1" height="26.0"/></g><g data-s="12-15"><rect class="cap" x="126.0" y="202.2" width="84.0" height="63.0"/></g><g data-s="6-7" class="gone"><rect class="ext" x="210.0" y="307.2" width="126.0" height="21.0"/></g><g data-s="8-15"><rect class="ext" x="210.0" y="307.2" width="23.1" height="21.0"/></g><g data-s="9-15"><polygon class="epi" points="233.1,424.8 233.1,418.5 264.6,395.4 310.8,395.4 336.0,413.9 336.0,424.8"/></g><g data-s="10-10" class="gone"><polygon class="nit" points="233.1,418.5 233.1,307.2 239.4,307.2 239.4,34.2 254.1,34.2 254.1,332.4 336.0,332.4 336.0,413.9 310.8,395.4 264.6,395.4"/></g><g data-s="10-10" class="gone"><rect class="ox" x="254.1" y="34.2" width="81.9" height="298.2"/></g><g data-s="11-15"><polygon class="nit" points="233.1,418.5 233.1,307.2 239.4,307.2 239.4,202.2 254.1,202.2 254.1,332.4 336.0,332.4 336.0,413.9 310.8,395.4 264.6,395.4"/></g><g data-s="11-15"><rect class="ox" x="254.1" y="202.2" width="81.9" height="130.2"/></g><g data-s="7-10" class="gone"><rect class="lin" x="210.0" y="34.2" width="10.5" height="273.0"/></g><g data-s="7-10" class="gone"><rect class="lin" x="233.1" y="34.2" width="6.3" height="273.0"/></g><g data-s="11-15"><rect class="lin" x="210.0" y="202.2" width="10.5" height="105.0"/></g><g data-s="11-15"><rect class="lin" x="233.1" y="202.2" width="6.3" height="105.0"/></g><g data-s="7-10" class="gone"><rect class="nit" x="220.5" y="34.2" width="12.6" height="273.0"/></g><g data-s="11-12" class="gone"><rect class="nit" x="220.5" y="202.2" width="12.6" height="105.0"/></g><g data-s="13-15"><rect class="air" x="220.5" y="235.8" width="12.6" height="71.4"/></g><g data-s="13-15"><rect class="nit" x="220.5" y="202.2" width="12.6" height="33.6"/></g><g data-s="6-7" class="gone"><rect class="ext" x="0.0" y="307.2" width="126.0" height="21.0"/></g><g data-s="8-15"><rect class="ext" x="102.9" y="307.2" width="23.1" height="21.0"/></g><g data-s="9-15"><polygon class="epi" points="102.9,424.8 102.9,418.5 71.4,395.4 25.2,395.4 0.0,413.9 0.0,424.8"/></g><g data-s="10-10" class="gone"><polygon class="nit" points="102.9,418.5 102.9,307.2 96.6,307.2 96.6,34.2 81.9,34.2 81.9,332.4 0.0,332.4 0.0,413.9 25.2,395.4 71.4,395.4"/></g><g data-s="10-10" class="gone"><rect class="ox" x="0.0" y="34.2" width="81.9" height="298.2"/></g><g data-s="11-15"><polygon class="nit" points="102.9,418.5 102.9,307.2 96.6,307.2 96.6,202.2 81.9,202.2 81.9,332.4 0.0,332.4 0.0,413.9 25.2,395.4 71.4,395.4"/></g><g data-s="11-15"><rect class="ox" x="0.0" y="202.2" width="81.9" height="130.2"/></g><g data-s="7-10" class="gone"><rect class="lin" x="115.5" y="34.2" width="10.5" height="273.0"/></g><g data-s="7-10" class="gone"><rect class="lin" x="96.6" y="34.2" width="6.3" height="273.0"/></g><g data-s="11-15"><rect class="lin" x="115.5" y="202.2" width="10.5" height="105.0"/></g><g data-s="11-15"><rect class="lin" x="96.6" y="202.2" width="6.3" height="105.0"/></g><g data-s="7-10" class="gone"><rect class="nit" x="102.9" y="34.2" width="12.6" height="273.0"/></g><g data-s="11-12" class="gone"><rect class="nit" x="102.9" y="202.2" width="12.6" height="105.0"/></g><g data-s="13-15"><rect class="air" x="102.9" y="235.8" width="12.6" height="71.4"/></g><g data-s="13-15"><rect class="nit" x="102.9" y="202.2" width="12.6" height="33.6"/></g><g data-s="14-15"><rect class="ox" x="0.0" y="143.4" width="336.0" height="58.8"/></g><g data-s="14-15"><rect class="w" x="254.1" y="143.4" width="67.2" height="252.0"/></g><g data-s="14-15"><rect class="wfm" x="254.1" y="382.8" width="67.2" height="12.6"/></g><g data-s="15-15"><rect class="co" x="245.7" y="63.6" width="84.0" height="79.8"/></g><g data-s="15-15"><text class="mid inv" x="287.7" y="107.5">Co</text></g><g data-s="14-15"><text class="mid inv" x="287.7" y="273.4">W</text></g><g data-s="10-10" class="gone"><text class="mid" x="294.8" y="185.2">oxide</text></g><g data-s="14-15"><rect class="w" x="14.7" y="143.4" width="67.2" height="252.0"/></g><g data-s="14-15"><rect class="wfm" x="14.7" y="382.8" width="67.2" height="12.6"/></g><g data-s="15-15"><rect class="co" x="6.3" y="63.6" width="84.0" height="79.8"/></g><g data-s="15-15"><text class="mid inv" x="48.3" y="107.5">Co</text></g><g data-s="14-15"><text class="mid inv" x="48.3" y="273.4">W</text></g><g data-s="10-10" class="gone"><text class="mid" x="41.2" y="185.2">oxide</text></g><g data-s="1-15"><text class="mid" x="168.0" y="649.3">silicon</text></g><g data-s="1-15"><text class="mid tag" x="168.0" y="584.2">punch-through stop</text></g><g data-s="5-10" class="gone"><text class="mid" x="168.0" y="258.7">a-Si</text></g><g data-s="5-10" class="gone"><text class="mid" x="168.0" y="122.2">mask</text></g><g data-s="12-15"><text class="mid" x="168.0" y="237.7">SiCN</text></g><g data-s="12-15"><text class="mid inv" x="168.0" y="282.2">W</text></g><g data-s="9-13" class="gone"><text class="mid" x="287.7" y="414.5">Si:P</text></g><g data-s="9-13" class="gone"><text class="mid" x="48.3" y="414.5">Si:P</text></g><g data-s="1-1" class="gone"><path class="dm" d="M29.4 307.2V580.2M24.4 307.2H34.4M24.4 580.2H34.4"/><text class="dt" x="38.4" y="447.7">65 nm</text></g><g data-s="5-5" class="gone"><path class="dm" d="M126.0 357.6H210.0M126.0 352.6V362.6M210.0 352.6V362.6"/><text class="dt mid" x="168.0" y="350.6">20 nm</text></g><g data-s="7-7" class="gone"><text class="dt" x="247.8" y="101.2">2.5 nm liner</text></g><g data-s="7-7" class="gone"><text class="dt" x="247.8" y="122.2">3 nm nitride</text></g><g data-s="7-7" class="gone"><text class="dt" x="247.8" y="143.2">1.5 nm liner</text></g><g data-s="8-8" class="gone"><path class="dm" d="M273.0 307.2V424.8M268.0 307.2H278.0M268.0 424.8H278.0"/><text class="dt" x="282.0" y="370.0">28 nm</text></g><g data-s="8-8" class="gone"><path class="dm" d="M239.4 265.2H336.0M239.4 260.2V270.2M336.0 260.2V270.2"/><text class="dt mid" x="287.7" y="258.2">23 nm</text></g><g data-s="12-12" class="gone"><path class="dm" d="M142.0 177.0H194.0M142.0 172.0V182.0M194.0 172.0V182.0"/><text class="dt mid" x="168.0" y="170.0">12.4 nm</text></g><g data-s="13-13" class="gone"><path class="dm" d="M220.5 177.0H233.1M220.5 172.0V182.0M233.1 172.0V182.0"/><text class="dt mid" x="226.8" y="170.0">3 nm</text></g><g data-s="14-14" class="gone"><path class="dm" d="M254.1 118.2H321.3M254.1 113.2V123.2M321.3 113.2V123.2"/><text class="dt mid" x="287.7" y="111.2">16 nm</text></g></svg><svg class="fx cut-b" viewBox="0 0 449 668" role="img" aria-label="Cross-section across two fins through the middle of the gate, to scale"><defs><pattern id="hx-cut-b" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" class="hx"/></pattern></defs><text class="ttl" x="0" y="15">Across the fin</text><g data-s="1-1" class="gone"><rect class="si" x="0.0" y="307.2" width="449.4" height="361.2"/></g><g data-s="1-1" class="gone"><rect fill="url(#hx-cut-b)" x="0" y="538.2" width="449.4" height="84.0"/></g><g data-s="2-15"><rect class="si" x="0.0" y="643.2" width="449.4" height="25.2"/></g><g data-s="3-3" class="gone"><rect class="ox" x="0.0" y="265.2" width="449.4" height="378.0"/></g><g data-s="4-15"><rect class="ox" x="0.0" y="500.4" width="449.4" height="142.8"/></g><g data-s="5-10" class="gone"><rect class="poly" x="8.4" y="202.2" width="441.0" height="298.2"/></g><g data-s="5-10" class="gone"><rect class="nit" x="8.4" y="34.2" width="441.0" height="168.0"/></g><g data-s="12-15"><rect class="hk" x="8.4" y="265.2" width="441.0" height="235.2"/></g><g data-s="12-15"><rect class="wfm" x="18.1" y="265.2" width="431.3" height="225.5"/></g><g data-s="12-15"><rect class="w" x="24.4" y="265.2" width="425.0" height="219.2"/></g><g data-s="12-15"><polygon class="wfm" points="200.3,500.4 204.5,291.2 265.9,291.2 270.1,500.4"/></g><g data-s="12-15"><polygon class="hk" points="206.6,500.4 210.8,297.5 259.6,297.5 263.8,500.4"/></g><g data-s="12-15"><polygon class="wfm" points="343.1,500.4 347.3,291.2 408.7,291.2 412.9,500.4"/></g><g data-s="12-15"><polygon class="hk" points="349.4,500.4 353.6,297.5 402.4,297.5 406.6,500.4"/></g><g data-s="12-15"><rect class="cap" x="8.4" y="202.2" width="441.0" height="63.0"/></g><g data-s="2-15"><polygon class="si" points="213.2,643.2 216.3,500.4 220.5,307.2 249.9,307.2 254.1,500.4 257.2,643.2"/></g><g data-s="2-15"><polygon class="pts" points="213.7,622.2 215.5,538.2 254.9,538.2 256.7,622.2"/></g><g data-s="2-3" class="gone"><rect class="nit" x="220.5" y="265.2" width="29.4" height="42.0"/></g><g data-s="2-15"><polygon class="si" points="356.0,643.2 359.1,500.4 363.3,307.2 392.7,307.2 396.9,500.4 400.0,643.2"/></g><g data-s="2-15"><polygon class="pts" points="356.5,622.2 358.3,538.2 397.7,538.2 399.5,622.2"/></g><g data-s="2-3" class="gone"><rect class="nit" x="363.3" y="265.2" width="29.4" height="42.0"/></g><g data-s="14-15"><rect class="ox" x="0.0" y="143.4" width="449.4" height="58.8"/></g><g data-s="15-15"><rect class="w" x="42.0" y="143.4" width="84.0" height="121.8"/></g><g data-s="15-15"><rect class="co" x="42.0" y="63.6" width="84.0" height="79.8"/></g><g data-s="15-15"><text class="mid inv" x="84.0" y="107.5">Co</text></g><g data-s="1-1" class="gone"><text class="mid" x="224.7" y="649.3">silicon</text></g><g data-s="2-15"><text class="mid" x="109.2" y="662.3">silicon</text></g><g data-s="3-15"><text class="mid" x="109.2" y="575.8">oxide</text></g><g data-s="5-10" class="gone"><text class="mid" x="109.2" y="353.2">a-Si</text></g><g data-s="5-10" class="gone"><text class="mid" x="109.2" y="122.2">mask</text></g><g data-s="12-15"><text class="mid inv" x="109.2" y="386.8">W</text></g><g data-s="12-15"><text class="mid" x="306.6" y="237.7">SiCN</text></g><g data-s="2-2" class="gone"><path class="dm" d="M235.2 206.4H378.0M235.2 201.4V211.4M378.0 201.4V211.4"/><text class="dt mid" x="306.6" y="199.4">34 nm</text></g><g data-s="2-2" class="gone"><path class="dm" d="M126.0 307.2V643.2M121.0 307.2H131.0M121.0 643.2H131.0"/><text class="dt" x="135.0" y="479.2">80 nm</text></g><g data-s="2-3" class="gone"><text class="dt end" x="210.0" y="290.2">7 nm</text></g><g data-s="4-4" class="gone"><path class="dm" d="M151.2 307.2V500.4M146.2 307.2H156.2M146.2 500.4H156.2"/><text class="dt" x="160.2" y="407.8">46 nm</text></g><g data-s="15-15"><path class="dm" d="M42.0 46.8H126.0M42.0 41.8V51.8M126.0 41.8V51.8"/><text class="dt mid" x="84.0" y="39.8">20 nm</text></g></svg></div>
+    </div>
+    <div class="flow-say">
+      <p class="n" data-o="n">The finished transistor</p>
+      <h2 data-o="name">Fifteen steps</h2>
+      <p class="say" data-o="text" aria-live="polite"></p>
+    </div>
+    <div class="mats">
+        <span><i class="si"></i>Silicon</span><span><i class="pts"></i>Punch-through stop</span><span><i class="epi"></i>n-type silicon</span><span><i class="ox"></i>Oxide</span><span><i class="nit"></i>Nitride</span><span><i class="lin"></i>SiOCN liner</span><span><i class="air"></i>Air</span><span><i class="poly"></i>Dummy gate</span><span><i class="hk"></i>High-k dielectric</span><span><i class="wfm"></i>Titanium films: work-function metal, silicide</span><span><i class="w"></i>Tungsten, cobalt</span><span><i class="cap"></i>SiCN cap</span>
+    </div>
+    <ol class="steps steps-src">
+      <li data-view="a"><b>Well and punch-through stop</b> <span>Boron goes in while the wafer is still flat. It peaks 65 nm down, where it will block leakage underneath the channel.</span></li>
+      <li data-view="b"><b>Fin patterning</b> <span>Self-aligned quadruple patterning puts the fins on a 34 nm pitch, so a deposited film sets the fin width and not the exposure. The etch goes 80 nm deep.</span></li>
+      <li data-view="b"><b>Isolation oxide</b> <span>Flowable oxide fills the narrow gaps between the fins. Polishing stops on the nitride caps.</span></li>
+      <li data-view="b"><b>Fin reveal</b> <span>The oxide is etched back until 46 nm of each fin stands free. The gate will wrap this part.</span></li>
+      <li data-view="a"><b>Dummy gate</b> <span>A 20 nm line of amorphous silicon holds the place of the real gate through all the hot steps.</span></li>
+      <li data-view="a"><b>Extension and halo</b> <span>Arsenic is implanted at an angle, right up to the edge of the gate. A spacer would shadow it, so this comes first.</span></li>
+      <li data-view="a"><b>Spacer sandwich</b> <span>Liner, sacrificial nitride, liner: 7 nm on each side of the gate. The middle layer is there to be taken out later.</span></li>
+      <li data-view="a"><b>Source and drain recess</b> <span>The fin is etched 28 nm down in the 23 nm window between the spacers. An 18 nm stub of crystal stays as a seed.</span></li>
+      <li data-view="a"><b>Si:P epitaxy</b> <span>Phosphorus-doped silicon grows on the seed and nowhere else. A millisecond laser anneal then activates the phosphorus.</span></li>
+      <li data-view="a"><b>Stress liner and first oxide</b> <span>A tensile nitride liner and an oxide bury the source and drain. The wafer is polished flat, down to the gate’s hard mask.</span></li>
+      <li data-view="a"><b>Dummy gate removal</b> <span>The dummy gate is etched out. The empty trench has exactly the shape of the final gate.</span></li>
+      <li data-view="b"><b>Metal gate</b> <span>High-k dielectric, work-function metal and tungsten fill the trench and wrap each fin on three sides. In a 20 nm gate that leaves 12.4 nm for the tungsten.</span></li>
+      <li data-view="a"><b>Air spacer</b> <span>Hot phosphoric acid takes the sacrificial nitride out from the top. A fast deposition then seals the mouth of the slot before the slot itself can fill.</span></li>
+      <li data-view="a"><b>Source and drain contacts</b> <span>The cap and the liners guide the contact etch down to the source and drain. Titanium silicide and tungsten follow.</span></li>
+      <li data-view="b"><b>Gate contact and first metal</b> <span>The gate contact lands beside the fins, over the isolation oxide. Cobalt lines connect the terminals.</span></li>
+    </ol>
+  </div>
+  <p class="src">Both cuts are drawn to one scale from the report’s table of dimensions. The place of the gate contact along the gate, the shape of the epitaxy and the thin films inside the contacts are simplified.</p>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#numbers">Key numbers</a><a href="#order">Why this order</a><a href="#tight">Where it gets tight</a><a href="#limits">Limits</a><a href="#sources">Sources</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>Take a published 10 nm-class FinFET and work out how to build it: every layer, every mask, in an order that works. Papers show one or two cross-sections and leave most values out, so many of the dimensions had to be derived or chosen.</p>
+      <p>I kept them in one table. Every figure and every process step uses the values from that table, and each value is marked as reported in a paper, derived from other values, or proposed by me.</p>
+    </section>
+
+    <section id="numbers">
+      <h2>Key numbers</h2>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">Dimension</th><th scope="col" class="n">Value</th><th scope="col">Where it comes from</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Fin pitch</th><td class="n">34 nm</td><td class="c">Reported, Auth 2017</td></tr>
+          <tr><th scope="row">Fin width at the top</th><td class="n">7 nm</td><td class="c">Reported, Auth 2017</td></tr>
+          <tr><th scope="row">Fin height above the oxide</th><td class="n">46 nm</td><td class="c">Reported, Auth 2017</td></tr>
+          <tr><th scope="row">Gate length</th><td class="n">20 nm</td><td class="c">Proposed, see <a href="#tight">below</a></td></tr>
+          <tr><th scope="row">Contacted gate pitch</th><td class="n">57 nm</td><td class="c">Proposed</td></tr>
+          <tr><th scope="row">Air gap in the spacer</th><td class="n">3 nm</td><td class="c">Idea from Cheng 2016, value proposed</td></tr>
+          <tr><th scope="row">Spacer dielectric constant</th><td class="n">1.8</td><td class="c">Derived. The solid liner alone is 4.8</td></tr>
+          <tr><th scope="row">Equivalent oxide thickness</th><td class="n">0.85 nm</td><td class="c">Derived from 0.5 nm SiO<sub>x</sub> and 1.8 nm HfO<sub>2</sub></td></tr>
+          <tr><th scope="row">Opening left for tungsten</th><td class="n">12.4 nm</td><td class="c">Derived</td></tr>
+          <tr><th scope="row">Active phosphorus in source and drain</th><td class="n">7 × 10<sup>20</sup> cm<sup>−3</sup></td><td class="c">Proposed</td></tr>
+          <tr><th scope="row">Overlay on the critical masks, 3σ</th><td class="n">3 nm</td><td class="c">Derived</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="order">
+      <h2>Why this order</h2>
+      <p>Most of the work was finding the steps that cannot trade places.</p>
+      <dl class="why">
+        <div><dt>Hot steps before the metal gate</dt><dd>The high-k and the work-function metal would not survive the anneals. That is the whole reason for the dummy gate.</dd></div>
+        <div><dt>Extension before spacer</dt><dd>The implant needs a clear path to the gate edge.</dd></div>
+        <div><dt>Spacer before epitaxy</dt><dd>The spacer confines the source and drain as they grow.</dd></div>
+        <div><dt>Gate cap before air gap</dt><dd>The top of the spacer is exposed only when the cap is polished. A seal made earlier would be polished away.</dd></div>
+        <div><dt>Seal before the next oxide</dt><dd>Any oxide deposited over an open slot would fill it.</dd></div>
+      </dl>
+    </section>
+
+    <section id="tight">
+      <h2>Where it gets tight</h2>
+      <h3>Gate length against tungsten</h3>
+      <p>I started from a gate length of 18 ± 2 nm. At 18 nm, the dielectric and even the thinnest work-function metal leave 11.4 nm for tungsten, and the fill needs at least 12 nm. The gate had to grow to 20 nm.</p>
+      <h3>Gate contact against overlay</h3>
+      <p>Intel’s 10 nm process puts the gate contact directly over the fins. A 20 nm contact on a 20 nm gate has no room for a 3 nm overlay error, so here the contact moves off the fins, onto a part of the gate widened to 32 nm.</p>
+      <h3>Nitride against its liners</h3>
+      <p>The acid that empties the spacer has to remove the nitride at least 10 times faster than the 2.5 and 1.5 nm liners on either side. That is about what the chemistry gives, so of all the etches in the flow this one has the least margin.</p>
+      <h3>Heat against the extension</h3>
+      <p>Once the extension is in place, all the later hot steps together move its dopants by about 0.3 nm. It is 5 nm long, so it survives.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Limits</h2>
+      <ul class="dots">
+        <li>This is a design on paper. Nothing was simulated in TCAD or fabricated.</li>
+        <li>Most values are proposed starting points that a real process would tune with test wafers.</li>
+        <li>The drop from 4.8 to 1.8 covers only the spacer itself. In the published 10 nm-node transistors with air spacers, the overlap capacitance fell by 15 to 25 %.</li>
+      </ul>
+    </section>
+
+    <section id="sources">
+      <h2>Sources</h2>
+      <ol class="refs">
+        <li>D. Hisamoto et al. <a href="https://doi.org/10.1109/16.887014">FinFET: a self-aligned double-gate MOSFET scalable to 20 nm</a>. IEEE Trans. Electron Devices 47(12), 2000.</li>
+        <li>H. Bu <a href="https://doi.org/10.1109/SOI.2011.6081712">FinFET technology: a substrate perspective</a>. IEEE International SOI Conference, 2011.</li>
+        <li>C. Auth et al. <a href="https://doi.org/10.1109/VLSIT.2012.6242496">A 22nm high performance and low-power CMOS technology featuring fully-depleted tri-gate transistors, self-aligned contacts and high density MIM capacitors</a>. Symposium on VLSI Technology, 2012.</li>
+        <li>S. Natarajan et al. <a href="https://doi.org/10.1109/IEDM.2014.7046976">A 14nm logic technology featuring 2nd-generation FinFET, air-gapped interconnects, self-aligned double patterning and a 0.0588 µm² SRAM cell size</a>. IEDM, 2014.</li>
+        <li>X. Li et al. <a href="https://doi.org/10.1149/06406.0959ecst">Selective epitaxial Si:P film for nMOSFET application: high phosphorous concentration and high tensile strain</a>. ECS Transactions 64(6), 2014.</li>
+        <li>K. Cheng et al. <a href="https://doi.org/10.1109/IEDM.2016.7838436">Air spacer for 10nm FinFET CMOS and beyond</a>. IEDM, 2016.</li>
+        <li>C. Auth et al. <a href="https://doi.org/10.1109/IEDM.2017.8268472">A 10nm high performance and low-power CMOS technology featuring 3rd generation FinFET transistors, self-aligned quad patterning, contact over active gate and cobalt local interconnects</a>. IEDM, 2017.</li>
+        <li>K. Cheng et al. <a href="https://doi.org/10.1109/TED.2020.3031878">Improved air spacer for highly scaled CMOS technology</a>. IEEE Trans. Electron Devices 67(12), 2020.</li>
+      </ol>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-cir" href="../../projects/voltage-reference/"><span>Previous project</span><b>Nanowatt voltage reference</b></a><a class="k-emb" href="../../projects/ordering-system/"><span>Next project</span><b>Restaurant ordering system</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script><script src="../../assets/demos.js?v=9405d04d" defer></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asynchronous FIFO: Govindu Vignesh</title>
+<meta name="description" content="A parameterised dual-clock FIFO in Verilog with gray-coded pointers and two-flop synchronisers. Simulated waveforms for normal flow, overfill and over-read, and the reasoning behind the flags.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/async-fifo/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Asynchronous FIFO: Govindu Vignesh">
+<meta property="og:description" content="A parameterised dual-clock FIFO in Verilog with gray-coded pointers and two-flop synchronisers. Simulated waveforms for normal flow, overfill and over-read, and the reasoning behind the flags.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/async-fifo/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"Asynchronous FIFO","description":"A parameterised dual-clock FIFO in Verilog with gray-coded pointers and two-flop synchronisers. Simulated waveforms for normal flow, overfill and over-read, and the reasoning behind the flags.","url":"https://vignesh-gmaxx.github.io/projects/async-fifo/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"Asynchronous FIFO","item":"https://vignesh-gmaxx.github.io/projects/async-fifo/"}]}]}</script>
+</head>
+<body class="proj k-rtl">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>Asynchronous FIFO</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">A parameterised Verilog buffer that carries data from one clock domain to another. Gray-coded pointers and two-flop synchronisers keep its full and empty flags safe.</p>
+      <p class="acts"><a class="btn btn-1" href="https://github.com/Vignesh-GMAXX/Param_Sync-Async_FIFO_Buffer-Verilog"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2"/></svg>Source on GitHub</a></p>
+    </div>
+    <dl class="facts">
+      <dt>Kind</dt><dd>Personal project</dd>
+      <dt>When</dt><dd>March to June 2025</dd>
+      <dt>Parameters</dt><dd>Word width and address width, 8 and 4 by default</dd>
+      <dt>Tools</dt><dd>Verilog, Vivado, Icarus Verilog</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap" data-tabs>
+  <div role="tablist" aria-label="Test">
+    <button type="button" role="tab" id="t-over" aria-controls="p-over">Overfill</button>
+    <button type="button" role="tab" id="t-under" aria-controls="p-under">Over-read</button>
+    <button type="button" role="tab" id="t-norm" aria-controls="p-norm">Normal flow</button>
+  </div>
+  <div role="tabpanel" id="p-over" aria-labelledby="t-over"><div class="trace trace-panel" data-trace="fifo_overfill" data-at="15"><div class=""><div class="trace-port"></div></div><div class="trace-ctl"><button type="button" class="t-btn" data-act="prev" aria-label="Previous event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></button><button type="button" class="t-btn" data-act="next" aria-label="Next event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button><div class="t-range"><input type="range" min="0" value="15" step="1" aria-label="Time in the overfill test"></div></div><p class="trace-note"><b data-out="when"></b><span data-out="note"></span></p><noscript><p>The waveform viewer needs JavaScript. The same signals are described in a table further down.</p></noscript></div><script type="application/json" id="trace-fifo_overfill">{"unit":"ns","t0":20,"t1":140,"step":5,"rows":[{"n":"writeClkIn","k":"bit","g":"Write domain","w":[[20,0],[25.0,1],[30.0,0],[35.0,1],[40.0,0],[45.0,1],[50.0,0],[55.0,1],[60.0,0],[65.0,1],[70.0,0],[75.0,1],[80.0,0],[85.0,1],[90.0,0],[95.0,1],[100.0,0],[105.0,1],[110.0,0],[115.0,1],[120.0,0],[125.0,1],[130.0,0],[135.0,1]]},{"n":"writeEnableIn","k":"bit","g":"Write domain","w":[[20,1]]},{"n":"dataIn","k":"bus","g":"Write domain","w":[[20,"0"],[30.0,"1"],[40.0,"2"],[50.0,"3"],[60.0,"4"],[70.0,"5"],[80.0,"6"],[90.0,"7"],[100.0,"8"],[110.0,"9"],[120.0,"10"],[130.0,"11"]]},{"n":"writePtr","k":"bus","g":"Write domain","w":[[20,"0000"],[25.0,"0001"],[35.0,"0011"],[45.0,"0010"],[55.0,"0110"],[65.0,"0111"],[75.0,"0101"],[85.0,"0100"],[95.0,"1100"]]},{"n":"syncedReadPtr","k":"bus","g":"Write domain","w":[[20,"0000"]]},{"n":"fifoFullOut","k":"bit","g":"Write domain","w":[[20,0],[95.0,1]]},{"n":"readClkIn","k":"bit","g":"Read domain","w":[[20,0],[30.0,1],[40.0,0],[50.0,1],[60.0,0],[70.0,1],[80.0,0],[90.0,1],[100.0,0],[110.0,1],[120.0,0],[130.0,1]]},{"n":"readEnableIn","k":"bit","g":"Read domain","w":[[20,0]]},{"n":"dataOut","k":"bus","g":"Read domain","w":[[20,"x"],[25.0,"0"]]},{"n":"readPtr","k":"bus","g":"Read domain","w":[[20,"0000"]]},{"n":"syncedWritePtr","k":"bus","g":"Read domain","w":[[20,"0000"],[50.0,"0001"],[70.0,"0010"],[90.0,"0111"],[110.0,"0100"],[130.0,"1100"]]},{"n":"fifoEmptyOut","k":"bit","g":"Read domain","w":[[20,1],[70.0,0]]}],"notes":[[20,"Reset is released. Both pointers are zero and the FIFO is empty."],[25,"The writer pushes one word every 10 ns. writePtr counts in gray code, so only one bit changes at a time."],[50,"The read side sees its first new write pointer, two read-clock flops after it changed. By now the writer is three words in."],[70,"fifoEmptyOut falls. The flag is registered, so it follows the synchronised pointer by one read clock."],[95,"The eighth word goes in and fifoFullOut rises on the same edge."],[105,"Words 8 to 11 are offered to a full FIFO. writePtr stays at 1100, so nothing is overwritten."]],"phases":[]}</script></div>
+  <div role="tabpanel" id="p-under" aria-labelledby="t-under"><div class="trace trace-panel" data-trace="fifo_overread" data-at="26"><div class=""><div class="trace-port"></div></div><div class="trace-ctl"><button type="button" class="t-btn" data-act="prev" aria-label="Previous event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></button><button type="button" class="t-btn" data-act="next" aria-label="Next event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button><div class="t-range"><input type="range" min="0" value="26" step="1" aria-label="Time in the over-read test"></div></div><p class="trace-note"><b data-out="when"></b><span data-out="note"></span></p><noscript><p>The waveform viewer needs JavaScript. The same signals are described in a table further down.</p></noscript></div><script type="application/json" id="trace-fifo_overread">{"unit":"ns","t0":40,"t1":240,"step":5,"rows":[{"n":"writeClkIn","k":"bit","g":"Write domain","w":[[40,0],[45.0,1],[50.0,0],[55.0,1],[60.0,0],[65.0,1],[70.0,0],[75.0,1],[80.0,0],[85.0,1],[90.0,0],[95.0,1],[100.0,0],[105.0,1],[110.0,0],[115.0,1],[120.0,0],[125.0,1],[130.0,0],[135.0,1],[140.0,0],[145.0,1],[150.0,0],[155.0,1],[160.0,0],[165.0,1],[170.0,0],[175.0,1],[180.0,0],[185.0,1],[190.0,0],[195.0,1],[200.0,0],[205.0,1],[210.0,0],[215.0,1],[220.0,0],[225.0,1],[230.0,0],[235.0,1]]},{"n":"writeEnableIn","k":"bit","g":"Write domain","w":[[40,1],[80.0,0]]},{"n":"dataIn","k":"bus","g":"Write domain","w":[[40,"0"],[50.0,"1"],[60.0,"2"],[70.0,"3"]]},{"n":"writePtr","k":"bus","g":"Write domain","w":[[40,"0000"],[45.0,"0001"],[55.0,"0011"],[65.0,"0010"],[75.0,"0110"]]},{"n":"syncedReadPtr","k":"bus","g":"Write domain","w":[[40,"0000"],[125.0,"0001"],[145.0,"0011"],[165.0,"0010"],[185.0,"0110"]]},{"n":"fifoFullOut","k":"bit","g":"Write domain","w":[[40,0]]},{"n":"readClkIn","k":"bit","g":"Read domain","w":[[40,0],[50.0,1],[60.0,0],[70.0,1],[80.0,0],[90.0,1],[100.0,0],[110.0,1],[120.0,0],[130.0,1],[140.0,0],[150.0,1],[160.0,0],[170.0,1],[180.0,0],[190.0,1],[200.0,0],[210.0,1],[220.0,0],[230.0,1]]},{"n":"readEnableIn","k":"bit","g":"Read domain","w":[[40,0],[80.0,1]]},{"n":"dataOut","k":"bus","g":"Read domain","w":[[40,"x"],[45.0,"0"],[110.0,"1"],[130.0,"2"],[150.0,"3"],[170.0,"x"]]},{"n":"readPtr","k":"bus","g":"Read domain","w":[[40,"0000"],[110.0,"0001"],[130.0,"0011"],[150.0,"0010"],[170.0,"0110"]]},{"n":"syncedWritePtr","k":"bus","g":"Read domain","w":[[40,"0000"],[70.0,"0001"],[90.0,"0010"],[110.0,"0110"]]},{"n":"fifoEmptyOut","k":"bit","g":"Read domain","w":[[40,1],[90.0,0],[170.0,1]]}],"notes":[[40,"Reset is released. Nothing has been written yet."],[45,"Four words are written, one every 10 ns."],[80,"Writing stops and the reader asks for data, but empty is still high while the write pointer crosses."],[90,"fifoEmptyOut falls: the read side can now see data."],[110,"One word leaves on each 20 ns read clock."],[170,"The fourth word is taken, the pointers match again and fifoEmptyOut rises on the same edge."],[180,"The reader keeps asking. readPtr stays at 0110, so nothing is read twice."]],"phases":[]}</script></div>
+  <div role="tabpanel" id="p-norm" aria-labelledby="t-norm"><div class="trace trace-panel" data-trace="fifo_normal" data-at="10"><div class=""><div class="trace-port"></div></div><div class="trace-ctl"><button type="button" class="t-btn" data-act="prev" aria-label="Previous event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></button><button type="button" class="t-btn" data-act="next" aria-label="Next event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button><div class="t-range"><input type="range" min="0" value="10" step="1" aria-label="Time in the normal flow test"></div></div><p class="trace-note"><b data-out="when"></b><span data-out="note"></span></p><noscript><p>The waveform viewer needs JavaScript. The same signals are described in a table further down.</p></noscript></div><script type="application/json" id="trace-fifo_normal">{"unit":"ns","t0":40,"t1":240,"step":5,"rows":[{"n":"writeClkIn","k":"bit","g":"Write domain","w":[[40,0],[45.0,1],[50.0,0],[55.0,1],[60.0,0],[65.0,1],[70.0,0],[75.0,1],[80.0,0],[85.0,1],[90.0,0],[95.0,1],[100.0,0],[105.0,1],[110.0,0],[115.0,1],[120.0,0],[125.0,1],[130.0,0],[135.0,1],[140.0,0],[145.0,1],[150.0,0],[155.0,1],[160.0,0],[165.0,1],[170.0,0],[175.0,1],[180.0,0],[185.0,1],[190.0,0],[195.0,1],[200.0,0],[205.0,1],[210.0,0],[215.0,1],[220.0,0],[225.0,1],[230.0,0],[235.0,1]]},{"n":"writeEnableIn","k":"bit","g":"Write domain","w":[[40,1],[50.0,0],[60.0,1],[70.0,0],[80.0,1],[90.0,0],[100.0,1],[110.0,0],[120.0,1],[130.0,0],[140.0,1],[150.0,0],[160.0,1],[170.0,0],[180.0,1],[190.0,0],[200.0,1],[210.0,0],[220.0,1],[230.0,0]]},{"n":"dataIn","k":"bus","g":"Write domain","w":[[40,"0"],[60.0,"1"],[80.0,"2"],[100.0,"3"],[120.0,"4"],[140.0,"5"],[160.0,"6"],[180.0,"7"],[200.0,"8"],[220.0,"9"]]},{"n":"writePtr","k":"bus","g":"Write domain","w":[[40,"0000"],[45.0,"0001"],[65.0,"0011"],[85.0,"0010"],[105.0,"0110"],[125.0,"0111"],[145.0,"0101"],[165.0,"0100"],[185.0,"1100"],[205.0,"1101"],[225.0,"1111"]]},{"n":"syncedReadPtr","k":"bus","g":"Write domain","w":[[40,"0000"],[125.0,"0001"],[145.0,"0011"],[165.0,"0010"],[185.0,"0110"],[205.0,"0111"],[225.0,"0101"]]},{"n":"fifoFullOut","k":"bit","g":"Write domain","w":[[40,0]]},{"n":"readClkIn","k":"bit","g":"Read domain","w":[[40,0],[50.0,1],[60.0,0],[70.0,1],[80.0,0],[90.0,1],[100.0,0],[110.0,1],[120.0,0],[130.0,1],[140.0,0],[150.0,1],[160.0,0],[170.0,1],[180.0,0],[190.0,1],[200.0,0],[210.0,1],[220.0,0],[230.0,1]]},{"n":"readEnableIn","k":"bit","g":"Read domain","w":[[40,1]]},{"n":"dataOut","k":"bus","g":"Read domain","w":[[40,"x"],[45.0,"0"],[110.0,"1"],[130.0,"2"],[150.0,"3"],[170.0,"4"],[190.0,"5"],[210.0,"6"],[230.0,"7"]]},{"n":"readPtr","k":"bus","g":"Read domain","w":[[40,"0000"],[110.0,"0001"],[130.0,"0011"],[150.0,"0010"],[170.0,"0110"],[190.0,"0111"],[210.0,"0101"],[230.0,"0100"]]},{"n":"syncedWritePtr","k":"bus","g":"Read domain","w":[[40,"0000"],[70.0,"0001"],[90.0,"0011"],[110.0,"0010"],[130.0,"0110"],[150.0,"0111"],[170.0,"0101"],[190.0,"0100"],[210.0,"1100"],[230.0,"1101"]]},{"n":"fifoEmptyOut","k":"bit","g":"Read domain","w":[[40,1],[90.0,0]]}],"notes":[[40,"Reset is released. The reader asks for data the whole time."],[45,"The writer pushes a word on every second write clock, which matches the read rate."],[90,"The first write has crossed to the read side and fifoEmptyOut falls."],[110,"From here a word goes in and a word comes out every 20 ns, in order."],[230,"All ten words are in and seven have been taken when the bench ends."]],"phases":[]}</script></div>
+  <p class="src">RTL simulation, eight words deep, writing at 100 MHz and reading at 50 MHz. The arrows jump between events.</p>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#gray">Why gray code</a><a href="#rtl">Implementation</a><a href="#verification">Verification</a><a href="#limits">Limits and next steps</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>A FIFO between two clocks has to know when it is full and when it is empty. The writer needs the reader's position for that, and the reader needs the writer's, but each position changes on a clock the other side knows nothing about.</p>
+      <p>Sampling a signal while it moves can leave a flip-flop undecided for a while, which is metastability. Sampling a whole counter while it moves can also return a number the counter never held.</p>
+    </section>
+
+    <section id="approach">
+      <h2>Approach</h2>
+      <p>The data never crosses through a synchroniser. The writer fills a dual-port memory, the reader empties it, and only the two pointers cross, in gray code, through two flip-flops in the domain that receives them.</p>
+      <figure>
+        <div class="only-l"><svg class="dwg" viewBox="0 0 800 372" role="img" aria-label="Asynchronous FIFO: a write clock domain and a read clock domain share a dual-port memory. The gray-coded write pointer crosses into the read domain through two flip-flops to make the empty flag, and the gray-coded read pointer crosses the other way to make the full flag.">
+<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 1l9 4-9 4z"/></marker><marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ahb" d="M0 1l9 4-9 4z"/></marker></defs>
+<rect class="zone" x="1" y="26" width="393" height="344"/><rect class="zone" x="406" y="26" width="393" height="344"/>
+<text class="h" x="14" y="16">Write clock domain</text><text class="h end" x="786" y="16">Read clock domain</text>
+<rect class="box" x="318" y="48" width="164" height="88"/>
+<text class="h mid" x="400" y="80">Dual-port memory</text><text class="m mid" x="400" y="102">2^addrWidth words</text><text class="m mid" x="400" y="120">of dataWidth bits</text>
+<path class="wire" d="M16 70H314" marker-end="url(#fa)"/><text class="m" x="16" y="62">dataIn</text>
+<path class="wire" d="M482 70H782" marker-end="url(#fa)"/><text class="m end" x="776" y="62">dataOut</text>
+<rect class="box" x="34" y="170" width="164" height="60"/><text class="h" x="48" y="195">Write pointer</text><text class="s" x="48" y="215">binary, plus a gray copy</text>
+<rect class="box" x="602" y="170" width="164" height="60"/><text class="h" x="616" y="195">Read pointer</text><text class="s" x="616" y="215">binary, plus a gray copy</text>
+<path class="wire" d="M116 170V112H314" marker-end="url(#fa)"/><text class="s" x="128" y="105">write address</text>
+<path class="wire" d="M684 170V112H486" marker-end="url(#fa)"/><text class="s end" x="672" y="105">read address</text>
+<rect class="box" x="34" y="294" width="164" height="56"/><text class="h" x="48" y="318">Full flag</text><text class="s" x="48" y="337">registered</text>
+<rect class="box" x="602" y="294" width="164" height="56"/><text class="h" x="616" y="318">Empty flag</text><text class="s" x="616" y="337">registered</text>
+<path class="wire" d="M116 230V290" marker-end="url(#fa)"/><path class="wire" d="M684 230V290" marker-end="url(#fa)"/>
+<path class="hotw" d="M198 200H430" marker-end="url(#fb)"/><text class="m b" x="212" y="191">writePtr, gray</text>
+<rect class="mine" x="434" y="180" width="36" height="40"/><rect class="mine" x="484" y="180" width="36" height="40"/><path class="hotw" d="M470 200H484"/>
+<text class="m mid onb" x="452" y="204">FF</text><text class="m mid onb" x="502" y="204">FF</text>
+<path class="hotw" d="M520 200H562V310H598" marker-end="url(#fb)"/>
+<path class="hotw" d="M646 230V262H384V322H370" marker-end="url(#fb)"/><text class="m b" x="414" y="253">readPtr, gray</text>
+<rect class="mine" x="330" y="302" width="36" height="40"/><rect class="mine" x="280" y="302" width="36" height="40"/><path class="hotw" d="M330 322H316"/>
+<text class="m mid onb" x="348" y="326">FF</text><text class="m mid onb" x="298" y="326">FF</text>
+<path class="hotw" d="M280 322H202" marker-end="url(#fb)"/>
+</svg>
+</div><div class="only-s"><svg class="dwg" viewBox="0 0 340 518" role="img" aria-label="Asynchronous FIFO: a write clock domain and a read clock domain share a dual-port memory. The gray-coded write pointer crosses into the read domain through two flip-flops to make the empty flag, and the gray-coded read pointer crosses the other way to make the full flag.">
+<defs><marker id="fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 1l9 4-9 4z"/></marker><marker id="fd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="ahb" d="M0 1l9 4-9 4z"/></marker></defs>
+<rect class="zone" x="1" y="24" width="338" height="228"/><rect class="zone" x="1" y="264" width="338" height="228"/>
+<text class="h" x="1" y="14">Write clock domain</text><text class="h" x="1" y="512">Read clock domain</text>
+<rect class="box" x="10" y="196" width="102" height="124"/>
+<text class="h mid" x="61" y="232">Dual-port</text><text class="h mid" x="61" y="251">memory</text><text class="m mid" x="61" y="278">2^addrWidth</text><text class="m mid" x="61" y="295">× dataWidth</text>
+<path class="wire" d="M34 38V192" marker-end="url(#fc)"/><text class="m" x="42" y="50">dataIn</text>
+<path class="wire" d="M34 320V478" marker-end="url(#fc)"/><text class="m" x="42" y="476">dataOut</text>
+<rect class="box" x="130" y="38" width="188" height="46"/><text class="h" x="144" y="58">Write pointer</text><text class="s" x="144" y="75">binary, plus a gray copy</text>
+<rect class="box" x="130" y="432" width="188" height="46"/><text class="h" x="144" y="452">Read pointer</text><text class="s" x="144" y="469">binary, plus a gray copy</text>
+<path class="wire" d="M130 61H88V192" marker-end="url(#fc)"/><text class="s" x="95" y="116">write</text><text class="s" x="95" y="131">address</text>
+<path class="wire" d="M130 455H88V324" marker-end="url(#fc)"/><text class="s" x="95" y="392">read</text><text class="s" x="95" y="407">address</text>
+<rect class="box" x="176" y="122" width="96" height="46"/><text class="h mid" x="224" y="142">Full flag</text><text class="s mid" x="224" y="159">registered</text>
+<rect class="box" x="176" y="348" width="96" height="46"/><text class="h mid" x="224" y="368">Empty flag</text><text class="s mid" x="224" y="385">registered</text>
+<path class="wire" d="M224 84V118" marker-end="url(#fc)"/><path class="wire" d="M224 432V398" marker-end="url(#fc)"/>
+<path class="hotw" d="M155 84V274" marker-end="url(#fd)"/><text class="m b" x="164" y="226">writePtr, gray</text>
+<rect class="mine" x="139" y="278" width="32" height="28"/><rect class="mine" x="139" y="316" width="32" height="28"/><path class="hotw" d="M155 306V316M155 344V371H172" marker-end="url(#fd)"/>
+<text class="m mid onb" x="155" y="296">FF</text><text class="m mid onb" x="155" y="334">FF</text>
+<path class="hotw" d="M302 432V242" marker-end="url(#fd)"/><text class="m b end" x="293" y="300">readPtr, gray</text>
+<rect class="mine" x="286" y="210" width="32" height="28"/><rect class="mine" x="286" y="172" width="32" height="28"/><path class="hotw" d="M302 210V200M302 172V145H276" marker-end="url(#fd)"/>
+<text class="m mid onb" x="302" y="228">FF</text><text class="m mid onb" x="302" y="190">FF</text>
+</svg>
+</div>
+        <figcaption>Blue marks the two crossings. Everything else stays inside one clock domain.</figcaption>
+      </figure>
+      <p style="margin-top:26px">Each side therefore works with a slightly old copy of the other's pointer. That is safe, because an old copy only makes the FIFO look fuller to the writer and emptier to the reader. A flag can hold an access back for a few clocks, but it cannot let a bad one through.</p>
+    </section>
+
+    <section id="gray">
+      <h2>Why gray code</h2>
+      <p>The bits of a counter never switch at exactly the same instant. Drag the sampling point across a count from 7 to 8 and watch what each version of the counter reads.</p>
+      <div class="demo" data-demo="gray">
+        <div class="demo-fig"></div>
+        <input class="along" style="--l:38px;--r:24px" type="range" min="0" max="100" step="1" value="47" aria-label="Sampling point">
+        <dl class="read"><div><dt>Binary</dt><dd data-o="bin"></dd></div><div><dt>Gray</dt><dd data-o="gray"></dd></div></dl>
+        <p class="src">The delays between bits are exaggerated so that you can see them.</p>
+      </div>
+      <p style="margin-top:26px">In gray code one bit changes per count, so there is nothing to disagree with. A sample gives the old count or the new one, and if that one bit goes metastable the second flip-flop gives it a clock period to settle.</p>
+    </section>
+
+    <section id="rtl">
+      <h2>Implementation</h2>
+      <p>The pointers are one bit wider than the address. Without the extra bit, full and empty would look the same, since the addresses match in both cases.</p>
+      <pre class="code" tabindex="0"><span class="c">// Write side: next count, its gray copy,
+// and the full test.</span>
+<span class="k">assign</span> writeBinNext = writeBin +
+  (writeEnableIn &amp; ~fifoFullOut);
+<span class="k">assign</span> writeGrayNext =
+  (writeBinNext &gt;&gt; 1) ^ writeBinNext;
+<span class="k">assign</span> isFull = (writeGrayNext ==
+  {~syncedReadPtrIn[addrWidth:addrWidth-1],
+    syncedReadPtrIn[addrWidth-2:0]});
+
+<span class="c">// Read side: empty when the next read
+// pointer reaches the write pointer.</span>
+<span class="k">assign</span> isEmpty =
+  (readGrayNext == syncedWritePtrIn);
+
+<span class="c">// Synchroniser: two flip-flops per bit,
+// on the receiving clock.</span>
+<span class="k">always</span> @(<span class="k">posedge</span> clk <span class="k">or negedge</span> rst_n)
+  <span class="k">if</span> (!rst_n) {q2, q1} &lt;= 0;
+  <span class="k">else</span>        {q2, q1} &lt;= {q1, din};</pre>
+      <ul class="dots">
+        <li><b>Full</b> means the writer is exactly one lap ahead. In gray code that is the top two bits inverted and the rest equal.</li>
+        <li><b>Both tests look at the next pointer</b> and are then registered, so a flag rises on the same edge as the access that causes it.</li>
+        <li><b>The cost is latency.</b> In the overfill test the first word goes in at 25 ns and the reader sees it at 70 ns, three read clock edges later: two for the synchroniser and one for the flag.</li>
+      </ul>
+      <p class="src">The structure follows Clifford Cummings, “Simulation and Synthesis Techniques for Asynchronous FIFO Design”, SNUG San Jose 2002.</p>
+    </section>
+
+    <section id="verification">
+      <h2>Verification</h2>
+      <p>Three test benches, each aimed at one thing the flags must get right. They were run again in December 2026 with Icarus Verilog, and the waveforms at the top of this page come from those runs.</p>
+      <div class="t-wrap"><table class="tbl stack">
+        <thead><tr><th scope="col">Test</th><th scope="col">What the bench does</th><th scope="col">What happened</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><b>Overfill</b></th><td class="c" data-l="What the bench does">Offers twelve words to a FIFO that holds eight</td><td data-l="What happened">Full rises with the eighth word. The last four are ignored and the write pointer stays put.</td></tr>
+          <tr><th scope="row"><b>Over-read</b></th><td class="c" data-l="What the bench does">Writes four words, then keeps asking for more</td><td data-l="What happened">Four words come out in order. Empty rises with the fourth and the read pointer stays put.</td></tr>
+          <tr><th scope="row"><b>Normal flow</b></th><td class="c" data-l="What the bench does">Writes on every second write clock and reads all the time</td><td data-l="What happened">A word in and a word out every 20 ns, in order, with neither flag in the way.</td></tr>
+        </tbody>
+      </table></div>
+      <details><summary>Overfill, event by event</summary><div class="t-wrap"><table class="tbl"><thead><tr><th scope="col">Time</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row" class="mono">20 ns</th><td>Reset is released. Both pointers are zero and the FIFO is empty.</td></tr><tr><th scope="row" class="mono">25 ns</th><td>The writer pushes one word every 10 ns. writePtr counts in gray code, so only one bit changes at a time.</td></tr><tr><th scope="row" class="mono">50 ns</th><td>The read side sees its first new write pointer, two read-clock flops after it changed. By now the writer is three words in.</td></tr><tr><th scope="row" class="mono">70 ns</th><td>fifoEmptyOut falls. The flag is registered, so it follows the synchronised pointer by one read clock.</td></tr><tr><th scope="row" class="mono">95 ns</th><td>The eighth word goes in and fifoFullOut rises on the same edge.</td></tr><tr><th scope="row" class="mono">105 ns</th><td>Words 8 to 11 are offered to a full FIFO. writePtr stays at 1100, so nothing is overwritten.</td></tr></tbody></table></div></details>
+      <details><summary>Over-read, event by event</summary><div class="t-wrap"><table class="tbl"><thead><tr><th scope="col">Time</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row" class="mono">40 ns</th><td>Reset is released. Nothing has been written yet.</td></tr><tr><th scope="row" class="mono">45 ns</th><td>Four words are written, one every 10 ns.</td></tr><tr><th scope="row" class="mono">80 ns</th><td>Writing stops and the reader asks for data, but empty is still high while the write pointer crosses.</td></tr><tr><th scope="row" class="mono">90 ns</th><td>fifoEmptyOut falls: the read side can now see data.</td></tr><tr><th scope="row" class="mono">110 ns</th><td>One word leaves on each 20 ns read clock.</td></tr><tr><th scope="row" class="mono">170 ns</th><td>The fourth word is taken, the pointers match again and fifoEmptyOut rises on the same edge.</td></tr><tr><th scope="row" class="mono">180 ns</th><td>The reader keeps asking. readPtr stays at 0110, so nothing is read twice.</td></tr></tbody></table></div></details>
+      <details><summary>Normal flow, event by event</summary><div class="t-wrap"><table class="tbl"><thead><tr><th scope="col">Time</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row" class="mono">40 ns</th><td>Reset is released. The reader asks for data the whole time.</td></tr><tr><th scope="row" class="mono">45 ns</th><td>The writer pushes a word on every second write clock, which matches the read rate.</td></tr><tr><th scope="row" class="mono">90 ns</th><td>The first write has crossed to the read side and fifoEmptyOut falls.</td></tr><tr><th scope="row" class="mono">110 ns</th><td>From here a word goes in and a word comes out every 20 ns, in order.</td></tr><tr><th scope="row" class="mono">230 ns</th><td>All ten words are in and seven have been taken when the bench ends.</td></tr></tbody></table></div></details>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and next steps</h2>
+      <ul class="dots">
+        <li>The benches drive the inputs and leave the checking to whoever reads the waveform. A scoreboard that compares every word in and out is the first thing I would add.</li>
+        <li>All three use one clock ratio, 2 to 1, with aligned edges. I would sweep random ratios and phases, and write assertions for the two rules that matter: a gray pointer changes one bit at a time, and no write is accepted while full.</li>
+        <li>It has only been simulated, and RTL simulation does not model metastability. On hardware the two pointer buses also need a bus-skew or maximum-delay constraint, so their bits cannot arrive more than one source clock apart.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-rtl" href="../../projects/rv32i-processor/"><span>Previous project</span><b>Five-stage RV32I processor</b></a><a class="k-cir" href="../../projects/11t-sram/"><span>Next project</span><b>11T SRAM cell</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script><script src="../../assets/trace.js?v=bf7409a8" defer></script><script src="../../assets/demos.js?v=9405d04d" defer></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RISC-V activation coprocessor: Govindu Vignesh</title>
+<meta name="description" content="ReLU, leaky ReLU, sigmoid and tanh as custom instructions on the PicoRV32 RISC-V core, in Q16.16 fixed point. Verilog source, waveforms and an interactive model that matches the hardware bit for bit.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/activation-coprocessor/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RISC-V activation coprocessor: Govindu Vignesh">
+<meta property="og:description" content="ReLU, leaky ReLU, sigmoid and tanh as custom instructions on the PicoRV32 RISC-V core, in Q16.16 fixed point. Verilog source, waveforms and an interactive model that matches the hardware bit for bit.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/activation-coprocessor/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"Activation coprocessor","description":"ReLU, leaky ReLU, sigmoid and tanh as custom instructions on the PicoRV32 RISC-V core, in Q16.16 fixed point. Verilog source, waveforms and an interactive model that matches the hardware bit for bit.","url":"https://vignesh-gmaxx.github.io/projects/activation-coprocessor/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"Activation coprocessor","item":"https://vignesh-gmaxx.github.io/projects/activation-coprocessor/"}]}]}</script>
+</head>
+<body class="proj k-rtl">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>Activation coprocessor</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">ReLU, leaky ReLU, sigmoid and tanh as custom instructions on the PicoRV32 <span class="nb">RISC-V</span> core, computed with integers in two or four clock cycles.</p>
+      <p class="acts"><a class="btn btn-1" href="https://github.com/Vignesh-GMAXX/AI_HW_Accelerator-forPICORV32"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2"/></svg>Source on GitHub</a></p>
+    </div>
+    <dl class="facts">
+      <dt>Where</dt><dd>HackRush ’26, IIT Gandhinagar</dd>
+      <dt>Core</dt><dd>PicoRV32, unmodified, by Claire Xenia Wolf and YosysHQ</dd>
+      <dt>Tools</dt><dd>Verilog, Icarus Verilog, Python, C and <span class="nb">RISC-V</span> assembly</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap">
+  <div class="trace trace-panel" data-trace="pcpi_sigmoid" data-at="6"><div class=""><div class="trace-port"></div></div><div class="trace-ctl"><button type="button" class="t-btn" data-act="prev" aria-label="Previous event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></button><button type="button" class="t-btn" data-act="next" aria-label="Next event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button><div class="t-range"><input type="range" min="0" value="6" step="1" aria-label="Clock cycle of the sigmoid instruction"></div></div><p class="trace-note"><b data-out="when"></b><span data-out="note"></span></p><noscript><p>The waveform viewer needs JavaScript. The same signals are described in a table further down.</p></noscript></div><script type="application/json" id="trace-pcpi_sigmoid">{"unit":"cycle","t0":0,"t1":9,"step":1,"rows":[{"n":"clk","k":"bit","g":"PicoRV32 drives","w":[[0.0,1],[0.5,0],[1.0,1],[1.5,0],[2.0,1],[2.5,0],[3.0,1],[3.5,0],[4.0,1],[4.5,0],[5.0,1],[5.5,0],[6.0,1],[6.5,0],[7.0,1],[7.5,0],[8.0,1],[8.5,0]]},{"n":"pcpi_valid","k":"bit","g":"PicoRV32 drives","w":[[0,0],[2,1],[7,0]]},{"n":"pcpi_insn","k":"bus","g":"PicoRV32 drives","w":[[0,"00008093"],[1,"0400810b"]]},{"n":"pcpi_rs1","k":"bus","g":"PicoRV32 drives","w":[[0,"00010000"]]},{"n":"state","k":"bus","g":"Coprocessor drives","w":[[0,"IDLE"],[3,"SQUARE"],[4,"CUBE"],[5,"DONE"],[6,"IDLE"],[7,"SQUARE"],[8,"CUBE"]]},{"n":"pcpi_wait","k":"bit","g":"Coprocessor drives","w":[[0,0],[3,1]]},{"n":"pcpi_ready","k":"bit","g":"Coprocessor drives","w":[[0,0],[6,1],[7,0]]},{"n":"pcpi_wr","k":"bit","g":"Coprocessor drives","w":[[0,0],[6,1],[7,0]]},{"n":"pcpi_rd","k":"bus","g":"Coprocessor drives","w":[[0,"x"],[6,"0000bc00"],[7,"x"]]}],"notes":[[0,"The core is still busy with the instruction before this one."],[2,"The core meets an opcode it does not know, custom-0 (0x0400810b), and offers it on PCPI with rs1 = 1.0 in Q16.16."],[3,"The unit claims it: pcpi_wait rises so the core does not trap. x² is computed."],[4,"x³ is computed, and the result 0.5 + x/4 − x³/64 is formed."],[5,"The result is registered."],[6,"pcpi_ready and pcpi_wr rise together. pcpi_rd carries 0x0000bc00, which is 0.734375."],[7,"The core has taken the result and dropped pcpi_valid. The state row shows the unit starting on the old request again, a known issue covered below."]],"phases":[]}</script>
+  <p class="src">One instruction, sigmoid(1.0), recorded from RTL simulation of the core with the unit attached.</p>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#instruction">The instruction</a><a href="#arithmetic">The arithmetic</a><a href="#tests">Tests</a><a href="#limits">Limits and next steps</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>A neural network applies an activation function to every output of every layer. A small integer core has no floating point, so a sigmoid means a library routine with an exponential in it, or a lookup table that takes memory.</p>
+      <p>PicoRV32 has a port for exactly this. When the core meets an instruction it does not know, it offers it to a coprocessor before giving up. We put the four functions behind that port, so one instruction replaces the routine.</p>
+    </section>
+
+    <section id="instruction">
+      <h2>The instruction</h2>
+      <p><span class="nb">RISC-V</span> keeps the custom-0 opcode free for extensions like this. All four functions share it, and funct7 picks one.</p>
+      <div class="t-wrap"><table class="insn">
+        <caption class="vh">The 32 bits of the instruction sigmoid x2, x1</caption>
+        <colgroup><col style="width:22%"><col style="width:15%"><col style="width:15%"><col style="width:11%"><col style="width:15%"><col style="width:22%"></colgroup>
+        <thead><tr><th scope="col" class="on">funct7</th><th scope="col">rs2</th><th scope="col">rs1</th><th scope="col">funct3</th><th scope="col">rd</th><th scope="col">opcode</th></tr></thead>
+        <tbody>
+          <tr class="bits"><td class="on">0000010</td><td>00000</td><td>00001</td><td>000</td><td>00010</td><td>0001011</td></tr>
+          <tr><td class="on">sigmoid</td><td>unused</td><td>x1</td><td>–</td><td>x2</td><td>custom-0</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src"><span class="mono">0x0400810b</span>, the instruction in the waveform above: take x1, write its sigmoid to x2.</p>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">Function</th><th scope="col">funct7</th><th scope="col">What the hardware computes</th><th scope="col" class="n">Cycles</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">ReLU</th><td>0</td><td class="c">x if positive, else 0</td><td class="n">2</td></tr>
+          <tr><th scope="row">Leaky ReLU</th><td>1</td><td class="c">x if positive, else x/8</td><td class="n">2</td></tr>
+          <tr><th scope="row">Sigmoid</th><td>2</td><td class="c">0.5 + x/4 − x³/64, held at 0 and 1 beyond ±2</td><td class="n">4</td></tr>
+          <tr><th scope="row">Tanh</th><td>3</td><td class="c">x − x/8 − x³/8, held at −1 and 1 beyond ±2</td><td class="n">4</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">Cycles run from the core’s request to the result.</p>
+    </section>
+
+    <section id="arithmetic">
+      <h2>The arithmetic</h2>
+      <p>Numbers are Q16.16: 16 bits before the point and 16 after, so 1.0 is <span class="mono">0x00010000</span>. Every coefficient is a power of two, which leaves shifts, additions and the two 32-bit multiplies that form x³.</p>
+      <pre class="code" tabindex="0"><span class="c">// Sigmoid, for x between −2 and 2.</span>
+result &lt;= clamp_s32(
+  Q16_HALF + (x_reg &gt;&gt;&gt; 2)
+           - (cube_now &gt;&gt;&gt; 6),
+  Q16_ZERO, Q16_ONE);
+
+<span class="c">// Tanh, for x between −2 and 2.</span>
+result &lt;= clamp_s32(
+  x_reg - (x_reg &gt;&gt;&gt; 3)
+        - (cube_now &gt;&gt;&gt; 3),
+  Q16_NEG_ONE, Q16_ONE);</pre>
+      <div class="demo" data-demo="pcpi">
+        <div class="demo-ctl">
+          <div class="seg" role="group" aria-label="Function">
+            <button type="button" data-fn="relu" aria-pressed="false">ReLU</button><button type="button" data-fn="leaky" aria-pressed="false">Leaky</button><button type="button" data-fn="sigmoid" aria-pressed="true">Sigmoid</button><button type="button" data-fn="tanh" aria-pressed="false">Tanh</button>
+          </div>
+          <p class="key"><span><i></i>Hardware</span><span><i class="d"></i>Exact</span></p>
+        </div>
+        <div class="demo-fig"></div>
+        <input class="along" style="--l:24px;--r:0px" type="range" min="-3" max="3" step="0.01" value="1.53" aria-label="Input x">
+        <dl class="read"><div><dt>x</dt><dd data-o="x"></dd></div><div><dt>rs1</dt><dd class="mono" data-o="rs1"></dd></div><div><dt>rd</dt><dd class="mono" data-o="rd"></dd></div><div><dt>Error</dt><dd data-o="err"></dd></div><div><dt>Time</dt><dd data-o="lat"></dd></div></dl>
+        <p class="src">The same shifts and truncations as the Verilog, so every digit matches what the core would store.</p>
+      </div>
+      <p style="margin-top:24px">Sigmoid stays within 0.006 of the exact curve up to ±2, where it steps from 0.875 to 1. Tanh stays within 0.04 up to ±1.5. Past that the cubic turns back down to 0.75 before the step, so tanh is only good for networks that keep their inputs small.</p>
+    </section>
+
+    <section id="tests">
+      <h2>Tests</h2>
+      <p>The unit alone passes all 124 checks of its test bench. The more convincing test runs on the core itself:</p>
+      <ol class="steps" style="margin-top:18px">
+        <li>A Python script writes the program. It loads each operand with LUI and ADDI, issues the custom instruction and stores the result.</li>
+        <li>PicoRV32 runs it in Icarus Verilog with the unit on its coprocessor port.</li>
+        <li>The 120 stored results are compared with a bit-exact software model, and all of them match.</li>
+      </ol>
+      <p style="margin-top:18px">Each function gets the same 30 operands. They include zero and one bit either side of it, ±1, ±8 and values at both ends of the 32-bit range.</p>
+      <p>That program stores every result before the next custom instruction, which hid a fault. Straight after a sigmoid or a tanh, the unit started again before the core had dropped its request, and the next instruction got the old answer. Since December 2026 it accepts a request only while <span class="mono">pcpi_ready</span> is low, and a third test runs all 16 pairs of functions back to back.</p>
+      <details><summary>The waveform at the top of this page, cycle by cycle</summary><div class="t-wrap"><table class="tbl"><thead><tr><th scope="col">Time</th><th scope="col">What happens</th></tr></thead><tbody><tr><th scope="row" class="mono">Cycle 0</th><td>The core is still busy with the instruction before this one.</td></tr><tr><th scope="row" class="mono">Cycle 2</th><td>The core meets an opcode it does not know, custom-0 (0x0400810b), and offers it on PCPI with rs1 = 1.0 in Q16.16.</td></tr><tr><th scope="row" class="mono">Cycle 3</th><td>The unit claims it: pcpi_wait rises so the core does not trap. x² is computed.</td></tr><tr><th scope="row" class="mono">Cycle 4</th><td>x³ is computed, and the result 0.5 + x/4 − x³/64 is formed.</td></tr><tr><th scope="row" class="mono">Cycle 5</th><td>The result is registered.</td></tr><tr><th scope="row" class="mono">Cycle 6</th><td>pcpi_ready and pcpi_wr rise together. pcpi_rd carries 0x0000bc00, which is 0.734375.</td></tr><tr><th scope="row" class="mono">Cycle 7</th><td>The core has taken the result and dropped pcpi_valid. The state row shows the unit starting on the old request again, a known issue covered below.</td></tr></tbody></table></div></details>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and next steps</h2>
+      <ul class="dots">
+        <li>A second cubic between 1 and 2 would remove most of the tanh error for the cost of a comparison.</li>
+        <li>The unit has only been simulated. It has no area, timing or power numbers, and both multiplies are done in a single cycle, which would limit the clock.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-cir" href="../../projects/droop-monitor/"><span>Previous project</span><b>Supply-droop monitor</b></a><a class="k-cir" href="../../projects/rram-nvsram/"><span>Next project</span><b>RRAM non-volatile SRAM</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script><script src="../../assets/trace.js?v=bf7409a8" defer></script><script src="../../assets/demos.js?v=9405d04d" defer></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant ordering system: Govindu Vignesh</title>
+<meta name="description" content="Four microcontroller boards that carry a restaurant order from an app to the table display and the kitchen, over Wi-Fi, ESP-NOW, UART and I²C. Try it with the real frames and display texts.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/ordering-system/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Restaurant ordering system: Govindu Vignesh">
+<meta property="og:description" content="Four microcontroller boards that carry a restaurant order from an app to the table display and the kitchen, over Wi-Fi, ESP-NOW, UART and I²C. Try it with the real frames and display texts.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/ordering-system/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"Restaurant ordering system","description":"Four microcontroller boards that carry a restaurant order from an app to the table display and the kitchen, over Wi-Fi, ESP-NOW, UART and I²C. Try it with the real frames and display texts.","url":"https://vignesh-gmaxx.github.io/projects/ordering-system/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"Restaurant ordering system","item":"https://vignesh-gmaxx.github.io/projects/ordering-system/"}]}]}</script>
+</head>
+<body class="proj k-emb">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>Restaurant ordering system</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">An order travels from an app to the table and on to the kitchen, and its status travels back. Four boards carry it over <span class="nb">Wi-Fi</span>, UART, <span class="nb">ESP-NOW</span> and I²C.</p>
+      <p class="acts"><a class="btn btn-1" href="https://github.com/Vignesh-GMAXX/Embedded-Systems-Project"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2"/></svg>Firmware for all four boards</a></p>
+    </div>
+    <dl class="facts">
+      <dt>Where</dt><dd>Microprocessors and Embedded Systems, IIT Gandhinagar</dd>
+      <dt>When</dt><dd>April 2026</dd>
+      <dt>Team</dt><dd>4 people</dd>
+      <dt>Boards</dt><dd>STM32, two ESP32s, Vega Aries V3 (<span class="nb">RISC-V</span>)</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap">
+  <div class="demo net" data-demo="order" style="margin-top:0">
+    <div class="net-app">
+      <h2>Ordering app</h2>
+      <div class="seg" role="group" aria-label="Table"><button type="button" data-table="1" aria-pressed="false">Table 1</button><button type="button" data-table="2" aria-pressed="true">Table 2</button></div>
+      <div class="qty" role="group" aria-label="Coffee"><span>Coffee</span><button type="button" data-q="coffee" data-d="-1" aria-label="One coffee less">−</button><output data-o="coffee">2</output><button type="button" data-q="coffee" data-d="1" aria-label="One coffee more">+</button></div>
+      <div class="qty" role="group" aria-label="Tea"><span>Tea</span><button type="button" data-q="tea" data-d="-1" aria-label="One tea less">−</button><output data-o="tea">0</output><button type="button" data-q="tea" data-d="1" aria-label="One tea more">+</button></div>
+      <div class="qty" role="group" aria-label="Biscuits"><span>Biscuits</span><button type="button" data-q="biscuit" data-d="-1" aria-label="One biscuit less">−</button><output data-o="biscuit">1</output><button type="button" data-q="biscuit" data-d="1" aria-label="One biscuit more">+</button></div>
+      <button type="button" class="btn" data-act="send">Send the order</button>
+    </div>
+    <p class="say" data-o="say" aria-live="polite">Send an order, then press the buttons on the boards.</p>
+    <div class="lk g-udp" data-k="udp"><span><span class="nb">Wi-Fi</span>, UDP</span><code data-o="udp"></code></div>
+    <div class="nd g-ea"><b>ESP32</b><span>table side</span><div class="nd-b"><button type="button" class="btn" data-act="confirm">Confirm</button></div></div>
+    <div class="lk g-ua" data-k="ua"><span>UART</span><code data-o="ua"></code></div>
+    <div class="nd g-st"><b>STM32</b><span>displays, dispensers</span></div>
+    <div class="lcds g-lt"><div class="lcd"><span>Table 1</span><pre data-o="l1">System Ready
+Waiting Order..</pre></div><div class="lcd"><span>Table 2</span><pre data-o="l2">System Ready
+Waiting Order..</pre></div></div>
+    <div class="lk v g-now" data-k="now"><span><span class="nb">ESP-NOW</span></span><code data-o="now"></code></div>
+    <div class="nd g-ek"><b>ESP32</b><span>kitchen side</span><div class="nd-b"><button type="button" class="btn" data-act="cook">Preparing</button><button type="button" class="btn" data-act="done">Done</button></div></div>
+    <div class="lk g-uk" data-k="uk"><span>UART, as text</span><code data-o="uk"></code></div>
+    <div class="nd g-ve"><b>Vega Aries V3</b><span data-o="buzz">display, buzzer</span><div class="nd-b"><button type="button" class="btn" data-act="clear">Clear</button></div></div>
+    <div class="lcds g-lk"><div class="lcd"><span>Kitchen</span><pre data-o="lk">Table No.1
+Co:0 Te:0 Bi:0
+Table No.2
+Co:0 Te:0 Bi:0</pre></div></div>
+  </div>
+  <p class="src">The bytes and the display texts are the ones in the firmware. The real board stays on each screen twice as long.</p>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#boards">Who does what</a><a href="#links">Keeping the links in step</a><a href="#limits">Limits and next steps</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>A customer orders from an app. The order has to show up at the right table, run the dispensers there, and reach the kitchen without a cable. The kitchen then has to tell that table when the order is being prepared and when it is done.</p>
+    </section>
+
+    <section id="boards">
+      <h2>Who does what</h2>
+      <dl class="why">
+        <div><dt>ESP32 at the tables</dt><dd>Joins the <span class="nb">Wi-Fi</span> network, takes orders from the Simulink app and reads one confirm button per table. An order goes to the kitchen only after the table confirms it.</dd></div>
+        <div><dt>STM32</dt><dd>Drives a 16×2 display for each table, switches the coffee, tea and biscuit outputs, and adds up the bill. Both displays have the same I²C address, so each has its own bus.</dd></div>
+        <div><dt>ESP32 in the kitchen</dt><dd>Receives orders by <span class="nb">ESP-NOW</span> and has four buttons: preparing and done, for each table.</dd></div>
+        <div><dt>Vega Aries V3</dt><dd>A <span class="nb">RISC-V</span> board. It shows both tables on a 16×4 display, beeps when an order is new and has a clear button for each table.</dd></div>
+      </dl>
+    </section>
+
+    <section id="links">
+      <h2>Keeping the links in step</h2>
+      <h3>Where a frame starts</h3>
+      <p>UART delivers bytes without any grouping. Every frame to the STM32 therefore starts with 0xFF, a value no order contains, and five bytes follow. The receive interrupt ignores everything until it sees the start byte.</p>
+      <pre class="code" tabindex="0"><span class="k">if</span> (sync_state == 0) {
+  <span class="k">if</span> (rx_temp == 255) {
+    sync_state = 1; byte_idx = 0;
+  }
+} <span class="k">else</span> {
+  order_buffer[byte_idx++] = rx_temp;
+  <span class="k">if</span> (byte_idx &gt;= 5) {
+    sync_state = 0; new_order_received = 1;
+  }
+}
+HAL_UART_Receive_IT(&amp;huart6,
+                    (uint8_t*)&amp;rx_temp, 1);</pre>
+      <h3>One frame for orders and status</h3>
+      <p>The last byte says what the frame is for, so the STM32 needs only one parser.</p>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">Last byte</th><th scope="col">Table</th><th scope="col">The table’s display shows</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">0</th><td class="c">from the frame</td><td>The new order, the dispensers, then the bill</td></tr>
+          <tr><th scope="row">1 or 2</th><td class="c">1 or 2</td><td>ORDER SENT</td></tr>
+          <tr><th scope="row">3 or 4</th><td class="c">1 or 2</td><td>ORDER PROCESSING</td></tr>
+          <tr><th scope="row">5 or 6</th><td class="c">1 or 2</td><td>ORDER DONE, and ready again after 5 seconds</td></tr>
+        </tbody>
+      </table></div>
+      <h3>One radio, one channel</h3>
+      <p>The ESP32 at the tables uses a single radio for <span class="nb">Wi-Fi</span> and for <span class="nb">ESP-NOW</span>, so <span class="nb">ESP-NOW</span> has to run on whatever channel the access point uses. The kitchen ESP32 joins no network and is fixed to channel 11. The two hear each other only if the access point is on channel 11 too.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and next steps</h2>
+      <ul class="dots">
+        <li>The STM32 waits inside its main loop while it dispenses, 2 seconds for each item. A frame that arrives in that time is lost unless it is sent again. A queue between the interrupt and the loop would fix that.</li>
+        <li>The table shows ORDER SENT even if the kitchen never received the order. <span class="nb">ESP-NOW</span> reports whether a message was delivered, and the display should wait for that.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-cir" href="../../projects/finfet-process/"><span>Previous project</span><b>FinFET process flow</b></a><a class="k-emb" href="../../projects/debris-avoidance/"><span>Next project</span><b>Debris-avoidance simulator</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script><script src="../../assets/demos.js?v=9405d04d" defer></script>
+</body>
+</html>

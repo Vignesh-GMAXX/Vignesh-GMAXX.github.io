@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11T SRAM cell for logic and search in memory: Govindu Vignesh</title>
+<meta name="description" content="A 28 nm SRAM cell in Cadence Virtuoso that stores a bit, computes AND and OR, and searches as a CAM along rows or columns. Sizing, a 6T baseline across corners, and an 8 by 8 array.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/11t-sram/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="11T SRAM cell for logic and search in memory: Govindu Vignesh">
+<meta property="og:description" content="A 28 nm SRAM cell in Cadence Virtuoso that stores a bit, computes AND and OR, and searches as a CAM along rows or columns. Sizing, a 6T baseline across corners, and an 8 by 8 array.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/11t-sram/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"11T SRAM cell","description":"A 28 nm SRAM cell in Cadence Virtuoso that stores a bit, computes AND and OR, and searches as a CAM along rows or columns. Sizing, a 6T baseline across corners, and an 8 by 8 array.","url":"https://vignesh-gmaxx.github.io/projects/11t-sram/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"11T SRAM cell","item":"https://vignesh-gmaxx.github.io/projects/11t-sram/"}]}]}</script>
+</head>
+<body class="proj k-cir">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>11T SRAM cell</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">One 28 nm memory cell that stores a bit, computes AND and OR, and can be searched by content, along rows or along columns.</p>
+      <p class="acts"><a class="btn btn-1" href="https://github.com/Vignesh-GMAXX/11T-SRAM-In-Memory-Computing"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2"/></svg>Slides and results</a></p>
+    </div>
+    <dl class="facts">
+      <dt>Where</dt><dd>VLSI Design, IIT Gandhinagar</dd>
+      <dt>When</dt><dd>August to November 2025</dd>
+      <dt>Team</dt><dd>4 people. <a href="#my-part">My part</a></dd>
+      <dt>Tools</dt><dd>Cadence Virtuoso, 28 nm</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap">
+  <figure class="panel"><div class="only-l"><svg class="dwg sch" viewBox="46 56 804 446" role="img" aria-label="Schematic of the 11T cell. A six-transistor latch core has access devices to vertical and horizontal bitlines on both sides. Three more transistors form a separate read port, gated by Q, to a vertical and a horizontal read bitline"><path class="wire" d="M340 100V119H349V141H340V160M354 119V141M362 130H374"/><circle class="wire" cx="358" cy="130" r="3.6"/><path class="wire" d="M540 100V119H531V141H540V160M526 119V141M518 130H506"/><circle class="wire" cx="522" cy="130" r="3.6"/><path class="wire" d="M340 270V289H349V311H340V330M354 289V311M354 300H374"/><path class="wire" d="M540 270V289H531V311H540V330M526 289V311M526 300H506"/><path class="wire" d="M340 100V88H540V100M340 160V270M540 160V270M374 130V300M506 130V300M230 204H506M374 232H670"/><circle class="reg" cx="340" cy="204" r="3.6"/><circle class="reg" cx="506" cy="204" r="3.6"/><circle class="reg" cx="540" cy="232" r="3.6"/><circle class="reg" cx="374" cy="232" r="3.6"/><path class="wire" d="M340 330V338M328 338H352M333 343H347M337 348H343"/><path class="wire" d="M540 330V338M528 338H552M533 343H547M537 348H543"/><text class="m mid" x="440" y="78">VDD</text><text class="h end" x="330" y="192">Q</text><text class="h" x="552" y="220">QB</text><path class="wire" d="M170 204H189V195H211V204H230M189 190H211M200 190V168"/><path class="wire" d="M96 204H170"/><text class="m end" x="88" y="208">VBL</text><text class="m mid" x="200" y="158">HWWLL</text><path class="wire" d="M270 270V289H261V311H270V330M256 289V311M256 300H236"/><path class="wire" d="M270 204V270M270 330V352"/><circle class="reg" cx="270" cy="204" r="3.6"/><text class="m end" x="230" y="304">VWWLL</text><text class="m mid" x="270" y="368">HBL</text><path class="wire" d="M670 232H689V223H711V232H730M689 218H711M700 218V196"/><path class="wire" d="M730 232H800"/><text class="m" x="808" y="236">VBLB</text><text class="m mid" x="700" y="186">HWWLR</text><path class="wire" d="M620 112V131H629V153H620V172M634 131V153M634 142H654"/><path class="wire" d="M620 172V232M620 112V88"/><circle class="reg" cx="620" cy="232" r="3.6"/><text class="m" x="660" y="146">VWWLR</text><text class="m mid" x="620" y="78">HBLB</text><path class="hotw" d="M506 300V420M540 390V376H670M730 376H800M620 376V400M620 460V474"/><path class="hotw" d="M540 390V409H531V431H540V450M526 409V431M526 420H506"/><path class="hotw" d="M670 376H689V367H711V376H730M689 362H711M700 362V340"/><path class="hotw" d="M620 400V419H629V441H620V460M634 419V441M634 430H654"/><circle class="ahb" cx="620" cy="376" r="3.6"/><circle class="reg" cx="506" cy="300" r="3.6"/><path class="hotw" d="M540 450V458M528 458H552M533 463H547M537 468H543"/><text class="m b" x="808" y="380">VRBL</text><text class="m b mid" x="700" y="330">HRWL</text><text class="m b" x="660" y="434">VRWL</text><text class="m b mid" x="620" y="491">HRBL</text><text class="s end" x="328" y="134">100</text><text class="s " x="552" y="134">100</text><text class="s end" x="328" y="304">150</text><text class="s " x="552" y="304">150</text><text class="s mid" x="200" y="224">100</text><text class="s " x="282" y="304">100</text><text class="s mid" x="700" y="252">100</text><text class="s end" x="608" y="146">100</text><text class="s " x="552" y="424">150</text><text class="s mid" x="700" y="396">100</text><text class="s end" x="608" y="434">100</text><text class="s" x="130" y="446">The read port, in blue, pulls its</text><text class="s" x="130" y="463">line down only when Q is 1.</text></svg></div><div class="only-s"><svg class="dwg sch" viewBox="0 24 340 394" role="img" aria-label="Schematic of the 11T cell. A six-transistor latch core has access devices to vertical and horizontal bitlines on both sides. Three more transistors form a separate read port, gated by Q, to a vertical and a horizontal read bitline"><path class="wire" d="M130 60V79H139V101H130V120M144 79V101M152 90H164"/><circle class="wire" cx="148" cy="90" r="3.6"/><path class="wire" d="M210 60V79H201V101H210V120M196 79V101M188 90H176"/><circle class="wire" cx="192" cy="90" r="3.6"/><path class="wire" d="M130 190V209H139V231H130V250M144 209V231M144 220H164"/><path class="wire" d="M210 190V209H201V231H210V250M196 209V231M196 220H176"/><path class="wire" d="M130 60V48H210V60M130 120V190M210 120V190M164 90V220M176 90V220M76 140H176M164 164H264"/><circle class="reg" cx="130" cy="140" r="3.4"/><circle class="reg" cx="176" cy="140" r="3.4"/><circle class="reg" cx="210" cy="164" r="3.4"/><circle class="reg" cx="164" cy="164" r="3.4"/><path class="wire" d="M130 250V258M118 258H142M123 263H137M127 268H133"/><path class="wire" d="M210 250V258M198 258H222M203 263H217M207 268H213"/><text class="m mid" x="170" y="38">VDD</text><text class="h end" x="121" y="130">Q</text><text class="h" x="219" y="154">QB</text><path class="wire" d="M16 140H35V131H57V140H76M35 126H57M46 126V104"/><text class="m" x="2" y="132">VBL</text><text class="m mid" x="46" y="96">HWWLL</text><path class="wire" d="M92 172V191H83V213H92V232M78 191V213M78 202H58"/><path class="wire" d="M92 140V172M92 232V252"/><circle class="reg" cx="92" cy="140" r="3.4"/><text class="m end" x="54" y="206">VWWLL</text><text class="m mid" x="92" y="267">HBL</text><path class="wire" d="M264 164H283V155H305V164H324M283 150H305M294 150V128"/><text class="m end" x="338" y="156">VBLB</text><text class="m mid" x="294" y="120">HWWLR</text><path class="wire" d="M248 196V215H257V237H248V256M262 215V237M262 226H282"/><path class="wire" d="M248 164V196M248 256V268"/><circle class="reg" cx="248" cy="164" r="3.4"/><text class="m" x="286" y="230">VWWLR</text><text class="m mid" x="248" y="283">HBLB</text><path class="hotw" d="M176 220V346M210 316V304H264M248 304V322M248 382V396"/><path class="hotw" d="M210 316V335H201V357H210V376M196 335V357M196 346H176"/><path class="hotw" d="M264 304H283V295H305V304H324M283 290H305M294 290V268"/><path class="hotw" d="M248 322V341H257V363H248V382M262 341V363M262 352H282"/><circle class="ahb" cx="248" cy="304" r="3.4"/><circle class="reg" cx="176" cy="220" r="3.4"/><path class="hotw" d="M210 376V384M198 384H222M203 389H217M207 394H213"/><text class="m b end" x="338" y="296">VRBL</text><text class="m b mid" x="294" y="262">HRWL</text><text class="m b" x="286" y="356">VRWL</text><text class="m b mid" x="248" y="411">HRBL</text><text class="s end" x="119" y="94">100</text><text class="s " x="221" y="94">100</text><text class="s end" x="121" y="244">150</text><text class="s " x="218" y="244">150</text><text class="s mid" x="46" y="159">100</text><text class="s " x="102" y="196">100</text><text class="s mid" x="294" y="183">100</text><text class="s end" x="239" y="208">100</text><text class="s " x="217" y="372">150</text><text class="s mid" x="294" y="323">100</text><text class="s " x="257" y="384">100</text><text class="s" x="4" y="330">The read port, in blue,</text><text class="s" x="4" y="347">pulls its line down</text><text class="s" x="4" y="364">only when Q is 1.</text></svg></div></figure>
+  <p class="src">The cell as we built it. Lines named V run down the columns and lines named H along the rows. Numbers are widths in nanometres, and every channel is 30 nm long.</p>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#my-part">My part</a><a href="#sizing">Sizing</a><a href="#baseline">6T baseline</a><a href="#search">Search</a><a href="#logic">Logic</a><a href="#limits">Limits and next steps</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>Moving data between memory and processor often costs more time and energy than the computing done on it. An SRAM that can compute and search in place avoids the trip.</p>
+      <p>Most such cells work along columns only, while ordinary reads and writes go along rows, so data has to be transposed first. The 11T cell proposed by Wei, Cui, Zhang and Zhang has ports in both directions. We built it at transistor level in 28 nm and measured what it can do.</p>
+    </section>
+
+    <section id="my-part">
+      <h2>My part</h2>
+      <ul class="dots">
+        <li>Characterised the devices: threshold voltages of 0.285 V for NMOS and 0.299 V for PMOS, and a mobility ratio of about 1.9.</li>
+        <li>Designed the 6T baseline and measured its speed and noise margins across process, voltage and temperature.</li>
+        <li>Sized the 11T cell.</li>
+        <li>Built the <span class="nb">8 × 8</span> array with its precharge circuits, which the team used for every array experiment.</li>
+      </ul>
+      <p style="margin-top:16px">The search and logic results further down are my teammates' work, and each one is credited.</p>
+    </section>
+
+    <section id="sizing">
+      <h2>Sizing</h2>
+      <p>The core has to survive a read and still give way to a write, and those two pull the access device in opposite directions.</p>
+      <div class="t-wrap"><table class="tbl mid">
+        <thead><tr><th scope="col">Device</th><th scope="col" class="c">Why</th><th scope="col" class="n">Width</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pull-down</th><td class="c">1.5 times the access device, so a read cannot lift the stored 0 far enough to flip the cell</td><td class="n">150 nm</td></tr>
+          <tr><th scope="row">Access, all four</th><td class="c">Stronger than the pull-up at equal width because electrons are more mobile, so a write wins</td><td class="n">100 nm</td></tr>
+          <tr><th scope="row">Pull-up</th><td class="c">Kept small for the same reason</td><td class="n">100 nm</td></tr>
+          <tr><th scope="row">Read pull-down, gated by Q</th><td class="c">Discharges a whole bitline through a read-select device</td><td class="n">150 nm</td></tr>
+          <tr><th scope="row">Read select, both</th><td class="c">Act as access devices</td><td class="n">100 nm</td></tr>
+          <tr><th scope="row">Precharge PMOS</th><td class="c">Has to recharge the bitline quickly</td><td class="n">900 nm</td></tr>
+        </tbody>
+      </table></div>
+      <div class="figs-2">
+        <figure><button type="button" class="zoom dark-shot" aria-label="Enlarge: The 11T cell schematic in Virtuoso"><img src="../../assets/sram-11t-cell.webp" width="1344" height="1100" alt="The 11T cell schematic in Virtuoso" loading="lazy" decoding="async"></button><figcaption>The cell in Virtuoso.</figcaption></figure>
+        <figure><button type="button" class="zoom dark-shot" aria-label="Enlarge: The 8 by 8 array schematic in Virtuoso"><img src="../../assets/sram-8x8-array.webp" width="1251" height="1082" alt="The 8 by 8 array schematic in Virtuoso" loading="lazy" decoding="async"></button><figcaption>The 8 × 8 array with precharge at the top of each column.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="baseline">
+      <h2>6T baseline</h2>
+      <p>A plain 6T cell with the same core shows what the devices themselves can do. At 0.9 V, 27 °C and typical process it reads in 102 ps and writes in 14 ps.</p>
+      <div class="figs-2" style="row-gap:34px">
+        <div><svg class="dwg ch" viewBox="0 0 360 178" role="img" aria-label="Read latency by process corner, 66 ps at FF to 185 ps at SS"><text x="0" y="14" class="lab" style="font-weight:640">Read latency, ps</text><g class="r" data-tip="FF: 66 ps"><rect class="hitb" x="0" y="26" width="360" height="30"/><text x="0" y="45" class="lab">FF</text><path class="bar" d="M40 32h89.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-89.0z"/><text x="140.0" y="45" class="val">66</text></g><g class="r" data-tip="FS: 71 ps"><rect class="hitb" x="0" y="56" width="360" height="30"/><text x="0" y="75" class="lab">FS</text><path class="bar" d="M40 62h96.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-96.0z"/><text x="147.0" y="75" class="val">71</text></g><g class="r" data-tip="TT: 102 ps"><rect class="hitb" x="0" y="86" width="360" height="30"/><text x="0" y="105" class="lab">TT</text><path class="bar" d="M40 92h139.2a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-139.2z"/><text x="190.2" y="105" class="val">102</text></g><g class="r" data-tip="SF: 160 ps"><rect class="hitb" x="0" y="116" width="360" height="30"/><text x="0" y="135" class="lab">SF</text><path class="bar" d="M40 122h220.1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-220.1z"/><text x="271.1" y="135" class="val">160</text></g><g class="r" data-tip="SS: 185 ps"><rect class="hitb" x="0" y="146" width="360" height="30"/><text x="0" y="165" class="lab">SS</text><path class="bar" d="M40 152h255.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-255.0z"/><text x="306.0" y="165" class="val">185</text></g><line class="axis" x1="40" x2="40" y1="26" y2="176"/></svg></div><div><svg class="dwg ch" viewBox="0 0 360 178" role="img" aria-label="Write latency by process corner, 9 ps at FF to 27 ps at SS"><text x="0" y="14" class="lab" style="font-weight:640">Write latency, ps</text><g class="r" data-tip="FF: 9 ps"><rect class="hitb" x="0" y="26" width="360" height="30"/><text x="0" y="45" class="lab">FF</text><path class="bar" d="M40 32h83.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-83.0z"/><text x="134.0" y="45" class="val">9</text></g><g class="r" data-tip="FS: 11 ps"><rect class="hitb" x="0" y="56" width="360" height="30"/><text x="0" y="75" class="lab">FS</text><path class="bar" d="M40 62h102.1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-102.1z"/><text x="153.1" y="75" class="val">11</text></g><g class="r" data-tip="TT: 14 ps"><rect class="hitb" x="0" y="86" width="360" height="30"/><text x="0" y="105" class="lab">TT</text><path class="bar" d="M40 92h130.8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-130.8z"/><text x="181.8" y="105" class="val">14</text></g><g class="r" data-tip="SF: 23 ps"><rect class="hitb" x="0" y="116" width="360" height="30"/><text x="0" y="135" class="lab">SF</text><path class="bar" d="M40 122h216.8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-216.8z"/><text x="267.8" y="135" class="val">23</text></g><g class="r" data-tip="SS: 27 ps"><rect class="hitb" x="0" y="146" width="360" height="30"/><text x="0" y="165" class="lab">SS</text><path class="bar" d="M40 152h255.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-255.0z"/><text x="306.0" y="165" class="val">27</text></g><line class="axis" x1="40" x2="40" y1="26" y2="176"/></svg></div>
+        <div><svg class="dwg ch" viewBox="0 0 360 178" role="img" aria-label="Hold noise margin by process corner, 303 mV at FF to 422 mV at SF"><text x="0" y="14" class="lab" style="font-weight:640">Hold noise margin, mV</text><g class="r" data-tip="FF: 303 mV"><rect class="hitb" x="0" y="26" width="360" height="30"/><text x="0" y="45" class="lab">FF</text><path class="bar" d="M40 32h182.2a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-182.2z"/><text x="233.2" y="45" class="val">303</text></g><g class="r" data-tip="FS: 326 mV"><rect class="hitb" x="0" y="56" width="360" height="30"/><text x="0" y="75" class="lab">FS</text><path class="bar" d="M40 62h196.3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-196.3z"/><text x="247.3" y="75" class="val">326</text></g><g class="r" data-tip="TT: 327 mV"><rect class="hitb" x="0" y="86" width="360" height="30"/><text x="0" y="105" class="lab">TT</text><path class="bar" d="M40 92h196.9a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-196.9z"/><text x="247.9" y="105" class="val">327</text></g><g class="r" data-tip="SF: 422 mV"><rect class="hitb" x="0" y="116" width="360" height="30"/><text x="0" y="135" class="lab">SF</text><path class="bar" d="M40 122h255.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-255.0z"/><text x="306.0" y="135" class="val">422</text></g><g class="r" data-tip="SS: 337 mV"><rect class="hitb" x="0" y="146" width="360" height="30"/><text x="0" y="165" class="lab">SS</text><path class="bar" d="M40 152h203.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-203.0z"/><text x="254.0" y="165" class="val">337</text></g><line class="axis" x1="40" x2="40" y1="26" y2="176"/></svg></div><div><svg class="dwg ch" viewBox="0 0 360 178" role="img" aria-label="Read noise margin by process corner, 87 mV at FS to 186 mV at SF"><text x="0" y="14" class="lab" style="font-weight:640">Read noise margin, mV</text><g class="r" data-tip="FF: 119 mV"><rect class="hitb" x="0" y="26" width="360" height="30"/><text x="0" y="45" class="lab">FF</text><path class="bar" d="M40 32h162.1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-162.1z"/><text x="213.1" y="45" class="val">119</text></g><g class="r" data-tip="FS: 87 mV"><rect class="hitb" x="0" y="56" width="360" height="30"/><text x="0" y="75" class="lab">FS</text><path class="bar" d="M40 62h117.7a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-117.7z"/><text x="168.7" y="75" class="val">87</text></g><g class="r" data-tip="TT: 150 mV"><rect class="hitb" x="0" y="86" width="360" height="30"/><text x="0" y="105" class="lab">TT</text><path class="bar" d="M40 92h205.1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-205.1z"/><text x="256.1" y="105" class="val">150</text></g><g class="r" data-tip="SF: 186 mV"><rect class="hitb" x="0" y="116" width="360" height="30"/><text x="0" y="135" class="lab">SF</text><path class="bar" d="M40 122h255.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-255.0z"/><text x="306.0" y="135" class="val">186</text></g><g class="r" data-tip="SS: 148 mV"><rect class="hitb" x="0" y="146" width="360" height="30"/><text x="0" y="165" class="lab">SS</text><path class="bar" d="M40 152h202.3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-202.3z"/><text x="253.3" y="165" class="val">148</text></g><line class="axis" x1="40" x2="40" y1="26" y2="176"/></svg></div>
+      </div>
+      <p class="src">Process corners at 0.9 V and 27 °C. The first letter is the NMOS and the second the PMOS: F fast, S slow, T typical.</p>
+      <p style="margin-top:26px">Slow NMOS costs the most, because NMOS devices do the discharging in both a read and a write. The read margin is thinnest with fast NMOS and slow PMOS, at 87 mV. Lowering the supply makes all four worse.</p>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">Supply</th><th scope="col" class="n">Read</th><th scope="col" class="n">Write</th><th scope="col" class="n">Hold margin</th><th scope="col" class="n">Read margin</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">0.8 V</th><td class="n">173 ps</td><td class="n">23 ps</td><td class="n">291 mV</td><td class="n">122 mV</td></tr>
+          <tr><th scope="row">0.9 V</th><td class="n">102 ps</td><td class="n">14 ps</td><td class="n">327 mV</td><td class="n">150 mV</td></tr>
+          <tr><th scope="row">1.0 V</th><td class="n">70 ps</td><td class="n">10 ps</td><td class="n">368 mV</td><td class="n">163 mV</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">Typical process, 27 °C. Between −40 and 125 °C the read time moves by only 8 ps.</p>
+      <div class="figs-2">
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Transient of a 6T read: the word line rises at 2.000 ns and the bitline has fallen 200 mV by 2.103 ns"><img src="../../assets/sram-read-plot.webp" width="716" height="814" alt="Transient of a 6T read: the word line rises at 2.000 ns and the bitline has fallen 200 mV by 2.103 ns" loading="lazy" decoding="async"></button><figcaption>Read time runs from the word line rising (pink) until the bitline (orange) has dropped by 200 mV.</figcaption></figure>
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Butterfly curve of the 6T cell while holding, with a 327 mV square fitted"><img src="../../assets/sram-hold-plot.webp" width="834" height="938" alt="Butterfly curve of the 6T cell while holding, with a 327 mV square fitted" loading="lazy" decoding="async"></button><figcaption>Hold margin: the largest square that fits inside the butterfly curve, 327 mV on a side.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="search">
+      <h2>Search</h2>
+      <p>All rows of the key go in at once and every column answers at once. To look for a 1, a cell's write port ties Q to the precharged VBL, which falls if the cell holds 0. To look for a 0, its read port opens instead, and VRBL falls if the cell holds 1. A column whose two lines both stay high holds the key.</p>
+      <div class="demo" data-demo="cam">
+        <div class="demo-2">
+          <table class="cam"></table>
+          <div>
+            <p data-o="say" aria-live="polite" style="min-height:6.5em"></p>
+            <p class="src">Flip a key bit on the left, or press a column number to search for what it holds. Yellow cells pull a line down. The rows below count them per line and give the time until the search shows.</p>
+            <p style="margin-top:18px"><button type="button" class="btn btn-s" data-act="reset">Reset the key</button></p>
+          </div>
+        </div>
+      </div>
+      <p class="src">Times are for a line to fall 200 mV at the slowest corner, from Panga Viswanadham's simulations of our array.</p>
+      <h3>Where it breaks</h3>
+      <p>When several cells discharge one bitline, the line falls fast enough to drag down a 1 stored in the same column, through that cell's own access device. Viswanadham found this and lowered the search gate voltage. That fixes the fast corner, but not the one with fast NMOS and slow PMOS, where the bit still flips.</p>
+      <figure><button type="button" class="zoom paper" aria-label="Enlarge: Search transient at the fast NMOS, slow PMOS corner. The stored node Q47 falls from 0.9 V to zero and its complement rises"><img src="../../assets/sram-search-fnsp.webp" width="1266" height="770" alt="Search transient at the fast NMOS, slow PMOS corner. The stored node Q47 falls from 0.9 V to zero and its complement rises" loading="lazy" decoding="async"></button><figcaption>The failing corner. Q47 (green) should stay at 0.9 V. Half a nanosecond into the search it has fallen to zero and its complement (pink) has risen.</figcaption></figure>
+    </section>
+
+    <section id="logic">
+      <h2>Logic</h2>
+      <p>The same discharge computes logic when several rows are selected together. On the read line any stored 1 pulls it down, which is NOR, and an inverter turns that into OR. On the write bitline any stored 0 pulls it down, so what is left is AND.</p>
+      <div class="t-wrap"><table class="tbl mid two">
+        <thead><tr><th scope="col">On the <span class="nb">8 × 8</span> array</th><th scope="col" class="c">Simulated by</th><th scope="col" class="n">Delay</th><th scope="col" class="n">Energy</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">OR</th><td class="c">Sonagiri Thoshith</td><td class="n">107 ps</td><td class="n">35.6 fJ</td></tr>
+          <tr><th scope="row">AND</th><td class="c">Sonagiri Thoshith</td><td class="n">48 ps</td><td class="n">11.8 fJ</td></tr>
+          <tr><th scope="row">Binary search by column, two cells discharging</th><td class="c">Panga Viswanadham</td><td class="n">123 ps</td><td class="n">53.3 fJ</td></tr>
+          <tr><th scope="row">Ternary search by row, two cells discharging</th><td class="c">Panga Viswanadham</td><td class="n">123 ps</td><td class="n">26.5 fJ</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">Typical process, 0.9 V, 27 °C. Energy is for the whole array. Roshin Gelasious simulated reads and writes of the 11T cell and array.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and next steps</h2>
+      <ul class="dots">
+        <li>These are schematic simulations. There is no layout yet, so there is no extracted wiring and no cell area to weigh against a 6T.</li>
+        <li>The margins come from corners alone. Random mismatch usually decides how far an SRAM can go, so a Monte Carlo run is the next thing I would do.</li>
+        <li>The search needs a fix for the fast NMOS, slow PMOS corner. A shorter search pulse, or fewer rows per bitline, would limit how long the line can pull on a cell.</li>
+      </ul>
+      <p class="src">Advisors: Prof. Joycee M. Mekie and Prof. Dinesh Kumar Sharma. Cell architecture by Wei, Cui, Zhang and Zhang, “An 11T SRAM Cell for the Dual-Direction In-Array Logic/CAM Operations”.</p>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-rtl" href="../../projects/async-fifo/"><span>Previous project</span><b>Asynchronous FIFO</b></a><a class="k-cir" href="../../projects/droop-monitor/"><span>Next project</span><b>Supply-droop monitor</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script><script src="../../assets/demos.js?v=9405d04d" defer></script>
+</body>
+</html>

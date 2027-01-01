@@ -1,4 +1,7 @@
-# Artifact source and build script stay local; only the built site is published.
+# The source and the build script stay local; only the built site is published.
+src/
+build.py
+_archive/
 portfolio.html
 build_index.py
 __pycache__/

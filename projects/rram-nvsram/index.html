@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RRAM non-volatile SRAM cell: Govindu Vignesh</title>
+<meta name="description" content="A 6T2R SRAM cell that recovers its bit after a power cut, simulated in 180 nm CMOS with a Verilog-A model of the RRAM. Store, power-down and restore, noise margins and the model source.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/rram-nvsram/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RRAM non-volatile SRAM cell: Govindu Vignesh">
+<meta property="og:description" content="A 6T2R SRAM cell that recovers its bit after a power cut, simulated in 180 nm CMOS with a Verilog-A model of the RRAM. Store, power-down and restore, noise margins and the model source.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/rram-nvsram/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"RRAM non-volatile SRAM","description":"A 6T2R SRAM cell that recovers its bit after a power cut, simulated in 180 nm CMOS with a Verilog-A model of the RRAM. Store, power-down and restore, noise margins and the model source.","url":"https://vignesh-gmaxx.github.io/projects/rram-nvsram/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"RRAM non-volatile SRAM","item":"https://vignesh-gmaxx.github.io/projects/rram-nvsram/"}]}]}</script>
+</head>
+<body class="proj k-cir">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>RRAM non-volatile SRAM</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">An SRAM cell that gets its bit back after a power cut, because two resistive memory devices take the place of its <span class="nb">pull-up</span> transistors.</p>
+      <p class="acts"><a class="btn btn-1" href="https://github.com/Vignesh-GMAXX/RRAM-Based-Non-Volatile-SRAM"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2"/></svg>Model and results</a></p>
+    </div>
+    <dl class="facts">
+      <dt>Where</dt><dd>Memory Device Technologies, IIT Gandhinagar</dd>
+      <dt>When</dt><dd>April 2026</dd>
+      <dt>Team</dt><dd>3 people</dd>
+      <dt>Tools</dt><dd>Cadence Virtuoso, Spectre and <span class="nb">Verilog-A</span>, 180 nm CMOS at 1.8 V</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap">
+  <div class="demo demo-2" data-demo="nvsram" style="margin-top:0">
+    <svg class="dv nv" viewBox="0 0 360 196" role="img" aria-label="The 6T2R cell: two RRAMs from the plate line PL to the nodes Q and QB, two pull-down transistors, and transmission gates to the bitlines"></svg>
+    <div>
+      <div class="btns">
+        <button type="button" class="btn" data-op="w1">Write 1</button><button type="button" class="btn" data-op="w0">Write 0</button><button type="button" class="btn" data-op="store">Store</button><button type="button" class="btn" data-op="off">Power off</button><button type="button" class="btn" data-op="on">Power on</button><button type="button" class="btn" data-op="seq">Play it all</button>
+      </div>
+      <p class="say" data-o="log" aria-live="polite"></p>
+      <dl class="read"><div><dt>Latch</dt><dd data-o="latch"></dd></div><div><dt>Kept in the RRAMs</dt><dd data-o="rr"></dd></div><div><dt>An ordinary 6T cell</dt><dd data-o="six"></dd></div></dl>
+    </div>
+  </div>
+  <p class="src">Follows our device model: 100 Ω once a device sees +1.4 V, 13 kΩ below −1 V. The node voltages are the simulated ones.</p>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#how">How it works</a><a href="#cycle">A full power cycle</a><a href="#model">The RRAM model</a><a href="#margin">Noise margin</a><a href="#limits">Limits and next steps</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>SRAM leaks for as long as it holds data, and loses the data when it is switched off. A memory that is idle most of the time then has two bad choices: keep leaking, or copy everything to flash and back.</p>
+      <p>Resistive memory, RRAM, keeps its state as a resistance and needs no power to do so. Bazzi and others proposed cells with the RRAM built into the SRAM itself. We built their 6T2R cell in 180 nm and compared its stability with a plain 6T and two larger cells from the same paper.</p>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <p>The two PMOS pull-ups of a 6T cell are gone. R1 and R2 connect Q and QB to a plate line, PL, which also powers the cell. Each device sees the difference between its node and PL.</p>
+      <ol class="steps" style="margin-top:18px">
+        <li>With PL at 1.8 V, the device on the low node sees −1.8 V and resets to its high resistance.</li>
+        <li>To store, PL drops to 0 V. The device on the high node now sees +1.8 V and sets to its low resistance. The pair of resistances is the bit.</li>
+        <li>Everything goes to 0 V. The latch forgets and the resistances stay.</li>
+        <li>To restore, PL rises again. The node behind the low resistance charges first and turns on the opposite pull-down, and the latch falls back to the stored value.</li>
+      </ol>
+      <figure><button type="button" class="zoom paper narrow" aria-label="Enlarge: Virtuoso schematic of the 6T2R cell: two RRAMs from PL to Q and QB, two cross-coupled NMOS pull-downs, and a transmission gate to each bitline"><img src="../../assets/rram-6t2r-cell.webp" width="620" height="628" alt="Virtuoso schematic of the 6T2R cell: two RRAMs from PL to Q and QB, two cross-coupled NMOS pull-downs, and a transmission gate to each bitline" loading="lazy" decoding="async"></button><figcaption>The cell in Virtuoso. Transmission gates replace the usual access transistors, so that a full 1.8 V reaches the RRAMs.</figcaption></figure>
+    </section>
+
+    <section id="cycle">
+      <h2>A full power cycle</h2>
+      <figure><button type="button" class="zoom paper" aria-label="Enlarge: Spectre waveforms of a store, read, power-down and restore"><img src="../../assets/rram-store-restore-fig.webp" width="1490" height="644" alt="Spectre waveforms of a store, read, power-down and restore" loading="lazy" decoding="async"></button><figcaption>Writing and storing a 1, reading it, 100 ns with every line at 0 V, then the restore. Q returns to 1.8 V and QB to 48.7 mV. The label on the second phase should read SET R1.</figcaption></figure>
+    </section>
+
+    <section id="model">
+      <h2>The RRAM model</h2>
+      <p>The process kit has no RRAM, so we wrote one in <span class="nb">Verilog-A</span>. It is an ideal switch with memory: the state flips when the voltage across it passes a threshold, and the current follows Ohm’s law.</p>
+      <pre class="code" tabindex="0"><span class="k">analog begin</span>
+  <span class="k">if</span> (V(TE,BE) &lt; vl)        <span class="c">// reset, −1 V</span>
+    state = 0;
+  <span class="k">else if</span> (V(TE,BE) &gt;= vh)  <span class="c">// set, 1.4 V</span>
+    state = 1;
+<span class="k">end</span>
+
+<span class="k">analog begin</span>
+  <span class="k">if</span> (state == 0)
+    I(TE,BE) &lt;+ V(TE,BE)/rh;  <span class="c">// 13 kΩ</span>
+  <span class="k">else</span>
+    I(TE,BE) &lt;+ V(TE,BE)/rl;  <span class="c">// 100 Ω</span>
+<span class="k">end</span></pre>
+      <div class="figs-2" style="margin-top:28px">
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Current against voltage of the model, a loop with two branches"><img src="../../assets/rram-iv-fig.webp" width="756" height="507" alt="Current against voltage of the model, a loop with two branches" loading="lazy" decoding="async"></button><figcaption>A ±2 V sweep. The current jumps from 107 µA to 15 mA when the device sets.</figcaption></figure>
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Voltage, current and resistance of the model against time"><img src="../../assets/rram-resistance-fig.webp" width="991" height="665" alt="Voltage, current and resistance of the model against time" loading="lazy" decoding="async"></button><figcaption>The same sweep in time, with the resistance at the bottom.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="margin">
+      <h2>Noise margin</h2>
+      <p>The 6T2R gives up about a third of its hold margin. A resistor cannot switch off the way a PMOS does, so the inverter curves become less steep. The 8T1R and 10T1R cells keep all six transistors of the latch and disconnect their single RRAM while holding, so they match the 6T.</p>
+      <figure><svg class="dwg ch fit" viewBox="0 0 480 126" role="img" aria-label="Hold noise margin: 0.619 V for the 6T, 8T1R and 10T1R cells and 0.420 V for the 6T2R"><g class="r" data-tip="6T: 0.619 V V"><rect class="hitb" x="0" y="4" width="480" height="30"/><text x="0" y="23" class="lab">6T</text><path class="bar" d="M66 10h327.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-327.0z"/><text x="404.0" y="23" class="val">0.619 V</text></g><g class="r" data-tip="6T2R: 0.420 V V"><rect class="hitb" x="0" y="34" width="480" height="30"/><text x="0" y="53" class="lab">6T2R</text><path class="bar" d="M66 40h220.9a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-220.9z"/><text x="297.9" y="53" class="val">0.420 V</text></g><g class="r" data-tip="8T1R: 0.619 V V"><rect class="hitb" x="0" y="64" width="480" height="30"/><text x="0" y="83" class="lab">8T1R</text><path class="bar" d="M66 70h327.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-327.0z"/><text x="404.0" y="83" class="val">0.619 V</text></g><g class="r" data-tip="10T1R: 0.619 V V"><rect class="hitb" x="0" y="94" width="480" height="30"/><text x="0" y="113" class="lab">10T1R</text><path class="bar" d="M66 100h327.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-327.0z"/><text x="404.0" y="113" class="val">0.619 V</text></g><line class="axis" x1="66" x2="66" y1="4" y2="124"/></svg><figcaption>Hold static noise margin at 1.8 V, from butterfly curves.</figcaption></figure>
+      <div class="figs-2">
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Butterfly curves of the 6T cell with a square of 0.619 V in each lobe"><img src="../../assets/rram-snm-6t.webp" width="682" height="522" alt="Butterfly curves of the 6T cell with a square of 0.619 V in each lobe" loading="lazy" decoding="async"></button><figcaption>6T. The margin is the side of the largest square that fits inside a lobe.</figcaption></figure>
+        <figure><button type="button" class="zoom paper" aria-label="Enlarge: Butterfly curves of the 6T2R cell with a square of 0.420 V in each lobe"><img src="../../assets/rram-snm-6t2r.webp" width="682" height="522" alt="Butterfly curves of the 6T2R cell with a square of 0.420 V in each lobe" loading="lazy" decoding="async"></button><figcaption>6T2R. The flatter middle section shrinks both lobes.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and next steps</h2>
+      <ul class="dots">
+        <li>The device model is ideal. It switches at once and has no variation, no temperature dependence and no current limit. The paper uses the physics-based Stanford model, and swapping that in comes first.</li>
+        <li>We did not measure power, and it would not look good with these resistances. While holding, the low node leaks about 135 µA through its 13 kΩ device, and a store drives about 12 mA through 100 Ω.</li>
+        <li>We did not lay out the cells, so there is no area comparison.</li>
+      </ul>
+      <p class="src" style="margin-top:22px">Cell architectures: H. Bazzi, A. Harb, H. Aziza, M. Moreau and A. Kassem, <a href="https://doi.org/10.1007/s10470-020-01587-z">RRAM-based non-volatile SRAM cell architectures for ultra-low-power applications</a>, Analog Integrated Circuits and Signal Processing 106, 2021.</p>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-rtl" href="../../projects/activation-coprocessor/"><span>Previous project</span><b>Activation coprocessor</b></a><a class="k-cir" href="../../projects/voltage-reference/"><span>Next project</span><b>Nanowatt voltage reference</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script><script src="../../assets/demos.js?v=9405d04d" defer></script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debris-avoidance simulator: Govindu Vignesh</title>
+<meta name="description" content="A C11 model of a small satellite’s onboard computer that grades debris risk and plans manoeuvres with integer arithmetic, counting CPU cycles and energy. With the recorded run and a RISC-V emulator.">
+<link rel="canonical" href="https://vignesh-gmaxx.github.io/projects/debris-avoidance/">
+
+<meta name="author" content="Govindu Vignesh">
+<meta property="og:site_name" content="Govindu Vignesh">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Debris-avoidance simulator: Govindu Vignesh">
+<meta property="og:description" content="A C11 model of a small satellite’s onboard computer that grades debris risk and plans manoeuvres with integer arithmetic, counting CPU cycles and energy. With the recorded run and a RISC-V emulator.">
+<meta property="og:url" content="https://vignesh-gmaxx.github.io/projects/debris-avoidance/">
+<meta property="og:image" content="https://vignesh-gmaxx.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Govindu Vignesh, RTL design, functional verification and computer architecture, above a waveform of a five-stage RISC-V pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } } /* first of all: the script below makes the browser settle its styles, and a page that does not ask for the transition by then loses it */</style>
+<script>
+/* Before anything is drawn: theme and motion. The typefaces are fetched without holding the page up, and fontsIn says when they can be used. */
+(function (d, e) {
+  e.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.classList.add("motion");
+  try { if (localStorage.getItem("gv-theme") === "light") e.dataset.theme = "light"; } catch (x) {}
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  window.fontsIn = Promise.race([wait(4000), Promise.all(["https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap", "https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"].map(function (u) {
+    return new Promise(function (r) { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = r; d.head.appendChild(l); });
+  }))]).then(function () { return d.fonts && Promise.race([wait(2000), Promise.all([d.fonts.load('800 60px "Hubot Sans"', "Govindu"), d.fonts.load('500 13px "Martian Mono"', "0")])]); }).catch(function () {});
+})(document, document.documentElement);
+</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&family=Martian+Mono:wdth,wght@75..85,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..106,400..700&text=0&display=swap"></noscript>
+<link rel="stylesheet" href="../../assets/site.css?v=4dfe5feb">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CreativeWork","name":"Debris-avoidance simulator","description":"A C11 model of a small satellite’s onboard computer that grades debris risk and plans manoeuvres with integer arithmetic, counting CPU cycles and energy. With the recorded run and a RISC-V emulator.","url":"https://vignesh-gmaxx.github.io/projects/debris-avoidance/","author":{"@type":"Person","name":"Govindu Vignesh","url":"https://vignesh-gmaxx.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Projects","item":"https://vignesh-gmaxx.github.io/#projects"},{"@type":"ListItem","position":2,"name":"Debris-avoidance simulator","item":"https://vignesh-gmaxx.github.io/projects/debris-avoidance/"}]}]}</script>
+</head>
+<body class="proj k-emb">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="top-name" href="../../">Govindu Vignesh</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="../../#projects" aria-current="page">Projects</a>
+      <a href="../../#experience">Experience</a>
+      <a href="../../#skills">Skills</a>
+      <a href="../../#education">Education</a>
+      <a href="../../resume/">Résumé</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <button type="button" class="icon-btn theme" aria-label="Switch theme">
+      <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+      <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+<header class="page-head" data-scene="head"><div class="blk"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../../#projects">Projects</a></nav>
+  <h1>Debris-avoidance simulator</h1>
+  <div class="head-grid">
+    <div>
+      <p class="lead">A model of a small satellite’s onboard computer. It follows debris, grades the risk and plans burns with integer arithmetic only, and accounts for every CPU cycle and millijoule.</p>
+      <p class="acts"><a class="btn btn-1" href="https://github.com/Vignesh-GMAXX/HackRush26-Emulator"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 .2"/></svg>Source on GitHub</a></p>
+    </div>
+    <dl class="facts">
+      <dt>Where</dt><dd>HackRush ’26, a 36-hour hackathon at IIT Gandhinagar</dd>
+      <dt>When</dt><dd>April 2026</dd>
+      <dt>Team</dt><dd>Team project</dd>
+      <dt>Tools</dt><dd>C11, Python, <span class="nb">RISC-V</span> assembly</dd>
+    </dl>
+  </div>
+</div></div></header>
+
+<div class="sheet">
+<div class="wrap">
+  <div class="demo demo-2 rk" data-demo="risk" style="margin-top:0">
+    <div>
+      <p class="cap">Risk score divided by object size. Lower is closer.</p>
+      <div class="demo-fig" aria-hidden="true"></div>
+      <input type="range" min="0" max="60" value="15" step="1" aria-label="Time in the recorded run">
+    </div>
+    <div>
+      <p class="rk-now"><b data-o="t"></b><span data-o="plan"></span></p>
+      <table class="tbl">
+        <thead><tr><th scope="col">Object</th><th scope="col" class="n">Score / size</th><th scope="col">Class</th></tr></thead>
+        <tbody data-o="rows"></tbody>
+      </table>
+    </div>
+    <script type="application/json" id="debris">{"step":10,"burns":[120,130,140,150,160,170,180,390],"objects":[{"id":1,"size":240,"p":[10200059,10164057,10128054,10092052,10056049,10020047,9984044,9948041,9912039,9876036,9840034,9804031,9768029,9732027,9696025,9660024,9624020,9588017,9552013,9516010,9480007,9444005,9408002,9372000,9335997,9299994,9263992,9227989,9191987,9155984,9119982,9083979,9047977,9011974,8975972,8939969,8903967,8867964,8831962,8795959,8759955,8723953,8687950,8651948,8615945,8579943,8543940,8507938,8471935,8435933,8399930,8363928,8327925,8291923,8255920,8219918,8183915,8147913,8111910,8075908,8039905]},{"id":2,"size":68,"p":[47615,48895,50175,51455,52735,54015,55295,56575,57855,59135,60415,61695,62975,64256,65537,66818,68097,69376,70655,71934,73214,74494,75774,77055,78335,79615,80895,82175,83455,84735,86015,87295,88575,89855,91135,92415,93695,94975,96255,97535,98814,100094,101375,102655,103935,105215,106495,107775,109055,110335,111615,112895,114175,115455,116735,118015,119295,120576,121856,123136,124416]},{"id":3,"size":135,"p":[56433,52754,49076,45397,41719,38040,34361,30683,27004,23326,19647,15969,12290,8613,4935,1258,2818,6501,10183,13866,17547,21229,24910,28592,32273,35955,39636,43318,46999,50681,54362,58044,61725,65407,69088,72770,76451,80133,83814,87496,91178,94860,98541,102223,105905,109586,113268,116949,120631,124312,127994,131675,135357,139039,142720,146402,150083,153765,157447,161128,164810]},{"id":4,"size":66,"p":[955025,930736,906446,882156,857866,833576,809286,784996,760706,736416,712126,687836,663546,639257,614968,590679,566388,542097,517806,493515,469225,444935,420645,396355,372065,347775,323485,299195,274904,250614,226324,202034,177744,153453,129163,104873,80583,56292,32002,7712,16959,41248,65538,89828,114117,138407,162697,186986,211276,235565,259855,284144,308434,332724,357013,381303,405592,429882,454171,478460,502750]},{"id":5,"size":24,"p":[159027,181048,203070,225091,247113,269134,291156,313177,335199,357220,379242,401263,423284,445307,467329,489352,511372,533392,555413,577433,599454,621475,643497,665518,687539,709560,731582,753603,775624,797645,819666,841687,863709,885730,907751,929772,951793,973814,995835,1017856,1039876,1061897,1083918,1105939,1127960,1149981,1172002,1194023,1216044,1238065,1260086,1282107,1304128,1326148,1348169,1370190,1392211,1414232,1436253,1458273,1480294]},{"id":6,"size":218,"p":[1876916,1828266,1779616,1730967,1682317,1633667,1585017,1536368,1487718,1439068,1390418,1341769,1293119,1244470,1195821,1147172,1098521,1049870,1001219,952568,903918,855268,806618,757968,709318,660668,612018,563368,514717,466067,417417,368767,320116,271466,222816,174165,125515,76865,28214,20860,69510,118160,166809,215459,264108,312758,361407,410056,458706,507355,556004,604653,653302,701952,750601,799250,847899,896548,945197,993846,1042495]}],"energy":{"active":35651.4,"sleep":89158.7,"radio":8645.0},"cpu":0.99}</script>
+  </div>
+  <p class="src">The first ten of thirty minutes from the recorded run with six objects. Nothing is graded above SAFE after 8 minutes and 40 seconds.</p>
+</div>
+
+<div class="doc wrap">
+  <nav class="toc" aria-label="On this page">
+    <a href="#problem">Problem</a><a href="#schedule">Tasks and cycles</a><a href="#risk">Risk and manoeuvres</a><a href="#energy">Where the energy goes</a><a href="#emulator">The emulator</a><a href="#limits">Limits and next steps</a>
+  </nav>
+  <div>
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>The task was the software for a small satellite that has to avoid debris by itself: track the objects, predict close approaches, decide on a burn and report to the ground. The processor is a simple 32-bit RISC without floating point, and the battery is small.</p>
+    </section>
+
+    <section id="schedule">
+      <h2>Tasks and cycles</h2>
+      <p>A fixed schedule runs five tasks. Each second has 100,000 cycles, every task is charged for what it uses, and the rest of the second counts as sleep. That makes a run repeatable, and the log can be checked by hand.</p>
+      <div class="t-wrap"><table class="tbl">
+        <thead><tr><th scope="col">Task</th><th scope="col">Every</th><th scope="col" class="n">Cycles</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Move the satellite and the debris</th><td>5 s</td><td class="n">1,800 + 25<i>n</i></td></tr>
+          <tr><th scope="row">Grade the risk</th><td>10 s</td><td class="n">4,200 + 70<i>n</i></td></tr>
+          <tr><th scope="row">Plan a manoeuvre</th><td>10 s</td><td class="n">2,200 or 300</td></tr>
+          <tr><th scope="row">Write telemetry</th><td>20 s</td><td class="n">1,100</td></tr>
+          <tr><th scope="row">Transmit</th><td>20 s</td><td class="n">800</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src"><i>n</i> is the number of objects. Planning costs 300 cycles when nothing is graded HIGH.</p>
+    </section>
+
+    <section id="risk">
+      <h2>Risk and manoeuvres</h2>
+      <p>Angles are whole millidegrees, distances whole metres. The score adds the difference in orbit radius to a small share of the angle between the two, and the limits grow with the size of the object.</p>
+      <pre class="code" tabindex="0"><span class="c">// Δr in metres, Δθ in millidegrees</span>
+score = |Δr| + |Δθ| / 200
+<span class="c">// size in centimetres</span>
+<span class="k">HIGH</span>  if score &lt; 100 × size
+<span class="k">WATCH</span> if score &lt; 1000 × size</pre>
+      <p>For a HIGH object the planner tries four options, a burn of ±3 cm/s with a radial step of ±1&nbsp;m, predicts the score 10 seconds ahead for each and takes the best. The recorded run plans eight, seven against object 3 and one against object 6.</p>
+    </section>
+
+    <section id="energy">
+      <h2>Where the energy goes</h2>
+      <p>The processor is busy for 1 % of the half hour, yet two thirds of the energy goes into sleeping. Faster code would save little here. A lower sleep power would save more.</p>
+      <figure><svg class="dwg ch fit" viewBox="0 0 480 96" role="img" aria-label="Sleeping takes 66.8 percent of the energy, computing 26.7 percent and the radio 6.5 percent"><g class="r" data-tip="Sleeping: 89.2 J of 133.5 J"><rect class="hitb" x="0" y="4" width="480" height="30"/><text x="0" y="23" class="lab">Sleeping</text><path class="bar" d="M112 10h281.0a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-281.0z"/><text x="404.0" y="23" class="val">66.8 %</text></g><g class="r" data-tip="Computing: 35.7 J of 133.5 J"><rect class="hitb" x="0" y="34" width="480" height="30"/><text x="0" y="53" class="lab">Computing</text><path class="bar" d="M112 40h110.5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-110.5z"/><text x="233.5" y="53" class="val">26.7 %</text></g><g class="r" data-tip="Radio: 8.6 J of 133.5 J"><rect class="hitb" x="0" y="64" width="480" height="30"/><text x="0" y="83" class="lab">Radio</text><path class="bar" d="M112 70h24.6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-24.6z"/><text x="147.6" y="83" class="val">6.5 %</text></g><line class="axis" x1="112" x2="112" y1="4" y2="94"/></svg><figcaption>Share of 133 J over 30 minutes. A cycle costs 0.020 mJ awake and 0.0005 mJ asleep, and the radio adds 0.050 mJ.</figcaption></figure>
+    </section>
+
+    <section id="emulator">
+      <h2>The emulator</h2>
+      <p>A second program in Python runs the assembly side. It executes a subset of RV32 with the timing of a five-stage pipeline, including the one-cycle stall after a load. A window shows the registers and the memory while it steps through the code, and at the end it reports instructions, cycles, stalls and energy.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Limits and next steps</h2>
+      <ul class="dots">
+        <li>The score is a rule of thumb and not a distance. When object 3 scored worst it was 1 km above the satellite’s orbit, but 39° further along it, some 4,700 km away. A real check has to compare positions.</li>
+        <li>In whole millidegrees per second, a burn of 3 cm/s rounds to zero, so only the radial step moves the satellite. The angles need a finer unit.</li>
+        <li>The cycle costs are estimates set by hand. The next step is to measure them on the emulator.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</div>
+
+</main>
+<nav class="pn" aria-label="More projects"><a class="k-emb" href="../../projects/ordering-system/"><span>Previous project</span><b>Restaurant ordering system</b></a><a class="k-rtl" href="../../projects/rv32i-processor/"><span>Next project</span><b>Five-stage RV32I processor</b></a></nav>
+<footer class="contact" id="contact" data-scene="contact" data-e="self, .wafer" data-tone="dark">
+  <img class="wafer" src="../../assets/wafer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+  <div class="wrap">
+    <h2 class="sec-h">Contact</h2>
+    <div class="contact-grid">
+      <div>
+        <p class="lead">Happy to talk about VLSI roles, research and collaborations.</p>
+        <p class="mail"><a id="email" href="mailto:vigneshgovindu3132@gmail.com">vigneshgovindu3132@gmail.com</a>
+          <button type="button" class="btn btn-s" data-copy="vigneshgovindu3132@gmail.com" data-from="#email">Copy email</button></p>
+      </div>
+      <ul class="out">
+        <li><a href="https://www.linkedin.com/in/vignesh-govindu-39436128b">LinkedIn <span>vignesh-govindu</span></a></li>
+        <li><a href="https://github.com/Vignesh-GMAXX">GitHub <span>Vignesh-GMAXX</span></a></li>
+        <li><a href="../../resume/">Résumé <span>One page, printable</span></a></li>
+      </ul>
+    </div>
+    <p class="foot"><span>Govindu Vignesh, Bangalore, India</span><span>Updated January 2027</span></p>
+  </div>
+</footer>
+
+<script src="../../assets/site.js?v=00ac7939" defer></script><script src="../../assets/motion.js?v=3011748d" defer></script><script src="../../assets/demos.js?v=9405d04d" defer></script>
+</body>
+</html>
